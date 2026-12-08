@@ -214,6 +214,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
                 AcademyScreen.VISUAL_LAB -> VisualAcademyScreen()
             }
+                AcademyGuideBubble(screen.title)
             }
             SystemNavigationBar(screen) { screenName = it.name }
         }
