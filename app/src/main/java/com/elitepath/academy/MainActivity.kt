@@ -14,6 +14,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -131,13 +134,16 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     Surface(modifier = Modifier.fillMaxSize(), color = Charcoal) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text("ELITE PATH", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                    Text("أكاديمية تطوير اللاعب", color = Muted, fontSize = 11.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Image(painter = painterResource(R.drawable.elite_path_logo), contentDescription = "ELITE PATH crest", modifier = Modifier.height(58.dp), contentScale = ContentScale.Fit)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("ELITE PATH", color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("أكاديمية تطوير اللاعب", color = Muted, fontSize = 11.sp)
+                    }
                 }
                 if (screen != AcademyScreen.HOME) {
                     Button(
@@ -185,34 +191,34 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
 
 @Composable
 private fun OpeningScreen() {
-    Surface(modifier = Modifier.fillMaxSize(), color = Charcoal) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val radius = size.minDimension * 0.34f
-                    drawCircle(Gold.copy(alpha = 0.08f), radius * 1.35f, center)
-                    drawCircle(Gold.copy(alpha = 0.55f), radius, center, style = Stroke(width = 2.dp.toPx()))
-                    drawCircle(Emerald.copy(alpha = 0.65f), radius * 0.78f, center, style = Stroke(width = 1.dp.toPx()))
-                    drawLine(Gold.copy(alpha = 0.8f), Offset(center.x - radius * 0.78f, center.y), Offset(center.x + radius * 0.78f, center.y), strokeWidth = 1.dp.toPx())
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("ELITE", color = Gold, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                    Text("PATH", color = SoftWhite, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 8.sp)
-                }
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF030303)) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val center = Offset(size.width / 2f, size.height * 0.43f)
+                drawCircle(Gold.copy(alpha = 0.10f), size.minDimension * 0.48f, center)
+                drawCircle(Gold.copy(alpha = 0.22f), size.minDimension * 0.39f, center, style = Stroke(width = 2.dp.toPx()))
+                drawCircle(Emerald.copy(alpha = 0.16f), size.minDimension * 0.34f, center, style = Stroke(width = 1.dp.toPx()))
             }
-            Spacer(Modifier.height(18.dp))
-            Text("أكاديمية تطوير اللاعب", color = SoftWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text("طوّر فهمك. حسّن قرارك. اصنع طريقك.", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(38.dp))
-            LinearProgressIndicator(Modifier.fillMaxWidth(0.42f).height(3.dp), color = Gold, trackColor = Panel)
-            Spacer(Modifier.height(12.dp))
-            Text("PLAYER DEVELOPMENT", color = Gold.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 2.2.sp)
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 30.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.elite_path_logo),
+                    contentDescription = "ELITE PATH official crest",
+                    modifier = Modifier.fillMaxWidth().height(330.dp),
+                    contentScale = ContentScale.Fit
+                )
+                Spacer(Modifier.height(14.dp))
+                Text("أكاديمية تطوير اللاعب", color = SoftWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text("طوّر فهمك. حسّن قرارك. اصنع طريقك.", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(30.dp))
+                LinearProgressIndicator(Modifier.fillMaxWidth(0.42f).height(3.dp), color = Gold, trackColor = Panel)
+                Spacer(Modifier.height(12.dp))
+                Text("PLAYER DEVELOPMENT", color = Gold.copy(alpha = 0.9f), fontSize = 9.sp, letterSpacing = 2.2.sp)
+            }
         }
     }
 }
