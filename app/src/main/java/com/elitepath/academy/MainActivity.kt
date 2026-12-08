@@ -89,7 +89,9 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     var screenName by rememberSaveable { mutableStateOf(AcademyScreen.HOME.name) }
     val screen = AcademyScreen.valueOf(screenName)
     var playerName by rememberSaveable { mutableStateOf(prefs.getString("player_name", "") ?: "") }
-    var playerPosition by rememberSaveable { mutableStateOf(prefs.getString("player_position", "لاعب وسط") ?: "لاعب وسط") }
+    var playerPosition by rememberSaveable { mutableStateOf(prefs.getString("player_position", "وسط مركزي") ?: "وسط مركزي") }
+    var secondaryPositions by rememberSaveable { mutableStateOf(prefs.getString("secondary_positions", "") ?: "") }
+    var preferredFoot by rememberSaveable { mutableStateOf(prefs.getString("preferred_foot", "اليمنى") ?: "اليمنى") }
     var profileSaved by rememberSaveable { mutableStateOf(false) }
     var completedWarmup by rememberSaveable { mutableStateOf(prefs.getBoolean("task_warmup", false)) }
     var completedTactics by rememberSaveable { mutableStateOf(prefs.getBoolean("task_tactics", false)) }
@@ -119,10 +121,14 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.PROFILE -> ProfileScreen(
                     playerName, { playerName = it; profileSaved = false },
                     playerPosition, { playerPosition = it; profileSaved = false },
+                    secondaryPositions, { secondaryPositions = it; profileSaved = false },
+                    preferredFoot, { preferredFoot = it; profileSaved = false },
                     profileSaved
                 ) {
                     prefs.edit().putString("player_name", playerName)
-                        .putString("player_position", playerPosition).apply()
+                        .putString("player_position", playerPosition)
+                        .putString("secondary_positions", secondaryPositions)
+                        .putString("preferred_foot", preferredFoot).apply()
                     profileSaved = true
                 }
                 AcademyScreen.PLAN -> PlanScreen(
@@ -223,21 +229,41 @@ private fun InfoCard(title: String, body: String) {
 private fun ProfileScreen(
     name: String, onName: (String) -> Unit,
     position: String, onPosition: (String) -> Unit,
+    secondaryPositions: String, onSecondaryPositions: (String) -> Unit,
+    preferredFoot: String, onPreferredFoot: (String) -> Unit,
     saved: Boolean, onSave: () -> Unit
 ) {
-    Page("ملف اللاعب", "أدخل بياناتك الأساسية. يتم حفظ الاسم والمركز على هذا الجهاز.") {
+    val available = listOf("حارس مرمى", "قلب دفاع أيمن", "قلب دفاع أيسر", "ظهير أيمن", "ظهير أيسر", "وسط دفاعي", "وسط مركزي", "وسط أيمن", "وسط أيسر", "وسط هجومي", "جناح أيمن", "جناح أيسر", "مهاجم")
+    val selected = secondaryPositions.split("|").filter { it.isNotBlank() }.toSet()
+    Page("ملف اللاعب", "اختر مركزك الأساسي وأي مراكز إضافية، بما فيها مراكز اليمين والشمال.") {
         OutlinedTextField(value = name, onValueChange = onName, label = { Text("اسم اللاعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Text("مركزك الأساسي", color = Gold, fontWeight = FontWeight.Bold)
+        Text("المركز الأساسي", color = Gold, fontWeight = FontWeight.Bold)
+        available.forEach { role ->
+            Button(onClick = { onPosition(role) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Panel)) {
+                Text(role, color = SoftWhite)
+            }
+        }
+        Text("المراكز الثانوية — يمكنك اختيار أكثر من مركز", color = Gold, fontWeight = FontWeight.Bold)
+        available.filter { it != position }.forEach { role ->
+            val active = selected.contains(role)
+            Button(onClick = {
+                val updated = if (active) selected - role else selected + role
+                onSecondaryPositions(updated.joinToString("|"))
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (active) Emerald else Panel)) {
+                Text((if (active) "✓ " else "") + role, color = SoftWhite)
+            }
+        }
+        Text("القدم المفضلة", color = Gold, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("لاعب وسط", "مدافع", "مهاجم").forEach { role ->
-                Button(onClick = { onPosition(role) }, colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Panel)) {
-                    Text(role, color = SoftWhite, fontSize = 12.sp)
+            listOf("اليمنى", "اليسرى", "كلتاهما").forEach { foot ->
+                Button(onClick = { onPreferredFoot(foot) }, colors = ButtonDefaults.buttonColors(containerColor = if (preferredFoot == foot) Emerald else Panel)) {
+                    Text(foot, color = SoftWhite)
                 }
             }
         }
         Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ بياناتي") }
         if (saved) Text("تم حفظ بيانات اللاعب على الجهاز.", color = Gold, fontWeight = FontWeight.Bold)
-        InfoCard("ملاحظة", "يمكنك تحديث بياناتك لاحقًا. سنضيف لاحقًا القدم المفضلة والطول والأهداف وملاحظات المدرب.")
+        InfoCard("ملف مرن", "يمكنك تعديل مركزك الأساسي والمراكز الثانوية والقدم المفضلة في أي وقت.")
     }
 }
 
