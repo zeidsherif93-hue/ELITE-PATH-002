@@ -393,12 +393,12 @@ private fun MatchScreen() {
     Page("محاكي المباريات","مواقف تكتيكية متتابعة: اقرأ المشهد، راقب الملعب، اختر قرارك، ثم شاهد تحليل المدرب.") {
         if(finished) {
             val summary=if(score>=5)"قراءة ممتازة للمواقف." else if(score>=3)"أداء جيد. راجع تفسير المواقف التي أخطأت فيها." else "ابدأ بمراجعة المسح البصري والمساحة والدعم."
-            InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من \${scenarios.size}\n$summary")
-            MiniStat("$score/\${scenarios.size}","قرارات مناسبة")
+            InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من ${scenarios.size}\n$summary")
+            MiniStat("$score/${scenarios.size}","قرارات مناسبة")
             Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
         } else {
             Row(horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()) {
-                Text("الموقف \${index+1} من \${scenarios.size}",color=Gold,fontWeight=FontWeight.Bold); Text("النقاط: $score",color=SoftWhite,fontSize=12.sp)
+                Text("الموقف ${index+1} من ${scenarios.size}",color=Gold,fontWeight=FontWeight.Bold); Text("النقاط: $score",color=SoftWhite,fontSize=12.sp)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.fillMaxWidth()) {
                 scenarios.indices.forEach{i->Card(modifier=Modifier.weight(1f).height(5.dp),colors=CardDefaults.cardColors(containerColor=if(i<=index)Gold else Panel),shape=RoundedCornerShape(8.dp)){}}
@@ -414,11 +414,11 @@ private fun MatchScreen() {
             scenario.options.forEachIndexed{i,option->
                 Button(onClick={if(choice==-1)choice=i},modifier=Modifier.fillMaxWidth(),enabled=choice==-1,
                     colors=ButtonDefaults.buttonColors(containerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContainerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContentColor=SoftWhite),
-                    shape=RoundedCornerShape(13.dp)){Text("\${i+1}.  $option",color=SoftWhite,lineHeight=19.sp)}
+                    shape=RoundedCornerShape(13.dp)){Text("${i+1}.  $option",color=SoftWhite,lineHeight=19.sp)}
             }
             if(choice>=0) {
                 val correct=choice==scenario.bestChoice
-                val feedback=scenario.explanation+if(correct)"\n\nأحسنت. هذا الاختيار يوازن بين المخاطرة والفائدة." else "\n\nالاختيار الأنسب: \${scenario.options[scenario.bestChoice]}"
+                val feedback=scenario.explanation+if(correct)"\n\nأحسنت. هذا الاختيار يوازن بين المخاطرة والفائدة." else "\n\nالاختيار الأنسب: ${scenario.options[scenario.bestChoice]}"
                 InfoCard(if(correct)"قرار مناسب ✓" else "راجع القرار",feedback)
                 Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex)finished=true else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
                     Text(if(index==scenarios.lastIndex)"إنهاء المباراة وعرض النتيجة" else "الموقف التالي  →",color=Charcoal,fontWeight=FontWeight.Bold)
