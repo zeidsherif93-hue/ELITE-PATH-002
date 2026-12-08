@@ -1,7 +1,14 @@
 package com.elitepath.academy
 
 import android.content.Context
+import android.content.Intent
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
 import android.os.Bundle
+import androidx.core.content.FileProvider
+import androidx.compose.ui.platform.LocalContext
+import java.io.File
+import java.io.FileOutputStream
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -61,7 +68,9 @@ private enum class AcademyScreen(val title: String) {
     EVALUATION("التقييم والتطور"),
     LIBRARY("مكتبة التعلم"),
     MANAGER("المدير الفني الشخصي"),
-    REPORTS("التقارير الاحترافية")
+    REPORTS("التقارير الاحترافية"),
+    PITCH("الملعب التكتيكي"),
+    GOALS("الأهداف والإنجازات")
 }
 
 class MainActivity : ComponentActivity() {
@@ -92,6 +101,8 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     var playerPosition by rememberSaveable { mutableStateOf(prefs.getString("player_position", "وسط مركزي") ?: "وسط مركزي") }
     var secondaryPositions by rememberSaveable { mutableStateOf(prefs.getString("secondary_positions", "") ?: "") }
     var preferredFoot by rememberSaveable { mutableStateOf(prefs.getString("preferred_foot", "اليمنى") ?: "اليمنى") }
+    var playerGoal by rememberSaveable { mutableStateOf(prefs.getString("player_goal", "تحسين اتخاذ القرار") ?: "تحسين اتخاذ القرار") }
+    var completedChallenges by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_challenges", 0)) }
     var profileSaved by rememberSaveable { mutableStateOf(false) }
     var completedWarmup by rememberSaveable { mutableStateOf(prefs.getBoolean("task_warmup", false)) }
     var completedTactics by rememberSaveable { mutableStateOf(prefs.getBoolean("task_tactics", false)) }
@@ -141,10 +152,12 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.POSITIONS -> PositionsScreen()
                 AcademyScreen.IQ -> FootballIqScreen()
                 AcademyScreen.SKILLS -> SkillsScreen()
-                AcademyScreen.EVALUATION -> EvaluationScreen()
+                AcademyScreen.EVALUATION -> EvaluationScreen(prefs)
                 AcademyScreen.LIBRARY -> LibraryScreen()
-                AcademyScreen.MANAGER -> ManagerScreen()
-                AcademyScreen.REPORTS -> ReportsScreen()
+                AcademyScreen.MANAGER -> ManagerScreen(prefs, playerGoal, playerPosition)
+                AcademyScreen.REPORTS -> ReportsScreen(prefs, playerName, playerPosition, secondaryPositions, preferredFoot, completedChallenges)
+                AcademyScreen.PITCH -> PitchScreen()
+                AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
             }
         }
     }
@@ -176,8 +189,10 @@ private fun HomeScreen(name: String, position: String, open: (AcademyScreen) -> 
         AppCard("التقييم والتطور", "قيّم جوانب لعبك وحدد ما تحتاج تطويره", "قيّم مستواك") { open(AcademyScreen.EVALUATION) }
         AppCard("مكتبة التعلم", "دروس مختصرة في التكتيك والمراكز والمهارات", "افتح المكتبة") { open(AcademyScreen.LIBRARY) }
         AppCard("المدير الفني الشخصي", "خطة أسبوعية وأهداف ومتابعة التطور", "افتح المدير الفني") { open(AcademyScreen.MANAGER) }
-        AppCard("التقارير الاحترافية", "ملخص الأداء ومؤشرات التطور", "اعرض تقريري") { open(AcademyScreen.REPORTS) }
-        Text("نسخة أولية تفاعلية — الوظائف ستتوسع تدريجيًا.", color = Muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center)
+        AppCard("التقارير الاحترافية", "ملخص الأداء ومؤشرات التطور وتصدير PDF", "اعرض تقريري") { open(AcademyScreen.REPORTS) }
+        AppCard("الملعب التكتيكي", "خطط للحركة والتمركز ومسارات التمرير", "افتح الملعب") { open(AcademyScreen.PITCH) }
+        AppCard("الأهداف والإنجازات", "تابع هدفك وعدد التحديات المكتملة", "تابع التقدم") { open(AcademyScreen.GOALS) }
+        Text("ELITE PATH — تعلّم • طبّق • قيّم • تطوّر", color = Muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center)
     }
 }
 
@@ -403,16 +418,24 @@ private fun SkillsScreen() {
 }
 
 @Composable
-private fun EvaluationScreen() {
-    var passing by rememberSaveable { mutableFloatStateOf(5f) }
-    var awareness by rememberSaveable { mutableFloatStateOf(5f) }
-    var defending by rememberSaveable { mutableFloatStateOf(5f) }
+private fun EvaluationScreen(prefs: android.content.SharedPreferences) {
+    var passing by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_passing", 5f)) }
+    var awareness by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_awareness", 5f)) }
+    var defending by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_defending", 5f)) }
+    var control by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_control", 5f)) }
     val average = (passing + awareness + defending) / 3f
     Page("التقييم والتطور", "قيّم نفسك بصدق من 1 إلى 10. هذا تقييم ذاتي أولي وليس حكمًا نهائيًا على مستواك.") {
         RatingSlider("التمرير", passing) { passing = it }
         RatingSlider("الوعي والمسح البصري", awareness) { awareness = it }
         RatingSlider("الدفاع والتمركز", defending) { defending = it }
-        InfoCard("متوسط التقييم", String.format("%.1f / 10", average))
+        RatingSlider("التحكم واللمسة الأولى", control) { control = it }
+        InfoCard("متوسط التقييم", String.format("%.1f / 10", (passing + awareness + defending + control) / 4f))
+        Button(onClick = {
+            prefs.edit().putFloat("rating_passing", passing).putFloat("rating_awareness", awareness)
+                .putFloat("rating_defending", defending).putFloat("rating_control", control).apply()
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+            Text("حفظ التقييم")
+        }
         InfoCard("خطوة التطوير", if (average < 5f) "اختر مهارة واحدة وركز على أساسياتها بهدوء." else "حافظ على نقاط قوتك، واختر جانبًا واحدًا لتحسينه في التدريب القادم.")
     }
 }
@@ -440,12 +463,12 @@ private fun LibraryScreen() {
 
 
 @Composable
-private fun ManagerScreen() {
-    var focus by rememberSaveable { mutableStateOf("التمرير واتخاذ القرار") }
-    var sessions by rememberSaveable { mutableStateOf(3) }
+private fun ManagerScreen(prefs: android.content.SharedPreferences, goal: String, position: String) {
+    var focus by rememberSaveable { mutableStateOf(prefs.getString("manager_focus", goal) ?: goal) }
+    var sessions by rememberSaveable { mutableIntStateOf(prefs.getInt("manager_sessions", 3)) }
     var saved by rememberSaveable { mutableStateOf(false) }
     Page("المدير الفني الشخصي", "مساعد تخطيط تدريبي أولي يعمل داخل التطبيق. راعِ الراحة والدراسة، ولا تنفذ تدريبًا يسبب ألمًا أو إجهادًا.") {
-        InfoCard("هدف الأسبوع", "تحسين جانب واحد قابل للقياس بدل محاولة تطوير كل شيء في وقت واحد.")
+        InfoCard("ملف اللاعب", "المركز الأساسي: $position\nهدفك الحالي: $goal\nاختر محورًا تدريبيًا مناسبًا لهذا الأسبوع.")
         Text("محور التطوير", color = Gold, fontWeight = FontWeight.Bold)
         listOf("التمرير واتخاذ القرار", "الوعي والمسح البصري", "التمركز الدفاعي", "التحكم واللمسة الأولى", "التحرك بدون كرة").forEach { item ->
             Button(onClick = { focus = item; saved = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (focus == item) Emerald else Panel)) {
@@ -455,25 +478,100 @@ private fun ManagerScreen() {
         Text("عدد الجلسات الخفيفة المقترحة أسبوعيًا: $sessions", color = SoftWhite, fontWeight = FontWeight.Bold)
         Slider(value = sessions.toFloat(), onValueChange = { sessions = it.toInt().coerceIn(1, 5); saved = false }, valueRange = 1f..5f, steps = 3)
         InfoCard("خطة مقترحة", "• جلستان قصيرتان للتدريب على $focus\n• جلسة مشاهدة وتحليل موقف\n• مراجعة ما تعلمته وتسجيل ملاحظة\n• اترك وقتًا كافيًا للراحة والاستشفاء")
-        Button(onClick = { saved = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("اعتماد خطة الأسبوع") }
-        if (saved) Text("تم اعتماد الخطة داخل هذه الجلسة. اربطها بسجل اللاعب عند تفعيل التخزين الشامل.", color = Gold)
+        Button(onClick = {
+            prefs.edit().putString("manager_focus", focus).putInt("manager_sessions", sessions).apply()
+            saved = true
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ واعتماد خطة الأسبوع") }
+        if (saved) Text("تم حفظ خطة الأسبوع على جهازك.", color = Gold)
         Text("تنبيه: هذه توصيات تدريبية عامة وليست تحليلًا آليًا لأدائك أو بديلًا عن مدربك.", color = Muted, fontSize = 11.sp)
     }
 }
 
+
 @Composable
-private fun ReportsScreen() {
-    var passing by rememberSaveable { mutableFloatStateOf(6f) }
-    var awareness by rememberSaveable { mutableFloatStateOf(6f) }
-    var defending by rememberSaveable { mutableFloatStateOf(6f) }
-    val average = (passing + awareness + defending) / 3f
-    Page("التقارير الاحترافية", "أنشئ ملخصًا ذاتيًا أوليًا لمؤشراتك. الأرقام التي تدخلها هنا تقديراتك وليست قياسات ميدانية.") {
+private fun ReportsScreen(
+    prefs: android.content.SharedPreferences, name: String, position: String,
+    secondary: String, foot: String, challenges: Int
+) {
+    val context = LocalContext.current
+    var passing by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_passing", 5f)) }
+    var awareness by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_awareness", 5f)) }
+    var defending by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_defending", 5f)) }
+    var control by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_control", 5f)) }
+    val average = (passing + awareness + defending + control) / 4f
+    val report = "ELITE PATH | تقرير اللاعب\nالاسم: ${name.ifBlank { "غير مسجل" }}\nالمركز الأساسي: $position\nالمراكز الثانوية: ${secondary.replace("|", "، ").ifBlank { "غير محددة" }}\nالقدم المفضلة: $foot\nالتمرير: ${passing.toInt()}/10\nالوعي بالملعب: ${awareness.toInt()}/10\nالدفاع والتمركز: ${defending.toInt()}/10\nالتحكم: ${control.toInt()}/10\nالمتوسط: ${String.format("%.1f", average)}/10\nالتحديات المكتملة: $challenges"
+    Page("التقارير الاحترافية", "ملف أداء موحد مبني على بيانات اللاعب والتقييمات المحفوظة.") {
+        InfoCard("بيانات اللاعب", "الاسم: ${name.ifBlank { "غير مسجل" }}\nالمركز: $position\nالقدم: $foot\nالتحديات المكتملة: $challenges")
         RatingSlider("التمرير", passing) { passing = it }
         RatingSlider("الوعي بالملعب", awareness) { awareness = it }
         RatingSlider("الدفاع والتمركز", defending) { defending = it }
-        InfoCard("متوسط المؤشرات", String.format("%.1f / 10", average))
-        InfoCard("ملخص التقرير", "التمرير: ${passing.toInt()}/10\nالوعي بالملعب: ${awareness.toInt()}/10\nالدفاع والتمركز: ${defending.toInt()}/10\nالمتوسط: ${String.format("%.1f", average)}/10")
-        InfoCard("اقتراح التطوير", if (passing <= awareness && passing <= defending) "اجعل التمرير محور مراجعتك القادمة." else if (awareness <= defending) "ركز على المسح البصري وقراءة الملعب." else "راجع التمركز الدفاعي والتغطية.")
-        Text("هذا إصدار أولي داخل التطبيق؛ تصدير PDF والمقارنة الزمنية يحتاجان ربط سجل بيانات دائم وإضافة مولّد ملفات.", color = Muted, fontSize = 11.sp)
+        RatingSlider("التحكم", control) { control = it }
+        InfoCard("المتوسط العام", String.format("%.1f / 10", average))
+        InfoCard("أولوية التطوير", when {
+            passing <= awareness && passing <= defending && passing <= control -> "التمرير واتخاذ القرار"
+            awareness <= defending && awareness <= control -> "الوعي والمسح البصري"
+            defending <= control -> "الدفاع والتمركز"
+            else -> "التحكم واللمسة الأولى"
+        })
+        Button(onClick = {
+            prefs.edit().putFloat("rating_passing", passing).putFloat("rating_awareness", awareness)
+                .putFloat("rating_defending", defending).putFloat("rating_control", control).apply()
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ التقييمات") }
+        Button(onClick = {
+            val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+            context.startActivity(Intent.createChooser(intent, "مشاركة تقرير ELITE PATH"))
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Panel)) { Text("مشاركة التقرير النصي", color = Gold) }
+        Button(onClick = {
+            val pdf = PdfDocument()
+            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+            val page = pdf.startPage(pageInfo)
+            val paint = Paint().apply { textSize = 15f; color = android.graphics.Color.BLACK; isAntiAlias = true }
+            var y = 60f
+            report.lines().forEach { line ->
+                if (y < 800f) { page.canvas.drawText(line.take(85), 40f, y, paint); y += 30f }
+            }
+            pdf.finishPage(page)
+            val file = File(context.getExternalFilesDir(null), "ELITE-PATH-Player-Report.pdf")
+            FileOutputStream(file).use { pdf.writeTo(it) }
+            pdf.close()
+            val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", file)
+            val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(Intent.createChooser(send, "حفظ أو مشاركة تقرير PDF"))
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("إنشاء PDF ومشاركته") }
+        Text("التقييمات ذاتية وليست قياسات أداء آلية أو تقرير كشف رسمي.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun PitchScreen() {
+    var selected by rememberSaveable { mutableStateOf("حامل الكرة") }
+    var target by rememberSaveable { mutableStateOf("المساحة بين الخطوط") }
+    var action by rememberSaveable { mutableStateOf("تحرك لفتح زاوية تمرير") }
+    Page("الملعب التكتيكي", "مخطط تفاعلي مبسط للتفكير في المساحات والتحركات.") {
+        InfoCard("شكل الملعب", "مرمى الخصم ↑\n\nالثلث الهجومي\n──────────────\nالثلث الأوسط\n──────────────\nالثلث الدفاعي\n\nمرماك ↓")
+        Text("اختر اللاعب", color = Gold, fontWeight = FontWeight.Bold)
+        listOf("حامل الكرة", "زميل داعم", "جناح", "لاعب ارتكاز", "قلب دفاع").forEach { item ->
+            Button(onClick = { selected = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+        }
+        Text("المساحة المستهدفة", color = Gold, fontWeight = FontWeight.Bold)
+        listOf("المساحة بين الخطوط", "الطرف الأيمن", "الطرف الأيسر", "المساحة خلف الدفاع", "المساحة خلف الكرة").forEach { item ->
+            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+        }
+        Text("نوع الحركة", color = Gold, fontWeight = FontWeight.Bold)
+        listOf("تحرك لفتح زاوية تمرير", "تحرك لسحب المدافع", "غطِّ المساحة خلف زميلك", "تقدم لاستلام الكرة").forEach { item ->
+            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+        }
+        InfoCard("نتيجة التخطيط", "$selected: $action نحو $target. اسأل نفسك: هل الحركة تفتح خيارًا للفريق أم تترك مساحة خطرة خلفك؟")
+    }
+}
+
+@Composable
+private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int) {
+    Page("الأهداف والإنجازات", "حدد هدفًا واضحًا وراقب ما أنجزته داخل الأكاديمية.") {
+        OutlinedTextField(value = goal, onValueChange = onGoal, label = { Text("هدفك التطويري الحالي") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+        InfoCard("التحديات المكتملة", "$challenges تحديًا")
+        InfoCard("طريقة صياغة هدف جيد", "اجعل الهدف محددًا ويمكن ملاحظته، مثل: فحص الكتف قبل الاستلام، أو تحسين دقة التمرير القصير.")
+        InfoCard("قاعدة الاستمرارية", "اختر هدفًا واحدًا في كل مرة، وراجع تقدمك أسبوعيًا، مع إعطاء الراحة حقها.")
     }
 }
