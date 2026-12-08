@@ -453,14 +453,43 @@ private fun RatingSlider(label: String, value: Float, onValue: (Float) -> Unit) 
 
 @Composable
 private fun LibraryScreen() {
-    Page("مكتبة التعلم", "دروس قصيرة يمكنك مراجعتها دون اتصال بالإنترنت.") {
-        InfoCard("المسح البصري", "افحص كتفك قبل وصول الكرة. حاول معرفة مكان الخصم والزميل والمساحة، ثم استقبل بجسم مفتوح قدر الإمكان.")
-        InfoCard("اللمسة الأولى", "اجعل اللمسة الأولى تخدم الخطوة التالية: بعيدًا عن الضغط أو باتجاه المساحة التي تريد اللعب فيها.")
-        InfoCard("التغطية الدفاعية", "لا تراقب الكرة وحدها. راقب المساحة خلف زميلك، وحافظ على زاوية تسمح لك بالتدخل أو قطع التمريرة.")
-        InfoCard("التحول بعد فقد الكرة", "اتخذ قرارًا سريعًا: ضغط قريب ومنظم إذا كانت الظروف مناسبة، أو عودة لإغلاق العمق إذا كان الضغط غير آمن.")
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var answer by rememberSaveable { mutableIntStateOf(-1) }
+    val lessons = listOf(
+        Triple("المسح البصري", "افحص كتفك قبل وصول الكرة، وحدد مكان الخصم والزميل والمساحة. افتح جسمك لتسهيل القرار التالي.", "أنت تستلم والخصم يقترب من ظهرك. ما التصرف الأفضل؟"),
+        Triple("اللمسة الأولى", "وجّه اللمسة الأولى إلى المساحة التي تريد اللعب فيها، بعيدًا عن ضغط الخصم قدر الإمكان.", "تصل إليك الكرة والخصم يغلق جهة واحدة. أين توجه لمستك؟"),
+        Triple("التغطية الدفاعية", "راقب الكرة والمساحة خلف زميلك، وحافظ على زاوية تسمح لك بالتدخل أو قطع التمريرة.", "زميلك خرج لمواجهة حامل الكرة. ما مسؤوليتك؟"),
+        Triple("التحول بعد فقد الكرة", "قيّم قربك من الكرة ودعم زملائك: ضغط منظم إذا كان مناسبًا أو عودة لحماية المساحة.", "فقد فريقك الكرة وأنت قريب من حاملها. ماذا تفعل؟"),
+        Triple("التحرك بدون كرة", "غيّر زاوية تحركك لفتح خط تمرير أو سحب مراقب، مع تجنب التزاحم مع زملائك.", "زميلك يملك الكرة ولا يوجد خط تمرير واضح. كيف تساعده؟")
+    )
+    val options = listOf(
+        listOf("أفحص كتفي وأحدد الخيار قبل الاستلام", "أنتظر وصول الكرة ثم أبدأ النظر", "أستلم وظهري للملعب"),
+        listOf("أوجهها بعيدًا عن الضغط نحو المساحة", "أوقفها في مكاني دائمًا", "أدفعها نحو الخصم"),
+        listOf("أغطي المساحة خلفه وأراقب الكرة", "أترك مكاني وأطارد الكرة", "أراقب الكرة فقط"),
+        listOf("أقيّم إمكانية الضغط أو أعود لحماية المساحة", "أندفع وحدي دون دعم", "أتوقف عن الحركة"),
+        listOf("أفتح زاوية تمرير أو أسحب المراقب", "أقف خلف مدافع", "أقترب من زميل يحمل الكرة دون زاوية")
+    )
+    Page("مكتبة التعلم", "كل موضوع يربط الشرح النظري بمشهد تطبيقي واختبار مع تفسير فوري.") {
+        lessons.forEachIndexed { i, item ->
+            Button(onClick = { selected = i; answer = -1 }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (selected == i) Emerald else Panel)) {
+                Text(item.first, color = SoftWhite)
+            }
+        }
+        InfoCard("1. الشرح النظري: ${lessons[selected].first}", lessons[selected].second)
+        InfoCard("2. المشهد التطبيقي", lessons[selected].third)
+        InfoCard("3. اختر قرارك", "فكر في الكرة والمساحة والخصم والزملاء قبل اختيار الإجابة.")
+        options[selected].forEachIndexed { i, option ->
+            Button(onClick = { answer = i }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) {
+                Text(option, color = SoftWhite)
+            }
+        }
+        if (answer >= 0) InfoCard("4. التقييم والتفسير",
+            if (answer == 0) "إجابة مناسبة. طبّق المبدأ في التدريب وراقب كيف يؤثر على خيارك التالي."
+            else "راجع الفكرة النظرية: اجمع معلومات عن المساحة والضغط والدعم، ثم اختر القرار الذي يحافظ على توازن اللعب.")
     }
 }
-
 
 @Composable
 private fun ManagerScreen(prefs: android.content.SharedPreferences, goal: String, position: String) {
