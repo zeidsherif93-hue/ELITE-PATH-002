@@ -33,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -133,7 +134,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
             }
 
             when (screen) {
-                AcademyScreen.HOME -> HomeScreen(playerName, playerPosition) { screenName = it.name }
+                AcademyScreen.HOME -> HomeScreen(playerName, playerPosition, listOf(completedWarmup, completedTactics, completedReview).count { it }, completedChallenges) { screenName = it.name }
                 AcademyScreen.PROFILE -> ProfileScreen(
                     playerName, { playerName = it; profileSaved = false },
                     playerPosition, { playerPosition = it; profileSaved = false },
@@ -169,54 +170,79 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
 }
 
 @Composable
-private fun HomeScreen(name: String, position: String, open: (AcademyScreen) -> Unit) {
-    val modules=listOf(
-        Triple("ملف اللاعب","بياناتك ومراكزك","👤") to AcademyScreen.PROFILE,
-        Triple("المدير الفني","خطة تطوير شخصية","🎯") to AcademyScreen.MANAGER,
-        Triple("محاكي المباريات","قرارات ومواقف واقعية","⚽") to AcademyScreen.MATCH,
-        Triple("المدرب التكتيكي","حلّل الموقف واختر الحل","🧠") to AcademyScreen.COACH,
-        Triple("الملعب التكتيكي","تحركات ومساحات وتمرير","📍") to AcademyScreen.PITCH,
-        Triple("مدرسة المراكز","تعلّم أدوار كل مركز","🏅") to AcademyScreen.POSITIONS,
-        Triple("مكتبة التعلم","نظرية + تطبيق + اختبار","📚") to AcademyScreen.LIBRARY,
-        Triple("Football IQ","اختبر قراءتك للملعب","⚡") to AcademyScreen.IQ,
-        Triple("التقييم والتطور","قِس نقاط القوة والتحسين","📊") to AcademyScreen.EVALUATION,
-        Triple("برنامج اليوم","مهامك وخطتك اليومية","🗓") to AcademyScreen.PLAN,
-        Triple("تحديات المهارات","تطبيق عملي وتسجيل الإنجاز","🏃") to AcademyScreen.SKILLS,
-        Triple("التقارير الاحترافية","ملف أداء قابل للمشاركة","📈") to AcademyScreen.REPORTS,
-        Triple("الأهداف والإنجازات","تابع تقدمك وأهدافك","🏆") to AcademyScreen.GOALS
+private fun HomeScreen(name: String, position: String, completedTasks: Int, challenges: Int, open: (AcademyScreen) -> Unit) {
+    val modules = listOf(
+        Triple("ملف اللاعب", "بياناتك ومراكزك", "👤") to AcademyScreen.PROFILE,
+        Triple("المدير الفني", "خطة تطوير شخصية", "🎯") to AcademyScreen.MANAGER,
+        Triple("محاكي المباريات", "قرارات ومواقف واقعية", "⚽") to AcademyScreen.MATCH,
+        Triple("المدرب التكتيكي", "حلّل الموقف واختر الحل", "🧠") to AcademyScreen.COACH,
+        Triple("الملعب التكتيكي", "تحركات ومساحات وتمرير", "📍") to AcademyScreen.PITCH,
+        Triple("مدرسة المراكز", "تعلّم أدوار كل مركز", "🏅") to AcademyScreen.POSITIONS,
+        Triple("مكتبة التعلم", "نظرية + تطبيق + اختبار", "📚") to AcademyScreen.LIBRARY,
+        Triple("Football IQ", "اختبر قراءتك للملعب", "⚡") to AcademyScreen.IQ,
+        Triple("التقييم والتطور", "قِس نقاط القوة والتحسين", "📊") to AcademyScreen.EVALUATION,
+        Triple("برنامج اليوم", "مهامك وخطتك اليومية", "🗓") to AcademyScreen.PLAN,
+        Triple("تحديات المهارات", "تطبيق عملي وتسجيل الإنجاز", "🏃") to AcademyScreen.SKILLS,
+        Triple("التقارير الاحترافية", "ملف أداء قابل للمشاركة", "📈") to AcademyScreen.REPORTS,
+        Triple("الأهداف والإنجازات", "تابع تقدمك وأهدافك", "🏆") to AcademyScreen.GOALS
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF17231F)),shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Text("مسار اللاعب المحترف",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
-                Text(if(name.isBlank()) "أهلاً بك في ELITE PATH" else "أهلاً يا $name",color=SoftWhite,fontSize=25.sp,fontWeight=FontWeight.Black)
-                Text("المركز: $position  •  تعلّم، طبّق، قيّم، وتطوّر",color=Muted,fontSize=12.sp)
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Button(onClick={open(AcademyScreen.MATCH)},colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(12.dp)){Text("ابدأ محاكاة مباراة",color=Charcoal,fontWeight=FontWeight.Bold)}
-                    Button(onClick={open(AcademyScreen.PLAN)},colors=ButtonDefaults.buttonColors(containerColor=Panel),shape=RoundedCornerShape(12.dp)){Text("خطة التدريب",color=SoftWhite)}
+    val progress = completedTasks / 3f
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17231F)), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("ELITE PATH  /  PLAYER DEVELOPMENT", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                    Text("● PRO", color = Color(0xFF7ED6A5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(if (name.isBlank()) "ابدأ رحلتك نحو مستوى أعلى" else "أهلاً بعودتك، ${name}", color = SoftWhite, fontSize = 24.sp, fontWeight = FontWeight.Black, lineHeight = 31.sp)
+                Text("مركزك: ${position}  •  طوّر قراءتك للملعب، قرارك، وتنفيذك.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { open(AcademyScreen.MATCH) }, colors = ButtonDefaults.buttonColors(containerColor = Gold), shape = RoundedCornerShape(13.dp)) { Text("ابدأ تحدي المباراة  ›", color = Charcoal, fontWeight = FontWeight.Bold) }
+                    Button(onClick = { open(AcademyScreen.PLAN) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF29342F)), shape = RoundedCornerShape(13.dp)) { Text("خطة اليوم", color = SoftWhite) }
                 }
             }
         }
-        Row(horizontalArrangement=Arrangement.spacedBy(9.dp),modifier=Modifier.fillMaxWidth()) {
-            MiniStat("13","قسمًا تدريبيًا",Modifier.weight(1f)); MiniStat("4 مراحل","منهج التطور",Modifier.weight(1f)); MiniStat("∞","فرص للتحسن",Modifier.weight(1f))
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("مؤشر الالتزام اليومي", color = SoftWhite, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("تقدّمك في مهام برنامج اليوم", color = Muted, fontSize = 11.sp)
+                    }
+                    Text("${completedTasks} / 3", color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                }
+                LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Color(0xFF39414A))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(if (completedTasks == 3) "اكتملت مهام اليوم — أحسنت!" else "خطوة صغيرة كل يوم تصنع فرقًا", color = if (completedTasks == 3) Gold else Muted, fontSize = 10.sp)
+                    Text("${(progress * 100).toInt()}%", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween,modifier=Modifier.fillMaxWidth()) {
-            Text("أقسام الأكاديمية",color=SoftWhite,fontSize=20.sp,fontWeight=FontWeight.Bold)
-            Text("ELITE PATH",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+            MiniStat(challenges.toString(), "تحديات مكتملة", Modifier.weight(1f))
+            MiniStat("13", "قسمًا تدريبيًا", Modifier.weight(1f))
+            MiniStat("4", "خطوات للتطور", Modifier.weight(1f))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("مركز الأكاديمية", color = SoftWhite, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Text("اختر مسارك وابدأ التطبيق", color = Muted, fontSize = 11.sp)
+            }
+            Text("13 MODULES", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         }
         modules.chunked(2).forEach { pair ->
-            Row(horizontalArrangement=Arrangement.spacedBy(10.dp),modifier=Modifier.fillMaxWidth()) {
-                pair.forEach { (item,destination)->AppTile(item.third,item.first,item.second,Modifier.weight(1f)){open(destination)} }
-                if(pair.size==1) Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                pair.forEach { (item, destination) -> AppTile(item.third, item.first, item.second, Modifier.weight(1f)) { open(destination) } }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(15.dp)) {
-                Text("منهج الأكاديمية",color=Gold,fontWeight=FontWeight.Bold)
-                Text("كل فكرة نظرية مرتبطة بمشهد مرئي وتطبيق تفاعلي وتقييم فوري؛ لأن التطور الحقيقي يبدأ من الفهم ثم التنفيذ.",color=SoftWhite,fontSize=13.sp,lineHeight=21.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17231F)), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("فلسفة ELITE PATH", color = Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("افهم الفكرة، شاهد الموقف، جرّب القرار بنفسك، ثم راجع تقييمك. كلما ربطت المعرفة بالتطبيق أصبحت قراراتك داخل الملعب أوضح.", color = SoftWhite, fontSize = 12.sp, lineHeight = 21.sp)
             }
         }
-        Text("ELITE PATH  •  BUILD YOUR GAME",color=Muted,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(vertical=10.dp),textAlign=TextAlign.Center,letterSpacing=1.2.sp)
+        Text("ELITE PATH  •  BUILD YOUR GAME", color = Muted, fontSize = 9.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center, letterSpacing = 1.3.sp)
     }
 }
 @Composable
