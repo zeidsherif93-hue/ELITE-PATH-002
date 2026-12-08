@@ -136,7 +136,7 @@ internal fun VisualAcademyScreen() {
                         Text("PLAYER MOVEMENT", color = LabMint, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = .9.sp)
                         Text("LIVE • LOOP", color = LabGold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     }
-                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape), color = LabMint, trackColor = Color(0xFF293C4A))
+                    LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape), color = LabMint, trackColor = Color(0xFF293C4A))
                     Text(topics[lesson], color = LabText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(descriptions[lesson], color = LabMuted, fontSize = 12.sp, lineHeight = 20.sp)
                 }
