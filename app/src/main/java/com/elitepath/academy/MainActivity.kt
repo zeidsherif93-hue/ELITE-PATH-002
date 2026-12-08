@@ -144,27 +144,41 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Charcoal) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color(0xFF07110F), Charcoal, Color(0xFF05080C)))
+            )
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
+                    .background(
+                        Brush.horizontalGradient(listOf(Color(0xFF132720), Color(0xFF0D171B), Color(0xFF17170F))),
+                        RoundedCornerShape(22.dp)
+                    ).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Image(painter = painterResource(R.drawable.elite_path_logo), contentDescription = "ELITE PATH crest", modifier = Modifier.height(58.dp), contentScale = ContentScale.Fit)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("ELITE PATH", color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                        Text("أكاديمية تطوير اللاعب", color = Muted, fontSize = 11.sp)
+                    Image(painter = painterResource(R.drawable.elite_path_logo), contentDescription = "ELITE PATH crest", modifier = Modifier.height(54.dp), contentScale = ContentScale.Fit)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("ELITE PATH", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("PERFORMANCE ACADEMY", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                        Text(screen.title, color = Muted, fontSize = 10.sp)
                     }
                 }
-                if (screen != AcademyScreen.HOME) {
-                    Button(
-                        onClick = { screenName = AcademyScreen.HOME.name },
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Panel)
-                    ) { Text("الرئيسية", color = Gold) }
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("● SYSTEM ONLINE", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
+                    if (screen != AcademyScreen.HOME) {
+                        TextButton(onClick = { screenName = AcademyScreen.HOME.name }) {
+                            Text("الرئيسية  ↗", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Text("PLAYER HUB", color = Muted, fontSize = 8.sp, letterSpacing = 0.8.sp)
+                    }
                 }
             }
 
+            Box(Modifier.weight(1f)) {
             when (screen) {
                 AcademyScreen.HOME -> HomeScreen(playerName, playerPosition, listOf(completedWarmup, completedTactics, completedReview).count { it }, completedChallenges) { screenName = it.name }
                 AcademyScreen.PROFILE -> ProfileScreen(
@@ -197,6 +211,8 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.PITCH -> PitchScreen()
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
             }
+            }
+            SystemNavigationBar(screen) { screenName = it.name }
         }
         if (showWelcomeTour) {
             val tourTitles = listOf("مرحبًا بك في ELITE PATH", "ابدأ بملف اللاعب", "تعلّم ثم طبّق", "تابع تطورك")
@@ -239,6 +255,42 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                     }) { Text("تخطي الجولة", color = Muted) }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun SystemNavigationBar(current: AcademyScreen, onNavigate: (AcademyScreen) -> Unit) {
+    val items = listOf(
+        Triple(AcademyScreen.HOME, "⌂", "الرئيسية"),
+        Triple(AcademyScreen.PLAN, "◷", "التدريب"),
+        Triple(AcademyScreen.PITCH, "⌖", "الملعب"),
+        Triple(AcademyScreen.REPORTS, "▥", "الأداء"),
+        Triple(AcademyScreen.PROFILE, "◉", "ملفي")
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(Color(0xFF101B1E), RoundedCornerShape(22.dp))
+            .padding(horizontal = 5.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEach { (destination, glyph, label) ->
+            val selected = current == destination
+            Column(
+                modifier = Modifier.weight(1f).clickable {
+                    onNavigate(destination)
+                }.background(
+                    if (selected) Color(0xFF24382F) else Color.Transparent,
+                    RoundedCornerShape(15.dp)
+                ).padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(glyph, color = if (selected) Gold else Muted, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(label, color = if (selected) NeonMint else Muted, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                if (selected) Box(Modifier.width(17.dp).height(2.dp).background(Gold, RoundedCornerShape(2.dp)))
+            }
         }
     }
 }
@@ -300,7 +352,7 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("ELITE PATH  /  PLAYER DEVELOPMENT", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                    Text("● PRO", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("● ELITE MEMBER", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
                 }
                 Text(if (name.isBlank()) "ابدأ رحلتك نحو مستوى أعلى" else "أهلاً بعودتك، ${name}", color = SoftWhite, fontSize = 24.sp, fontWeight = FontWeight.Black, lineHeight = 31.sp)
                 Text("مركزك: ${position}  •  طوّر قراءتك للملعب، قرارك، وتنفيذك.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
@@ -333,8 +385,8 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("مركز الأكاديمية", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                Text("اختر مسارك وابدأ التطبيق", color = Muted, fontSize = 11.sp)
+                Text("مركز قيادة اللاعب", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Text("مسارات التطوير • التعلّم • التطبيق • قياس الأداء", color = Muted, fontSize = 10.sp)
             }
             Text("13 MODULES", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         }
