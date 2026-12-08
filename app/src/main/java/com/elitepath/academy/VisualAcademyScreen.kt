@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -161,5 +163,35 @@ private fun AnimatedTacticalPitch(lesson: Int) {
         drawCircle(Color(0xFFFF6B6B), 10.dp.toPx(), Offset(w * 0.53f, h * 0.40f))
         drawCircle(Color(0xFFFF6B6B), 10.dp.toPx(), Offset(w * 0.78f, h * 0.62f))
         drawCircle(Color.White, 5.dp.toPx(), Offset(w * (0.36f + phase * 0.30f), h * (0.54f - phase * 0.13f)))
+    }
+}
+
+@Composable
+internal fun AcademyGuideBubble(sectionTitle: String) {
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (expanded) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xF0192C3A)),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ELITE GUIDE  •  ${sectionTitle}", color = LabGold, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        Text("القسم ده معمول عشان تتعلم بعينك: شوف الفكرة، تابع حركة اللاعبين، وبعدها جرّب تطبيقها.", color = LabText, fontSize = 11.sp, lineHeight = 17.sp)
+                    }
+                }
+            }
+            Button(
+                onClick = { expanded = !expanded },
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(containerColor = LabMint),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 17.dp, vertical = 9.dp)
+            ) { Text(if (expanded) "⚽" else "⚽  دليل الأكاديمية", color = LabBg, fontWeight = FontWeight.Black) }
+        }
     }
 }
