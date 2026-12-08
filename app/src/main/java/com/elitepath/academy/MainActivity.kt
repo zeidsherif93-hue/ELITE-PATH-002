@@ -423,28 +423,56 @@ private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
 @Composable
 private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
     val view = LocalView.current
-    val shape = RoundedCornerShape(19.dp)
+    val accent = when (title) {
+        "المدير الفني" -> Color(0xFF58B8FF)
+        "محاكي المباريات" -> Color(0xFFFF8A52)
+        "المدرب التكتيكي" -> Color(0xFFB69CFF)
+        "الملعب التكتيكي", "المعمل البصري" -> Color(0xFF42E0C0)
+        "مدرسة المراكز" -> Color(0xFFFFC857)
+        "مكتبة التعلم" -> Color(0xFF70A8FF)
+        "Football IQ" -> Color(0xFFFF6F91)
+        "التقييم والتطور", "التقارير الاحترافية" -> Color(0xFF83D68A)
+        "برنامج اليوم", "تحديات المهارات" -> Color(0xFFFFB45C)
+        else -> Color(0xFF8BC8D8)
+    }
+    val shape = RoundedCornerShape(22.dp)
     Card(
-        colors = CardDefaults.cardColors(containerColor = DeepPanel),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101923)),
         shape = shape,
-        modifier = modifier.height(154.dp)
-            .shadow(13.dp, shape, ambientColor = Emerald.copy(alpha = 0.28f), spotColor = Gold.copy(alpha = 0.16f))
+        modifier = modifier.height(164.dp)
+            .shadow(16.dp, shape, ambientColor = accent.copy(alpha = 0.32f), spotColor = accent.copy(alpha = 0.18f))
             .clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onClick() },
-        border = BorderStroke(1.2.dp, Emerald.copy(alpha = 0.62f))
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.58f))
     ) {
-        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(
-                modifier = Modifier.shadow(8.dp, RoundedCornerShape(12.dp), ambientColor = Gold.copy(alpha = 0.25f))
-                    .padding(2.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(icon, fontSize = 26.sp)
+        Box(Modifier.fillMaxSize().background(
+            Brush.linearGradient(listOf(accent.copy(alpha = 0.19f), Color(0xFF101923), Color(0xFF091119)))
+        )) {
+            Canvas(Modifier.fillMaxSize()) {
+                val radius = size.minDimension * 0.43f
+                val center = Offset(size.width * 0.88f, size.height * 0.12f)
+                drawCircle(accent.copy(alpha = 0.10f), radius, center)
+                drawCircle(accent.copy(alpha = 0.16f), radius * 0.72f, center, style = Stroke(width = 1.2.dp.toPx()))
+                drawCircle(accent.copy(alpha = 0.22f), radius * 0.48f, center, style = Stroke(width = 1.dp.toPx()))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                Text(description, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                    Box(
+                        Modifier.shadow(10.dp, RoundedCornerShape(15.dp), ambientColor = accent.copy(alpha = 0.42f))
+                            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.32f), Color(0xFF14232D))), RoundedCornerShape(15.dp))
+                            .padding(horizontal = 11.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) { Text(icon, fontSize = 25.sp) }
+                    Text("EP  /  FIELD", color = accent.copy(alpha = 0.9f), fontSize = 7.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(title, color = SoftWhite, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(description, color = Muted, fontSize = 10.sp, lineHeight = 15.sp, maxLines = 2)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("افتح المسار", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("↗", color = accent, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                }
             }
-            Text("استكشف القسم  ›", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
