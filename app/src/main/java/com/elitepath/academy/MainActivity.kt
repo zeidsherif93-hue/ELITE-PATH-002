@@ -151,7 +151,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.MATCH -> MatchScreen()
                 AcademyScreen.POSITIONS -> PositionsScreen()
                 AcademyScreen.IQ -> FootballIqScreen()
-                AcademyScreen.SKILLS -> SkillsScreen()
+                AcademyScreen.SKILLS -> SkillsScreen { completedChallenges += 1; prefs.edit().putInt("completed_challenges", completedChallenges).apply() }
                 AcademyScreen.EVALUATION -> EvaluationScreen(prefs)
                 AcademyScreen.LIBRARY -> LibraryScreen()
                 AcademyScreen.MANAGER -> ManagerScreen(prefs, playerGoal, playerPosition)
@@ -395,7 +395,7 @@ private fun FootballIqScreen() {
 }
 
 @Composable
-private fun SkillsScreen() {
+private fun SkillsScreen(onComplete: () -> Unit) {
     var selected by rememberSaveable { mutableStateOf("التمرير") }
     var started by rememberSaveable { mutableStateOf(false) }
     val detail = when (selected) {
@@ -410,10 +410,10 @@ private fun SkillsScreen() {
             }
         }
         InfoCard("تحدي $selected", detail)
-        Button(onClick = { started = !started }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
-            Text(if (started) "تم إنهاء التحدي" else "ابدأ التحدي")
+        Button(onClick = { if (!started) { started = true } else { onComplete(); started = false } }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+            Text(if (started) "تسجيل إكمال التحدي" else "ابدأ التحدي")
         }
-        if (started) Text("سجّل ملاحظتك بعد الانتهاء: ما الذي نجح؟ وما الذي يحتاج إلى تحسين؟", color = Gold, lineHeight = 22.sp)
+        if (started) Text("بعد المحاولة، سجّل الإكمال ثم راجع: ما الذي نجح؟ وما الذي يحتاج إلى تحسين؟", color = Gold, lineHeight = 22.sp)
     }
 }
 
