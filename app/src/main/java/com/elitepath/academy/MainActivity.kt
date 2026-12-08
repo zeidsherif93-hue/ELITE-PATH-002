@@ -9,6 +9,7 @@ import androidx.core.content.FileProvider
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
 import java.io.FileOutputStream
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -102,6 +105,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ElitePathApp(prefs: android.content.SharedPreferences) {
+    var showOpening by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1500)
+        showOpening = false
+    }
     var screenName by rememberSaveable { mutableStateOf(AcademyScreen.HOME.name) }
     val screen = AcademyScreen.valueOf(screenName)
     var playerName by rememberSaveable { mutableStateOf(prefs.getString("player_name", "") ?: "") }
@@ -114,6 +122,11 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     var completedWarmup by rememberSaveable { mutableStateOf(prefs.getBoolean("task_warmup", false)) }
     var completedTactics by rememberSaveable { mutableStateOf(prefs.getBoolean("task_tactics", false)) }
     var completedReview by rememberSaveable { mutableStateOf(prefs.getBoolean("task_review", false)) }
+
+    if (showOpening) {
+        OpeningScreen()
+        return
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Charcoal) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -166,6 +179,40 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.PITCH -> PitchScreen()
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
             }
+        }
+    }
+}
+
+@Composable
+private fun OpeningScreen() {
+    Surface(modifier = Modifier.fillMaxSize(), color = Charcoal) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    val radius = size.minDimension * 0.34f
+                    drawCircle(Gold.copy(alpha = 0.08f), radius * 1.35f, center)
+                    drawCircle(Gold.copy(alpha = 0.55f), radius, center, style = Stroke(width = 2.dp.toPx()))
+                    drawCircle(Emerald.copy(alpha = 0.65f), radius * 0.78f, center, style = Stroke(width = 1.dp.toPx()))
+                    drawLine(Gold.copy(alpha = 0.8f), Offset(center.x - radius * 0.78f, center.y), Offset(center.x + radius * 0.78f, center.y), strokeWidth = 1.dp.toPx())
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("ELITE", color = Gold, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
+                    Text("PATH", color = SoftWhite, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 8.sp)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("أكاديمية تطوير اللاعب", color = SoftWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text("طوّر فهمك. حسّن قرارك. اصنع طريقك.", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(38.dp))
+            LinearProgressIndicator(Modifier.fillMaxWidth(0.42f).height(3.dp), color = Gold, trackColor = Panel)
+            Spacer(Modifier.height(12.dp))
+            Text("PLAYER DEVELOPMENT", color = Gold.copy(alpha = 0.8f), fontSize = 9.sp, letterSpacing = 2.2.sp)
         }
     }
 }
