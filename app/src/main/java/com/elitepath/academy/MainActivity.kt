@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     var showOpening by rememberSaveable { mutableStateOf(true) }
-    var showWelcomeTour by rememberSaveable { mutableStateOf(!prefs.getBoolean("welcome_tour_done", false)) }
+    var showWelcomeTour by rememberSaveable { mutableStateOf(false) }
     var tourStep by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         delay(1500)
@@ -214,7 +214,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
                 AcademyScreen.VISUAL_LAB -> VisualAcademyScreen()
             }
-                AcademyGuideBubble(screen.title)
+                AcademyGuideBubble(screen, prefs)
             }
             SystemNavigationBar(screen) { screenName = it.name }
         }
@@ -923,46 +923,64 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
 }
 
 @Composable
-private fun AcademyGuideBubble(sectionTitle: String) {
-    var expanded by rememberSaveable(sectionTitle) { mutableStateOf(false) }
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopEnd
-    ) {
-        Column(
-            modifier = Modifier.padding(top = 8.dp, end = 10.dp)
-                .shadow(14.dp, RoundedCornerShape(22.dp))
-                .background(
-                    Brush.linearGradient(listOf(Color(0xFF173B38), Color(0xFF10202B))),
-                    RoundedCornerShape(22.dp)
-                )
-                .clickable { expanded = !expanded }
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text("⚽", color = Gold, fontSize = 20.sp)
-            Text("GUIDE", color = NeonMint, fontSize = 7.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.SharedPreferences) {
+    val sectionTitle = section.title
+    var expanded by rememberSaveable(section.name) { mutableStateOf(false) }
+    LaunchedEffect(section.name) {
+        val key = "section_guide_seen_${section.name}"
+        if (section != AcademyScreen.HOME && !prefs.getBoolean(key, false)) {
+            expanded = true
+            prefs.edit().putBoolean(key, true).apply()
         }
+    }
+    val guide = when (section) {
+        AcademyScreen.HOME -> "من هنا تبدأ رحلتك. اختر أي مسار لتطوير مهاراتك، فهمك التكتيكي، وقياس تقدمك."
+        AcademyScreen.PROFILE -> "سجّل مركزك الأساسي والمراكز الإضافية والقدم المفضلة. بياناتك تساعدك على تنظيم مسار التطوير."
+        AcademyScreen.PLAN -> "هنا تتابع مهامك اليومية. علّم على المهمة بعد تنفيذها وارجع لخطة اليوم باستمرار."
+        AcademyScreen.COACH -> "ادرس المواقف التكتيكية، فكّر في الحل الأنسب، ثم راجع التفسير لتفهم سبب الاختيار."
+        AcademyScreen.MATCH -> "تدرّب على قراءة سيناريوهات المباراة واتخاذ القرار في المواقف المختلفة."
+        AcademyScreen.POSITIONS -> "اكتشف مسؤوليات المراكز وأدوارها في مراحل اللعب المختلفة، ثم قارنها بمركزك."
+        AcademyScreen.IQ -> "اختبر قراءتك للمساحات والضغط والتمركز. الهدف فهم الموقف وليس مجرد جمع النقاط."
+        AcademyScreen.SKILLS -> "نفّذ تحديات المهارات وسجّل إنجازاتك لمتابعة التزامك بالتطبيق."
+        AcademyScreen.EVALUATION -> "راجع مؤشرات تقييمك وحدد الجوانب التي تحتاج إلى تطوير، دون اعتبارها حكمًا نهائيًا على مستواك."
+        AcademyScreen.LIBRARY -> "ابدأ بالفكرة النظرية، ثم انتقل إلى المثال العملي أو المشهد المرئي، وبعدها اختر إن كنت تريد اختبارًا قصيرًا."
+        AcademyScreen.MANAGER -> "استخدم هذا القسم لتنظيم هدفك ومسار تطويرك ومراجعة الأولويات."
+        AcademyScreen.REPORTS -> "اجمع ملخصات تقدمك وراجع بياناتك وتقاريرك القابلة للمشاركة."
+        AcademyScreen.PITCH -> "استكشف المساحات وخطوط التمرير والتمركز على الملعب التكتيكي."
+        AcademyScreen.GOALS -> "حدد هدفًا واضحًا وتابع الإنجازات المرتبطة برحلتك التدريبية."
+        AcademyScreen.VISUAL_LAB -> "شاهد التحركات التكتيكية المتحركة، وبدّل بين السيناريوهات لتفهم التمركز والتغطية والتحول."
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
         if (expanded) {
-            Column(
-                modifier = Modifier.padding(top = 76.dp, end = 10.dp)
-                    .fillMaxWidth(0.72f)
+            Row(
+                modifier = Modifier.padding(top = 8.dp, end = 66.dp, start = 14.dp)
+                    .fillMaxWidth()
                     .shadow(18.dp, RoundedCornerShape(20.dp))
-                    .background(Color(0xFF14272D), RoundedCornerShape(20.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF193D3A), Color(0xFF101C2A))), RoundedCornerShape(20.dp))
                     .clickable { expanded = false }
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("ELITE GUIDE  /  $sectionTitle", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
-                Text(
-                    "أنت الآن داخل قسم $sectionTitle. استكشف المحتوى خطوة بخطوة، وابدأ بالمشاهدة والتطبيق العملي، واستخدم الدليل عند الحاجة.",
-                    color = SoftWhite,
-                    fontSize = 11.sp,
-                    lineHeight = 18.sp
-                )
-                Text("اضغط لإغلاق الدليل", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("دليل الأكاديمية  /  $sectionTitle", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text(guide, color = SoftWhite, fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("اضغط للإغلاق", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("⚽", color = Gold, fontSize = 30.sp)
             }
+        }
+        Column(
+            modifier = Modifier.padding(top = if (expanded) 105.dp else 8.dp, end = 10.dp)
+                .shadow(16.dp, RoundedCornerShape(20.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF24534B), Color(0xFF142A3B))), RoundedCornerShape(20.dp))
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text("⚽", color = Gold, fontSize = 23.sp)
+            Text("دليل", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black)
         }
     }
 }
