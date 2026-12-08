@@ -93,7 +93,8 @@ private enum class AcademyScreen(val title: String) {
     MANAGER("المدير الفني الشخصي"),
     REPORTS("التقارير الاحترافية"),
     PITCH("الملعب التكتيكي"),
-    GOALS("الأهداف والإنجازات")
+    GOALS("الأهداف والإنجازات"),
+    VISUAL_LAB("المعمل البصري")
 }
 
 class MainActivity : ComponentActivity() {
@@ -211,6 +212,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.REPORTS -> ReportsScreen(prefs, playerName, playerPosition, secondaryPositions, preferredFoot, completedChallenges)
                 AcademyScreen.PITCH -> PitchScreen()
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
+                AcademyScreen.VISUAL_LAB -> VisualAcademyScreen()
             }
             }
             SystemNavigationBar(screen) { screenName = it.name }
@@ -340,6 +342,7 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
         Triple("الملعب التكتيكي", "تحركات ومساحات وتمرير", "📍") to AcademyScreen.PITCH,
         Triple("مدرسة المراكز", "تعلّم أدوار كل مركز", "🏅") to AcademyScreen.POSITIONS,
         Triple("مكتبة التعلم", "نظرية + تطبيق + اختبار", "📚") to AcademyScreen.LIBRARY,
+        Triple("المعمل البصري", "شاهد التحركات والتكتيك بشكل متحرك", "🎬") to AcademyScreen.VISUAL_LAB,
         Triple("Football IQ", "اختبر قراءتك للملعب", "⚡") to AcademyScreen.IQ,
         Triple("التقييم والتطور", "قِس نقاط القوة والتحسين", "📊") to AcademyScreen.EVALUATION,
         Triple("برنامج اليوم", "مهامك وخطتك اليومية", "🗓") to AcademyScreen.PLAN,
