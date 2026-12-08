@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -154,7 +155,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                     completedReview, { completedReview = it; prefs.edit().putBoolean("task_review", it).apply() }
                 )
                 AcademyScreen.COACH -> CoachScreen()
-                AcademyScreen.MATCH -> MatchScreen()
+                AcademyScreen.MATCH -> MatchScreen(prefs)
                 AcademyScreen.POSITIONS -> PositionsScreen()
                 AcademyScreen.IQ -> FootballIqScreen()
                 AcademyScreen.SKILLS -> SkillsScreen { completedChallenges += 1; prefs.edit().putInt("completed_challenges", completedChallenges).apply() }
@@ -255,7 +256,7 @@ private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
 }
 @Composable
 private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(17.dp),modifier=modifier.height(142.dp).clickable(onClick=onClick)) {
+    Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(17.dp),modifier=modifier.height(150.dp).clickable(onClick=onClick), border=BorderStroke(1.dp, Color(0xFF39414A))) {
         Column(Modifier.fillMaxSize().padding(13.dp),verticalArrangement=Arrangement.SpaceBetween) {
             Text(icon,fontSize=24.sp)
             Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -404,7 +405,7 @@ private fun PitchBoard(stage:Int) {
     }
 }
 @Composable
-private fun MatchScreen() {
+private fun MatchScreen(prefs: android.content.SharedPreferences) {
     val scenarios=listOf(
         MatchScenario("الخروج تحت الضغط","بناء اللعب","أنت لاعب وسط وتستلم أمام ضغط لاعبين. زميلك فتح زاوية خلف خط الضغط، والظهير متاح على الطرف.",listOf("أفحص كتفي وأمرر للاعب الحر لكسر خط الضغط","أحتفظ بالكرة وأنتظر حتى يقترب الخصم","ألعب كرة طويلة عشوائية دون رؤية الملعب"),0,"المسح البصري قبل الاستلام ثم التمرير للاعب الحر يكسر ضغط الخصم ويحافظ على التحكم في إيقاع اللعب."),
         MatchScenario("هجمة مرتدة","التحول الهجومي","استعدت الكرة، والجناح لديه مساحة أمامه بينما يتحرك مهاجم في العمق. لاعب الارتكاز قريب لتأمين الهجمة.",listOf("أندفع بالكرة وحدي إلى منطقة مزدحمة","أستغل المساحة بتمريرة أمام الجناح مع دعم خلف الكرة","أعيد الكرة للخلف دائمًا رغم وجود فرصة واضحة"),1,"التحول السريع مفيد عندما تكون المساحة واضحة، مع بقاء دعم وتأمين خلف الهجمة."),
@@ -415,11 +416,13 @@ private fun MatchScreen() {
     )
     var index by rememberSaveable{mutableIntStateOf(0)}; var choice by rememberSaveable{mutableIntStateOf(-1)}
     var score by rememberSaveable{mutableIntStateOf(0)}; var finished by rememberSaveable{mutableStateOf(false)}
+    var matchesPlayed by rememberSaveable { mutableIntStateOf(prefs.getInt("matches_played", 0)) }
+    var bestScore by rememberSaveable { mutableIntStateOf(prefs.getInt("match_best_score", 0)) }
     val scenario=scenarios[index]
     Page("محاكي المباريات","مواقف تكتيكية متتابعة: اقرأ المشهد، راقب الملعب، اختر قرارك، ثم شاهد تحليل المدرب.") {
         if(finished) {
             val summary=if(score>=5)"قراءة ممتازة للمواقف." else if(score>=3)"أداء جيد. راجع تفسير المواقف التي أخطأت فيها." else "ابدأ بمراجعة المسح البصري والمساحة والدعم."
-            InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من ${scenarios.size}\n$summary")
+            InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من ${scenarios.size}\n$summary\n\nعدد المحاكاة المكتملة: $matchesPlayed\nأفضل نتيجة: $bestScore من ${scenarios.size}")
             MiniStat("$score/${scenarios.size}","قرارات مناسبة")
             Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
         } else {
@@ -446,7 +449,7 @@ private fun MatchScreen() {
                 val correct=choice==scenario.bestChoice
                 val feedback=scenario.explanation+if(correct)"\n\nأحسنت. هذا الاختيار يوازن بين المخاطرة والفائدة." else "\n\nالاختيار الأنسب: ${scenario.options[scenario.bestChoice]}"
                 InfoCard(if(correct)"قرار مناسب ✓" else "راجع القرار",feedback)
-                Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex)finished=true else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
+                Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex){finished=true;matchesPlayed+=1;bestScore=maxOf(bestScore,score+(if(correct)1 else 0));prefs.edit().putInt("matches_played",matchesPlayed).putInt("match_best_score",bestScore).apply()} else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
                     Text(if(index==scenarios.lastIndex)"إنهاء المباراة وعرض النتيجة" else "الموقف التالي  →",color=Charcoal,fontWeight=FontWeight.Bold)
                 }
             }
@@ -550,7 +553,7 @@ private fun EvaluationScreen(prefs: android.content.SharedPreferences) {
     var awareness by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_awareness", 5f)) }
     var defending by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_defending", 5f)) }
     var control by rememberSaveable { mutableFloatStateOf(prefs.getFloat("rating_control", 5f)) }
-    val average = (passing + awareness + defending) / 3f
+    val average = (passing + awareness + defending + control) / 4f
     Page("التقييم والتطور", "قيّم نفسك بصدق من 1 إلى 10. هذا تقييم ذاتي أولي وليس حكمًا نهائيًا على مستواك.") {
         RatingSlider("التمرير", passing) { passing = it }
         RatingSlider("الوعي والمسح البصري", awareness) { awareness = it }
