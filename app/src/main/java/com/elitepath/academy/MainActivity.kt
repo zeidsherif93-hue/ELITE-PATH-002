@@ -336,62 +336,92 @@ private fun CoachScreen() {
 
 @Composable
 private fun MatchScreen() {
+    val scenes = listOf(
+        Triple("بناء اللعب", "تستلم الكرة في الوسط والخصم يضغط من الأمام. زميل بين الخطوط وآخر متاح خلفك.", listOf("أفحص الملعب وأمرر للزميل الحر", "أحتفظ بالكرة رغم إغلاق المساحة", "أعيد اللعب للخلف إذا كان الأمام مغلقًا")),
+        Triple("التحول الهجومي", "استعدت الكرة وهناك مساحة على الطرف وزميل يتحرك في العمق.", listOf("أستغل المساحة إذا كان المسار واضحًا", "أمرر عشوائيًا للأمام", "أؤخر اللعب وأبحث عن دعم")),
+        Triple("حماية التقدم", "فريقك متقدم والخصم يرفع الضغط ويترك مساحات خلفه.", listOf("أحافظ على الاستحواذ والتوازن", "أرسل كل اللاعبين للأمام", "أترك المساحة أمام الدفاع"))
+    )
+    var index by rememberSaveable { mutableIntStateOf(0) }
     var choice by rememberSaveable { mutableStateOf("") }
-    val feedback = when (choice) {
-        "تمرير للأمام" -> "اختيار جيد إذا كان زميلك حرًا وخط التمرير واضحًا. افحص وجود لاعب خلف خط الضغط قبل التنفيذ."
-        "الاحتفاظ بالكرة" -> "مناسب إذا لم توجد زاوية تمرير آمنة. استخدم جسمك لحماية الكرة وابحث عن دعم قريب."
-        "تمرير للخلف" -> "قرار آمن لإعادة بناء اللعب إذا كانت المساحة الأمامية مغلقة. تحرك بعد التمرير لفتح زاوية جديدة."
-        else -> "اختر قرارك، ثم اقرأ سبب نجاحه أو مخاطره."
-    }
-    Page("محاكي المباريات", "الموقف الأول: تستلم الكرة في وسط الملعب وخصم يقترب من الأمام. زميل يتحرك بين الخطوط وآخر متاح خلفك.") {
-        InfoCard("المشهد", "أمامك مساحة محدودة. القرار الجيد يعتمد على المسح البصري قبل الاستلام، واتجاه جسمك، ومكان الزملاء.")
-        listOf("تمرير للأمام", "الاحتفاظ بالكرة", "تمرير للخلف").forEach { option ->
-            Button(onClick = { choice = option }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (choice == option) Emerald else Panel)) {
-                Text(option, color = SoftWhite)
-            }
+    val scene = scenes[index]
+    val good = choice.startsWith("أفحص") || choice.startsWith("أعيد") || choice.startsWith("أستغل") || choice.startsWith("أؤخر") || choice.startsWith("أحافظ")
+    Page("محاكي المباريات", "ثلاثة مواقف لاتخاذ القرار. اقرأ السياق قبل اختيار الحل.") {
+        InfoCard("الموقف ${index + 1}: ${scene.first}", scene.second)
+        scene.third.forEach { option ->
+            Button(onClick = { choice = option }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (choice == option) Emerald else Panel)) { Text(option, color = SoftWhite) }
         }
-        InfoCard("تحليل القرار", feedback)
-        Button(onClick = { choice = "" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Panel)) { Text("إعادة الموقف", color = Gold) }
+        if (choice.isNotBlank()) InfoCard(if (good) "تحليل القرار" else "راجع القرار",
+            if (good) "اختيار معقول بشرط فحص الملعب والتأكد من وجود دعم وزاوية آمنة. راقب توازن الفريق بعد التنفيذ."
+            else "قد يزيد هذا الاختيار المخاطرة أو يترك مساحة للخصم. قارن بين الخيارات حسب الضغط والمساحة والدعم.")
+        Button(onClick = { index = (index + 1) % scenes.size; choice = "" }, modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text(if (index == scenes.lastIndex) "إعادة المحاكاة" else "الموقف التالي") }
     }
 }
 
 @Composable
 private fun PositionsScreen() {
-    var role by rememberSaveable { mutableStateOf("لاعب الوسط") }
-    val details = when (role) {
-        "المدافع" -> "حافظ على المسافة بينك وبين زميلك، راقب كتفك باستمرار، واحمِ العمق قبل الاندفاع نحو الكرة. التوقيت والتغطية أهم من الالتحام العشوائي."
-        "الجناح" -> "وسّع الملعب عند الحاجة، وهاجم المساحة خلف الظهير، وقرر هل تدخل للعمق أم تحافظ على العرض حسب مكان الكرة وزملائك."
-        "المهاجم" -> "تحرك على كتف آخر مدافع، غيّر اتجاهك لإرباك الرقابة، واربط اللعب عندما لا تكون المساحة خلف الدفاع متاحة."
-        else -> "استقبل بين الخطوط عندما تكون المساحة متاحة، افتح جسمك قبل الاستلام، ووازن بين التقدم وتغطية المساحة خلفك."
+    val roles = listOf("حارس مرمى", "قلب دفاع أيمن", "قلب دفاع أيسر", "ظهير أيمن", "ظهير أيسر", "وسط دفاعي", "وسط مركزي", "وسط أيمن", "وسط أيسر", "وسط هجومي", "جناح أيمن", "جناح أيسر", "مهاجم")
+    var role by rememberSaveable { mutableStateOf("وسط مركزي") }
+    var answer by rememberSaveable { mutableStateOf("") }
+    val details = when {
+        role.contains("حارس") -> "اختيار الموقع، التواصل مع خط الدفاع، قراءة التمريرات خلف الدفاع، وبناء اللعب بقرار آمن."
+        role.contains("قلب دفاع") -> "حماية العمق، متابعة تحركات المهاجمين، التغطية المتبادلة، وضبط توقيت التقدم."
+        role.contains("ظهير") -> "حماية الطرف، مساندة الجناح، اختيار توقيت التقدم، والتأكد من وجود تغطية خلفك."
+        role.contains("وسط") -> "المسح البصري، فتح زوايا التمرير، ربط الخطوط، والتحكم في المساحة والإيقاع."
+        role.contains("جناح") -> "توفير العرض أو الدخول للعمق، قراءة المساحة خلف الظهير، وتنسيق التحرك مع الظهير والمهاجم."
+        else -> "التحرك على خط الدفاع، ربط اللعب، خلق مساحة للزملاء، واختيار توقيت الضغط والتحرك داخل المنطقة."
     }
-    Page("مدرسة المراكز", "اختر مركزًا لتتعلم مسؤولياته الأساسية.") {
-        listOf("لاعب الوسط", "المدافع", "الجناح", "المهاجم").forEach { item ->
-            Button(onClick = { role = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Panel)) {
+    Page("مدرسة المراكز", "منهج متعدد المراكز يشمل الجهتين اليمنى واليسرى، مع شرح ومسؤولية وتطبيق لكل دور.") {
+        roles.forEach { item ->
+            Button(onClick = { role = item; answer = "" }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Panel)) {
                 Text(item, color = SoftWhite)
             }
         }
-        InfoCard("دور $role", details)
+        InfoCard("1. المسؤوليات النظرية: $role", details)
+        InfoCard("2. الموقف التطبيقي", "الكرة في الجهة المقابلة، والخصم يستعد للتحرك. ما أول ما يجب أن تراقبه؟")
+        listOf("الكرة والمساحة خلفي ومواقع الزملاء", "الكرة فقط", "الاندفاع دون تنسيق").forEach { option ->
+            Button(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (answer == option) Emerald else Panel)) {
+                Text(option, color = SoftWhite)
+            }
+        }
+        if (answer.isNotBlank()) InfoCard("3. تقييم التطبيق",
+            if (answer.startsWith("الكرة والمساحة")) "إجابة مناسبة: التمركز الجيد يجمع بين مراقبة الكرة والمساحة والزملاء."
+            else "راجع مبدأ التغطية: لا تتابع الكرة وحدها ولا تترك موقعك دون تنسيق.")
     }
 }
 
 @Composable
 private fun FootballIqScreen() {
-    var answer by rememberSaveable { mutableStateOf("") }
-    val feedback = when (answer) {
-        "أفحص الملعب قبل الاستلام" -> "صحيح. المسح البصري المبكر يساعدك على معرفة خياراتك قبل وصول الكرة."
-        "أستلم ثم أبدأ التفكير" -> "هذا يؤخر القرار ويمنح الخصم وقتًا للضغط. حاول أن تفحص كتفك قبل وصول الكرة."
-        "أمرر دائمًا للأمام" -> "ليس دائمًا. القرار الأفضل هو الأنسب للموقف، وقد يكون التمرير للخلف هو الاختيار الصحيح."
-        else -> "اختر إجابة لعرض التفسير."
-    }
-    Page("Football IQ", "اختبار قراءة الملعب — السؤال الأول.") {
-        InfoCard("السؤال", "ما أفضل عادة تساعدك على اتخاذ قرار أسرع قبل استلام الكرة؟")
-        listOf("أفحص الملعب قبل الاستلام", "أستلم ثم أبدأ التفكير", "أمرر دائمًا للأمام").forEach { option ->
-            Button(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (answer == option) Emerald else Panel)) {
-                Text(option, color = SoftWhite)
-            }
+    val questions = listOf(
+        "ما أفضل عادة تساعدك على اتخاذ قرار أسرع قبل استلام الكرة؟" to listOf("أفحص الملعب قبل الاستلام", "أستلم ثم أبدأ التفكير", "أمرر دائمًا للأمام"),
+        "عندما يغلق الخصم العمق، ما الخيار المنطقي؟" to listOf("أبحث عن زاوية تمرير آمنة", "أصر على التمرير العمودي", "أتوقف عن الحركة"),
+        "بعد فقد الكرة، ما الذي تقيمه أولًا؟" to listOf("المسافة والدعم والمساحة", "الكرة فقط", "أندفع وحدي"),
+        "كيف تساعد زميلك حامل الكرة؟" to listOf("أفتح زاوية تمرير أو أسحب المراقب", "أقف خلف مدافع", "أقترب دون توفير زاوية"),
+        "متى يكون الضغط الفردي مناسبًا؟" to listOf("عندما يوجد دعم وتغطية ومسافة مناسبة", "في كل الحالات", "عندما أترك خلفي مساحة خطرة")
+    )
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var answer by rememberSaveable { mutableIntStateOf(-1) }
+    var score by rememberSaveable { mutableIntStateOf(0) }
+    Page("Football IQ", "اختبار من خمسة أسئلة لقراءة الملعب واتخاذ القرار.") {
+        InfoCard("السؤال ${index + 1} من ${questions.size}", questions[index].first)
+        questions[index].second.forEachIndexed { i, option ->
+            Button(onClick = { answer = i }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) { Text(option, color = SoftWhite) }
         }
-        InfoCard("النتيجة والتفسير", feedback)
-        Button(onClick = { answer = "" }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Panel)) { Text("إعادة السؤال", color = Gold) }
+        if (answer >= 0) InfoCard("التفسير",
+            if (answer == 0) "صحيح. اجمع المعلومات عن الكرة والمساحة والخصم والزملاء قبل القرار."
+            else "راجع الموقف: القرار الأفضل يتغير حسب الضغط والمساحة والدعم، وليس قاعدة ثابتة.")
+        Button(onClick = {
+            if (answer == 0) score += 1
+            if (index < questions.lastIndex) { index += 1; answer = -1 }
+            else { index = 0; answer = -1 }
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+            Text(if (index == questions.lastIndex) "إنهاء وإعادة الاختبار" else "السؤال التالي")
+        }
+        Text("الإجابات الصحيحة المسجلة: $score", color = Gold, fontWeight = FontWeight.Bold)
     }
 }
 
