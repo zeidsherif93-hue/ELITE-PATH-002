@@ -12,6 +12,10 @@ import java.io.FileOutputStream
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -166,53 +170,72 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
 
 @Composable
 private fun HomeScreen(name: String, position: String, open: (AcademyScreen) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(if (name.isBlank()) "أهلاً بك في طريق التطور" else "أهلاً يا $name", color = SoftWhite, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("مركزك الحالي: $position", color = Muted, fontSize = 13.sp)
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp)) {
-                Text("مسارك يبدأ بخطوة", color = Gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Spacer(Modifier.height(7.dp))
-                Text("تعلّم، اتخذ قرارات أفضل، قيّم أداءك، وسجّل تطورك باستمرار. اختر قسمًا للبدء.", color = SoftWhite, lineHeight = 23.sp)
+    val modules=listOf(
+        Triple("ملف اللاعب","بياناتك ومراكزك","👤") to AcademyScreen.PROFILE,
+        Triple("المدير الفني","خطة تطوير شخصية","🎯") to AcademyScreen.MANAGER,
+        Triple("محاكي المباريات","قرارات ومواقف واقعية","⚽") to AcademyScreen.MATCH,
+        Triple("المدرب التكتيكي","حلّل الموقف واختر الحل","🧠") to AcademyScreen.COACH,
+        Triple("الملعب التكتيكي","تحركات ومساحات وتمرير","📍") to AcademyScreen.PITCH,
+        Triple("مدرسة المراكز","تعلّم أدوار كل مركز","🏅") to AcademyScreen.POSITIONS,
+        Triple("مكتبة التعلم","نظرية + تطبيق + اختبار","📚") to AcademyScreen.LIBRARY,
+        Triple("Football IQ","اختبر قراءتك للملعب","⚡") to AcademyScreen.IQ,
+        Triple("التقييم والتطور","قِس نقاط القوة والتحسين","📊") to AcademyScreen.EVALUATION,
+        Triple("برنامج اليوم","مهامك وخطتك اليومية","🗓") to AcademyScreen.PLAN,
+        Triple("تحديات المهارات","تطبيق عملي وتسجيل الإنجاز","🏃") to AcademyScreen.SKILLS,
+        Triple("التقارير الاحترافية","ملف أداء قابل للمشاركة","📈") to AcademyScreen.REPORTS,
+        Triple("الأهداف والإنجازات","تابع تقدمك وأهدافك","🏆") to AcademyScreen.GOALS
+    )
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF17231F)),shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Text("مسار اللاعب المحترف",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+                Text(if(name.isBlank()) "أهلاً بك في ELITE PATH" else "أهلاً يا $name",color=SoftWhite,fontSize=25.sp,fontWeight=FontWeight.Black)
+                Text("المركز: $position  •  تعلّم، طبّق، قيّم، وتطوّر",color=Muted,fontSize=12.sp)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Button(onClick={open(AcademyScreen.MATCH)},colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(12.dp)){Text("ابدأ محاكاة مباراة",color=Charcoal,fontWeight=FontWeight.Bold)}
+                    Button(onClick={open(AcademyScreen.PLAN)},colors=ButtonDefaults.buttonColors(containerColor=Panel),shape=RoundedCornerShape(12.dp)){Text("خطة التدريب",color=SoftWhite)}
+                }
             }
         }
-        Text("أقسام الأكاديمية", color = SoftWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-        AppCard("ملف اللاعب", "بياناتك ومركزك وأهدافك", "افتح الملف") { open(AcademyScreen.PROFILE) }
-        AppCard("برنامج اليوم", "مهام متوازنة تراعي الدراسة والراحة", "ابدأ خطة اليوم") { open(AcademyScreen.PLAN) }
-        AppCard("المدرب التكتيكي", "افهم المواقف واختر القرار الأنسب", "افتح المدرب") { open(AcademyScreen.COACH) }
-        AppCard("محاكي المباريات", "اتخذ قرارات داخل مواقف من الملعب", "ابدأ المحاكاة") { open(AcademyScreen.MATCH) }
-        AppCard("مدرسة المراكز", "تعلّم مسؤوليات الوسط والدفاع والهجوم", "اكتشف المراكز") { open(AcademyScreen.POSITIONS) }
-        AppCard("Football IQ", "اختبر قراءتك للملعب وسرعة القرار", "ابدأ الاختبار") { open(AcademyScreen.IQ) }
-        AppCard("تحديات المهارات", "تحديات فنية قصيرة مع هدف واضح", "شاهد التحديات") { open(AcademyScreen.SKILLS) }
-        AppCard("التقييم والتطور", "قيّم جوانب لعبك وحدد ما تحتاج تطويره", "قيّم مستواك") { open(AcademyScreen.EVALUATION) }
-        AppCard("مكتبة التعلم", "دروس مختصرة في التكتيك والمراكز والمهارات", "افتح المكتبة") { open(AcademyScreen.LIBRARY) }
-        AppCard("المدير الفني الشخصي", "خطة أسبوعية وأهداف ومتابعة التطور", "افتح المدير الفني") { open(AcademyScreen.MANAGER) }
-        AppCard("التقارير الاحترافية", "ملخص الأداء ومؤشرات التطور وتصدير PDF", "اعرض تقريري") { open(AcademyScreen.REPORTS) }
-        AppCard("الملعب التكتيكي", "خطط للحركة والتمركز ومسارات التمرير", "افتح الملعب") { open(AcademyScreen.PITCH) }
-        AppCard("الأهداف والإنجازات", "تابع هدفك وعدد التحديات المكتملة", "تابع التقدم") { open(AcademyScreen.GOALS) }
-        Text("ELITE PATH — تعلّم • طبّق • قيّم • تطوّر", color = Muted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center)
+        Row(horizontalArrangement=Arrangement.spacedBy(9.dp),modifier=Modifier.fillMaxWidth()) {
+            MiniStat("13","قسمًا تدريبيًا",Modifier.weight(1f)); MiniStat("4 مراحل","منهج التطور",Modifier.weight(1f)); MiniStat("∞","فرص للتحسن",Modifier.weight(1f))
+        }
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween,modifier=Modifier.fillMaxWidth()) {
+            Text("أقسام الأكاديمية",color=SoftWhite,fontSize=20.sp,fontWeight=FontWeight.Bold)
+            Text("ELITE PATH",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+        }
+        modules.chunked(2).forEach { pair ->
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp),modifier=Modifier.fillMaxWidth()) {
+                pair.forEach { (item,destination)->AppTile(item.third,item.first,item.second,Modifier.weight(1f)){open(destination)} }
+                if(pair.size==1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(15.dp)) {
+                Text("منهج الأكاديمية",color=Gold,fontWeight=FontWeight.Bold)
+                Text("كل فكرة نظرية مرتبطة بمشهد مرئي وتطبيق تفاعلي وتقييم فوري؛ لأن التطور الحقيقي يبدأ من الفهم ثم التنفيذ.",color=SoftWhite,fontSize=13.sp,lineHeight=21.sp)
+            }
+        }
+        Text("ELITE PATH  •  BUILD YOUR GAME",color=Muted,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(vertical=10.dp),textAlign=TextAlign.Center,letterSpacing=1.2.sp)
     }
 }
-
 @Composable
-private fun AppCard(title: String, description: String, action: String, onClick: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Panel),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(5.dp))
-                Text(description, color = Color(0xFFD0D8D2), fontSize = 13.sp, lineHeight = 20.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(action, color = Emerald, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
+    Card(modifier=modifier,colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical=12.dp,horizontal=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+            Text(value,color=Gold,fontSize=17.sp,fontWeight=FontWeight.Black); Text(label,color=Muted,fontSize=10.sp,textAlign=TextAlign.Center)
+        }
+    }
+}
+@Composable
+private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
+    Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(17.dp),modifier=modifier.height(142.dp).clickable(onClick=onClick)) {
+        Column(Modifier.fillMaxSize().padding(13.dp),verticalArrangement=Arrangement.SpaceBetween) {
+            Text(icon,fontSize=24.sp)
+            Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text(title,color=Gold,fontSize=14.sp,fontWeight=FontWeight.Bold); Text(description,color=Muted,fontSize=10.sp,lineHeight=15.sp)
             }
-            Text("‹", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("استكشف القسم  ›",color=Emerald,fontSize=10.sp,fontWeight=FontWeight.Bold)
         }
     }
 }
@@ -334,28 +357,75 @@ private fun CoachScreen() {
     }
 }
 
+private data class MatchScenario(val title:String,val phase:String,val situation:String,val options:List<String>,val bestChoice:Int,val explanation:String)
+@Composable
+private fun PitchBoard(stage:Int) {
+    Canvas(Modifier.fillMaxWidth().height(230.dp)) {
+        val w=size.width; val h=size.height; val line=Color(0xFFB8D8C8).copy(alpha=.82f)
+        drawRoundRect(Color(0xFF0B513B),cornerRadius=CornerRadius(22f))
+        drawRoundRect(line,topLeft=Offset(9f,9f),size=androidx.compose.ui.geometry.Size(w-18f,h-18f),cornerRadius=CornerRadius(14f),style=Stroke(2f))
+        drawLine(line,Offset(w/2f,9f),Offset(w/2f,h-9f),2f); drawCircle(line,h*.16f,Offset(w/2f,h/2f),style=Stroke(2f))
+        drawRoundRect(line,topLeft=Offset(9f,h*.27f),size=androidx.compose.ui.geometry.Size(w*.16f,h*.46f),style=Stroke(2f))
+        drawRoundRect(line,topLeft=Offset(w*.84f,h*.27f),size=androidx.compose.ui.geometry.Size(w*.15f-9f,h*.46f),style=Stroke(2f))
+        val blue=Color(0xFFB8D9FF); val white=Color(0xFFF7F7F0)
+        val home=listOf(Offset(.12f,.25f),Offset(.12f,.50f),Offset(.12f,.75f),Offset(.30f,.20f),Offset(.30f,.40f),Offset(.30f,.60f),Offset(.30f,.80f),Offset(.49f,.35f),Offset(.49f,.65f),Offset(.70f,.42f),Offset(.70f,.58f))
+        val away=listOf(Offset(.88f,.25f),Offset(.88f,.50f),Offset(.88f,.75f),Offset(.70f,.20f),Offset(.70f,.40f),Offset(.70f,.60f),Offset(.70f,.80f),Offset(.52f,.35f),Offset(.52f,.65f),Offset(.34f,.42f),Offset(.34f,.58f))
+        home.forEach{p->drawCircle(blue,7.5f,Offset(p.x*w,p.y*h))}; away.forEach{p->drawCircle(white,7.5f,Offset(p.x*w,p.y*h))}
+        val ball=when(stage%6){0->Offset(.49f*w,.35f*h);1->Offset(.70f*w,.42f*h);2->Offset(.30f*w,.60f*h);3->Offset(.52f*w,.65f*h);4->Offset(.70f*w,.58f*h);else->Offset(.49f*w,.65f*h)}
+        val target=when(stage%3){0->Offset(.70f*w,.42f*h);1->Offset(.88f*w,.5f*h);else->Offset(.30f*w,.4f*h)}
+        drawLine(Gold.copy(alpha=.9f),ball,target,3f,pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f,7f)))
+        drawCircle(Gold,5.5f,ball); drawCircle(Gold.copy(alpha=.55f),13f,target,style=Stroke(2f))
+    }
+}
 @Composable
 private fun MatchScreen() {
-    val scenes = listOf(
-        Triple("بناء اللعب", "تستلم الكرة في الوسط والخصم يضغط من الأمام. زميل بين الخطوط وآخر متاح خلفك.", listOf("أفحص الملعب وأمرر للزميل الحر", "أحتفظ بالكرة رغم إغلاق المساحة", "أعيد اللعب للخلف إذا كان الأمام مغلقًا")),
-        Triple("التحول الهجومي", "استعدت الكرة وهناك مساحة على الطرف وزميل يتحرك في العمق.", listOf("أستغل المساحة إذا كان المسار واضحًا", "أمرر عشوائيًا للأمام", "أؤخر اللعب وأبحث عن دعم")),
-        Triple("حماية التقدم", "فريقك متقدم والخصم يرفع الضغط ويترك مساحات خلفه.", listOf("أحافظ على الاستحواذ والتوازن", "أرسل كل اللاعبين للأمام", "أترك المساحة أمام الدفاع"))
+    val scenarios=listOf(
+        MatchScenario("الخروج تحت الضغط","بناء اللعب","أنت لاعب وسط وتستلم أمام ضغط لاعبين. زميلك فتح زاوية خلف خط الضغط، والظهير متاح على الطرف.",listOf("أفحص كتفي وأمرر للاعب الحر لكسر خط الضغط","أحتفظ بالكرة وأنتظر حتى يقترب الخصم","ألعب كرة طويلة عشوائية دون رؤية الملعب"),0,"المسح البصري قبل الاستلام ثم التمرير للاعب الحر يكسر ضغط الخصم ويحافظ على التحكم في إيقاع اللعب."),
+        MatchScenario("هجمة مرتدة","التحول الهجومي","استعدت الكرة، والجناح لديه مساحة أمامه بينما يتحرك مهاجم في العمق. لاعب الارتكاز قريب لتأمين الهجمة.",listOf("أستغل المساحة بتمريرة أمام الجناح مع دعم خلف الكرة","أندفع بالكرة وحدي إلى منطقة مزدحمة","أعيد الكرة للخلف دائمًا رغم وجود فرصة واضحة"),0,"التحول السريع مفيد عندما تكون المساحة واضحة، مع بقاء دعم وتأمين خلف الهجمة."),
+        MatchScenario("حماية التقدم","التنظيم الدفاعي","فريقك متقدم بهدف. الخصم يهاجم بعدد كبير، والكرة على الطرف البعيد عنك. المساحة أمام قلبي الدفاع بدأت تتسع.",listOf("أحافظ على تماسك الخطوط وأغلق العمق قبل مطاردة الكرة","أتقدم للهجوم وأترك المساحة خلفي","أندفع نحو حامل الكرة وأترك لاعبًا حرًا في العمق"),0,"الأولوية لتقليل المساحات بين الخطوط وحماية العمق، ثم الضغط الجماعي عند ظهور فرصة مناسبة."),
+        MatchScenario("اختيار لحظة الضغط","الضغط الجماعي","الخصم يمرر إلى ظهيره قرب الخط الجانبي. زميلك يغلق التمرير للداخل، وأنت قريب للمساندة.",listOf("أضغط بزاوية تحجب التمرير للداخل وأجبره ناحية الخط","أجري مباشرة نحوه دون زاوية أو تنسيق","أتراجع تمامًا وأترك له وقتًا ومساحة"),0,"الضغط الفعال يبدأ بإغلاق خيار. زاوية الاقتراب والتنسيق مع الزميل يحولان الخط الجانبي إلى مدافع إضافي."),
+        MatchScenario("الدفاع عن المنطقة","الدفاع المنظم","الكرة على الطرف والخصم يستعد لإرسال عرضية. أنت مدافع، ومهاجم يتحرك خلف كتفك بينما زميلك يغطي القائم القريب.",listOf("أراقب الكرة والمهاجم والمساحة خلفي وأحافظ على موقعي بينه وبين المرمى","أتابع الكرة فقط وأفقد رؤية المهاجم","أترك المنطقة وأطارد حامل الكرة بعيدًا عن التغطية"),0,"المدافع يحتاج رؤية الكرة والخصم معًا وضبط موقعه لحماية المساحة الخطرة والتواصل مع زميله."),
+        MatchScenario("خلق التفوق العددي","الهجوم المنظم","أنت جناح والظهير المنافس يراقبك. زميلك الظهير يتقدم من الخلف ولاعب الوسط يقترب لتكوين مثلث تمرير.",listOf("أغيّر موقعي لفتح ممر للظهير أو أستلم بين الخطوط حسب رد فعل الخصم","أقف ثابتًا بجانب الخط وأغلق المساحة على زميلي","أحاول مراوغة مدافعين دون دعم أو قراءة للموقف"),0,"تغيير الموقع والتنسيق مع الظهير ولاعب الوسط يصنع خيارات متعددة ويجبر الدفاع على اتخاذ قرار.")
     )
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    var choice by rememberSaveable { mutableStateOf("") }
-    val scene = scenes[index]
-    val good = choice.startsWith("أفحص") || choice.startsWith("أعيد") || choice.startsWith("أستغل") || choice.startsWith("أؤخر") || choice.startsWith("أحافظ")
-    Page("محاكي المباريات", "ثلاثة مواقف لاتخاذ القرار. اقرأ السياق قبل اختيار الحل.") {
-        InfoCard("الموقف ${index + 1}: ${scene.first}", scene.second)
-        scene.third.forEach { option ->
-            Button(onClick = { choice = option }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (choice == option) Emerald else Panel)) { Text(option, color = SoftWhite) }
+    var index by rememberSaveable{mutableIntStateOf(0)}; var choice by rememberSaveable{mutableIntStateOf(-1)}
+    var score by rememberSaveable{mutableIntStateOf(0)}; var finished by rememberSaveable{mutableStateOf(false)}
+    val scenario=scenarios[index]
+    Page("محاكي المباريات","مواقف تكتيكية متتابعة: اقرأ المشهد، راقب الملعب، اختر قرارك، ثم شاهد تحليل المدرب.") {
+        if(finished) {
+            val summary=if(score>=5)"قراءة ممتازة للمواقف." else if(score>=3)"أداء جيد. راجع تفسير المواقف التي أخطأت فيها." else "ابدأ بمراجعة المسح البصري والمساحة والدعم."
+            InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من \${scenarios.size}\n$summary")
+            MiniStat("$score/\${scenarios.size}","قرارات مناسبة")
+            Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
+        } else {
+            Row(horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()) {
+                Text("الموقف \${index+1} من \${scenarios.size}",color=Gold,fontWeight=FontWeight.Bold); Text("النقاط: $score",color=SoftWhite,fontSize=12.sp)
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.fillMaxWidth()) {
+                scenarios.indices.forEach{i->Card(modifier=Modifier.weight(1f).height(5.dp),colors=CardDefaults.cardColors(containerColor=if(i<=index)Gold else Panel),shape=RoundedCornerShape(8.dp)){}}
+            }
+            Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF17231F)),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Text(scenario.phase.uppercase(),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
+                    Text(scenario.title,color=SoftWhite,fontSize=20.sp,fontWeight=FontWeight.Bold)
+                    Text(scenario.situation,color=Color(0xFFD8E0DB),fontSize=13.sp,lineHeight=21.sp)
+                }
+            }
+            PitchBoard(index); Text("اختر قرارك داخل الملعب",color=SoftWhite,fontWeight=FontWeight.Bold,fontSize=16.sp)
+            scenario.options.forEachIndexed{i,option->
+                Button(onClick={if(choice==-1)choice=i},modifier=Modifier.fillMaxWidth(),enabled=choice==-1,
+                    colors=ButtonDefaults.buttonColors(containerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContainerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContentColor=SoftWhite),
+                    shape=RoundedCornerShape(13.dp)){Text("\${i+1}.  $option",color=SoftWhite,lineHeight=19.sp)}
+            }
+            if(choice>=0) {
+                val correct=choice==scenario.bestChoice
+                val feedback=scenario.explanation+if(correct)"\n\nأحسنت. هذا الاختيار يوازن بين المخاطرة والفائدة." else "\n\nالاختيار الأنسب: \${scenario.options[scenario.bestChoice]}"
+                InfoCard(if(correct)"قرار مناسب ✓" else "راجع القرار",feedback)
+                Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex)finished=true else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
+                    Text(if(index==scenarios.lastIndex)"إنهاء المباراة وعرض النتيجة" else "الموقف التالي  →",color=Charcoal,fontWeight=FontWeight.Bold)
+                }
+            }
+            Text("لا توجد حركة صحيحة بمعزل عن السياق؛ راعِ المساحة والضغط ودعم الزملاء وتوازن الفريق.",color=Muted,fontSize=11.sp,lineHeight=17.sp)
         }
-        if (choice.isNotBlank()) InfoCard(if (good) "تحليل القرار" else "راجع القرار",
-            if (good) "اختيار معقول بشرط فحص الملعب والتأكد من وجود دعم وزاوية آمنة. راقب توازن الفريق بعد التنفيذ."
-            else "قد يزيد هذا الاختيار المخاطرة أو يترك مساحة للخصم. قارن بين الخيارات حسب الضغط والمساحة والدعم.")
-        Button(onClick = { index = (index + 1) % scenes.size; choice = "" }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text(if (index == scenes.lastIndex) "إعادة المحاكاة" else "الموقف التالي") }
     }
 }
 
