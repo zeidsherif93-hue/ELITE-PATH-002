@@ -57,17 +57,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Charcoal = Color(0xFF101216)
-private val Panel = Color(0xFF222831)
-private val Emerald = Color(0xFF087F5B)
-private val Gold = Color(0xFFD6AD55)
+private val Charcoal = Color(0xFF070B10)
+private val Panel = Color(0xFF121F25)
+private val Emerald = Color(0xFF00B77A)
+private val Gold = Color(0xFFFFC857)
 private val SoftWhite = Color(0xFFFFFFFF)
-private val Muted = Color(0xFFAAB2BD)
+private val Muted = Color(0xFFB8C5CE)
+private val NeonMint = Color(0xFF42F5B3)
+private val DeepPanel = Color(0xFF0C171C)
 
 private enum class AcademyScreen(val title: String) {
     HOME("الرئيسية"),
@@ -96,6 +99,7 @@ class MainActivity : ComponentActivity() {
                     surface = Panel,
                     primary = Emerald,
                     secondary = Gold,
+                    tertiary = NeonMint,
                     onBackground = SoftWhite,
                     onSurface = SoftWhite
                 )
@@ -148,7 +152,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 if (screen != AcademyScreen.HOME) {
                     Button(
                         onClick = { screenName = AcademyScreen.HOME.name },
-                        colors = ButtonDefaults.buttonColors(containerColor = Panel)
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Panel)
                     ) { Text("الرئيسية", color = Gold) }
                 }
             }
@@ -191,13 +195,13 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
 
 @Composable
 private fun OpeningScreen() {
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF030303)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF03070A)) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val center = Offset(size.width / 2f, size.height * 0.43f)
-                drawCircle(Gold.copy(alpha = 0.10f), size.minDimension * 0.48f, center)
-                drawCircle(Gold.copy(alpha = 0.22f), size.minDimension * 0.39f, center, style = Stroke(width = 2.dp.toPx()))
-                drawCircle(Emerald.copy(alpha = 0.16f), size.minDimension * 0.34f, center, style = Stroke(width = 1.dp.toPx()))
+                drawCircle(Emerald.copy(alpha = 0.14f), size.minDimension * 0.49f, center)
+                drawCircle(Gold.copy(alpha = 0.34f), size.minDimension * 0.39f, center, style = Stroke(width = 2.5.dp.toPx()))
+                drawCircle(NeonMint.copy(alpha = 0.25f), size.minDimension * 0.34f, center, style = Stroke(width = 1.5.dp.toPx()))
             }
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 30.dp),
@@ -217,7 +221,7 @@ private fun OpeningScreen() {
                 Spacer(Modifier.height(30.dp))
                 LinearProgressIndicator(Modifier.fillMaxWidth(0.42f).height(3.dp), color = Gold, trackColor = Panel)
                 Spacer(Modifier.height(12.dp))
-                Text("PLAYER DEVELOPMENT", color = Gold.copy(alpha = 0.9f), fontSize = 9.sp, letterSpacing = 2.2.sp)
+                Text("PLAYER DEVELOPMENT", color = NeonMint.copy(alpha = 0.95f), fontSize = 9.sp, letterSpacing = 2.2.sp)
             }
         }
     }
@@ -242,21 +246,21 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
     )
     val progress = completedTasks / 3f
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17231F)), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF10251F)), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Emerald.copy(alpha = 0.34f), spotColor = Gold.copy(alpha = 0.22f)), border = BorderStroke(1.dp, Emerald.copy(alpha = 0.55f))) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("ELITE PATH  /  PLAYER DEVELOPMENT", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                    Text("● PRO", color = Color(0xFF7ED6A5), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("● PRO", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(if (name.isBlank()) "ابدأ رحلتك نحو مستوى أعلى" else "أهلاً بعودتك، ${name}", color = SoftWhite, fontSize = 24.sp, fontWeight = FontWeight.Black, lineHeight = 31.sp)
                 Text("مركزك: ${position}  •  طوّر قراءتك للملعب، قرارك، وتنفيذك.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { open(AcademyScreen.MATCH) }, colors = ButtonDefaults.buttonColors(containerColor = Gold), shape = RoundedCornerShape(13.dp)) { Text("ابدأ تحدي المباراة  ›", color = Charcoal, fontWeight = FontWeight.Bold) }
-                    Button(onClick = { open(AcademyScreen.PLAN) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF29342F)), shape = RoundedCornerShape(13.dp)) { Text("خطة اليوم", color = SoftWhite) }
+                    Button(onClick = { open(AcademyScreen.MATCH) }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Gold), shape = RoundedCornerShape(13.dp)) { Text("ابدأ تحدي المباراة  ›", color = Charcoal, fontWeight = FontWeight.Bold) }
+                    Button(onClick = { open(AcademyScreen.PLAN) }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF29342F)), shape = RoundedCornerShape(13.dp)) { Text("خطة اليوم", color = SoftWhite) }
                 }
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(21.dp), ambientColor = Emerald.copy(alpha = 0.18f)), border = BorderStroke(1.dp, Color(0xFF315448))) {
             Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -279,10 +283,10 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("مركز الأكاديمية", color = SoftWhite, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Text("مركز الأكاديمية", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
                 Text("اختر مسارك وابدأ التطبيق", color = Muted, fontSize = 11.sp)
             }
-            Text("13 MODULES", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("13 MODULES", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         }
         modules.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -309,13 +313,28 @@ private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
 }
 @Composable
 private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Card(colors=CardDefaults.cardColors(containerColor=Panel),shape=RoundedCornerShape(17.dp),modifier=modifier.height(150.dp).clickable(onClick=onClick), border=BorderStroke(1.dp, Color(0xFF39414A))) {
-        Column(Modifier.fillMaxSize().padding(13.dp),verticalArrangement=Arrangement.SpaceBetween) {
-            Text(icon,fontSize=24.sp)
-            Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(title,color=Gold,fontSize=14.sp,fontWeight=FontWeight.Bold); Text(description,color=Muted,fontSize=10.sp,lineHeight=15.sp)
+    val shape = RoundedCornerShape(19.dp)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = DeepPanel),
+        shape = shape,
+        modifier = modifier.height(154.dp)
+            .shadow(13.dp, shape, ambientColor = Emerald.copy(alpha = 0.28f), spotColor = Gold.copy(alpha = 0.16f))
+            .clickable(onClick = onClick),
+        border = BorderStroke(1.2.dp, Emerald.copy(alpha = 0.62f))
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(
+                modifier = Modifier.shadow(8.dp, RoundedCornerShape(12.dp), ambientColor = Gold.copy(alpha = 0.25f))
+                    .padding(2.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(icon, fontSize = 26.sp)
             }
-            Text("استكشف القسم  ›",color=Emerald,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(description, color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+            Text("استكشف القسم  ›", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -358,7 +377,7 @@ private fun ProfileScreen(
         OutlinedTextField(value = name, onValueChange = onName, label = { Text("اسم اللاعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Text("المركز الأساسي", color = Gold, fontWeight = FontWeight.Bold)
         available.forEach { role ->
-            Button(onClick = { onPosition(role) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Panel)) {
+            Button(onClick = { onPosition(role) }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Panel)) {
                 Text(role, color = SoftWhite)
             }
         }
@@ -368,19 +387,19 @@ private fun ProfileScreen(
             Button(onClick = {
                 val updated = if (active) selected - role else selected + role
                 onSecondaryPositions(updated.joinToString("|"))
-            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (active) Emerald else Panel)) {
+            }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (active) Emerald else Panel)) {
                 Text((if (active) "✓ " else "") + role, color = SoftWhite)
             }
         }
         Text("القدم المفضلة", color = Gold, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("اليمنى", "اليسرى", "كلتاهما").forEach { foot ->
-                Button(onClick = { onPreferredFoot(foot) }, colors = ButtonDefaults.buttonColors(containerColor = if (preferredFoot == foot) Emerald else Panel)) {
+                Button(onClick = { onPreferredFoot(foot) }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (preferredFoot == foot) Emerald else Panel)) {
                     Text(foot, color = SoftWhite)
                 }
             }
         }
-        Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ بياناتي") }
+        Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ بياناتي") }
         if (saved) Text("تم حفظ بيانات اللاعب على الجهاز.", color = Gold, fontWeight = FontWeight.Bold)
         InfoCard("ملف مرن", "يمكنك تعديل مركزك الأساسي والمراكز الثانوية والقدم المفضلة في أي وقت.")
     }
@@ -426,7 +445,7 @@ private fun CoachScreen() {
     Page("المدرب التكتيكي", "اختر موضوعًا لتحصل على توجيه تدريبي أولي يعمل دون إنترنت.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("التمركز", "الضغط", "التحول").forEach { item ->
-                Button(onClick = { topic = item }, colors = ButtonDefaults.buttonColors(containerColor = if (topic == item) Emerald else Panel)) {
+                Button(onClick = { topic = item }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (topic == item) Emerald else Panel)) {
                     Text(item, color = SoftWhite)
                 }
             }
@@ -477,7 +496,7 @@ private fun MatchScreen(prefs: android.content.SharedPreferences) {
             val summary=if(score>=5)"قراءة ممتازة للمواقف." else if(score>=3)"أداء جيد. راجع تفسير المواقف التي أخطأت فيها." else "ابدأ بمراجعة المسح البصري والمساحة والدعم."
             InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من ${scenarios.size}\n$summary\n\nعدد المحاكاة المكتملة: $matchesPlayed\nأفضل نتيجة: $bestScore من ${scenarios.size}")
             MiniStat("$score/${scenarios.size}","قرارات مناسبة")
-            Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
+            Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp,pressedElevation=1.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
         } else {
             Row(horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()) {
                 Text("الموقف ${index+1} من ${scenarios.size}",color=Gold,fontWeight=FontWeight.Bold); Text("النقاط: $score",color=SoftWhite,fontSize=12.sp)
@@ -495,14 +514,14 @@ private fun MatchScreen(prefs: android.content.SharedPreferences) {
             PitchBoard(index); Text("اختر قرارك داخل الملعب",color=SoftWhite,fontWeight=FontWeight.Bold,fontSize=16.sp)
             scenario.options.forEachIndexed{i,option->
                 Button(onClick={if(choice==-1)choice=i},modifier=Modifier.fillMaxWidth(),enabled=choice==-1,
-                    colors=ButtonDefaults.buttonColors(containerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContainerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContentColor=SoftWhite),
+                    elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp,pressedElevation=1.dp),colors=ButtonDefaults.buttonColors(containerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContainerColor=if(choice==i){if(i==scenario.bestChoice)Emerald else Color(0xFF8A4B36)}else Panel,disabledContentColor=SoftWhite),
                     shape=RoundedCornerShape(13.dp)){Text("${i+1}.  $option",color=SoftWhite,lineHeight=19.sp)}
             }
             if(choice>=0) {
                 val correct=choice==scenario.bestChoice
                 val feedback=scenario.explanation+if(correct)"\n\nأحسنت. هذا الاختيار يوازن بين المخاطرة والفائدة." else "\n\nالاختيار الأنسب: ${scenario.options[scenario.bestChoice]}"
                 InfoCard(if(correct)"قرار مناسب ✓" else "راجع القرار",feedback)
-                Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex){finished=true;matchesPlayed+=1;bestScore=maxOf(bestScore,score+(if(correct)1 else 0));prefs.edit().putInt("matches_played",matchesPlayed).putInt("match_best_score",bestScore).apply()} else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
+                Button(onClick={if(correct)score+=1;if(index==scenarios.lastIndex){finished=true;matchesPlayed+=1;bestScore=maxOf(bestScore,score+(if(correct)1 else 0));prefs.edit().putInt("matches_played",matchesPlayed).putInt("match_best_score",bestScore).apply()} else{index+=1;choice=-1}},modifier=Modifier.fillMaxWidth(),elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp,pressedElevation=1.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold),shape=RoundedCornerShape(13.dp)) {
                     Text(if(index==scenarios.lastIndex)"إنهاء المباراة وعرض النتيجة" else "الموقف التالي  →",color=Charcoal,fontWeight=FontWeight.Bold)
                 }
             }
@@ -527,7 +546,7 @@ private fun PositionsScreen() {
     Page("مدرسة المراكز", "منهج متعدد المراكز يشمل الجهتين اليمنى واليسرى، مع شرح ومسؤولية وتطبيق لكل دور.") {
         roles.forEach { item ->
             Button(onClick = { role = item; answer = "" }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Panel)) {
                 Text(item, color = SoftWhite)
             }
         }
@@ -535,7 +554,7 @@ private fun PositionsScreen() {
         InfoCard("2. الموقف التطبيقي", "الكرة في الجهة المقابلة، والخصم يستعد للتحرك. ما أول ما يجب أن تراقبه؟")
         listOf("الكرة والمساحة خلفي ومواقع الزملاء", "الكرة فقط", "الاندفاع دون تنسيق").forEach { option ->
             Button(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (answer == option) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (answer == option) Emerald else Panel)) {
                 Text(option, color = SoftWhite)
             }
         }
@@ -561,7 +580,7 @@ private fun FootballIqScreen() {
         InfoCard("السؤال ${index + 1} من ${questions.size}", questions[index].first)
         questions[index].second.forEachIndexed { i, option ->
             Button(onClick = { answer = i }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) { Text(option, color = SoftWhite) }
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) { Text(option, color = SoftWhite) }
         }
         if (answer >= 0) InfoCard("التفسير",
             if (answer == 0) "صحيح. اجمع المعلومات عن الكرة والمساحة والخصم والزملاء قبل القرار."
@@ -570,7 +589,7 @@ private fun FootballIqScreen() {
             if (answer == 0) score += 1
             if (index < questions.lastIndex) { index += 1; answer = -1 }
             else { index = 0; answer = -1 }
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
             Text(if (index == questions.lastIndex) "إنهاء وإعادة الاختبار" else "السؤال التالي")
         }
         Text("الإجابات الصحيحة المسجلة: $score", color = Gold, fontWeight = FontWeight.Bold)
@@ -588,12 +607,12 @@ private fun SkillsScreen(onComplete: () -> Unit) {
     }
     Page("تحديات المهارات", "اختر تحديًا فنيًا مناسبًا لمساحتك ومستواك.") {
         listOf("التمرير", "التحكم", "المراوغة").forEach { item ->
-            Button(onClick = { selected = item; started = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) {
+            Button(onClick = { selected = item; started = false }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) {
                 Text(item, color = SoftWhite)
             }
         }
         InfoCard("تحدي $selected", detail)
-        Button(onClick = { if (!started) { started = true } else { onComplete(); started = false } }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+        Button(onClick = { if (!started) { started = true } else { onComplete(); started = false } }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
             Text(if (started) "تسجيل إكمال التحدي" else "ابدأ التحدي")
         }
         if (started) Text("بعد المحاولة، سجّل الإكمال ثم راجع: ما الذي نجح؟ وما الذي يحتاج إلى تحسين؟", color = Gold, lineHeight = 22.sp)
@@ -616,7 +635,7 @@ private fun EvaluationScreen(prefs: android.content.SharedPreferences) {
         Button(onClick = {
             prefs.edit().putFloat("rating_passing", passing).putFloat("rating_awareness", awareness)
                 .putFloat("rating_defending", defending).putFloat("rating_control", control).apply()
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
             Text("حفظ التقييم")
         }
         InfoCard("خطوة التطوير", if (average < 5f) "اختر مهارة واحدة وركز على أساسياتها بهدوء." else "حافظ على نقاط قوتك، واختر جانبًا واحدًا لتحسينه في التدريب القادم.")
@@ -655,7 +674,7 @@ private fun LibraryScreen() {
     Page("مكتبة التعلم", "كل موضوع يربط الشرح النظري بمشهد تطبيقي واختبار مع تفسير فوري.") {
         lessons.forEachIndexed { i, item ->
             Button(onClick = { selected = i; answer = -1 }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (selected == i) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == i) Emerald else Panel)) {
                 Text(item.first, color = SoftWhite)
             }
         }
@@ -664,7 +683,7 @@ private fun LibraryScreen() {
         InfoCard("3. اختر قرارك", "فكر في الكرة والمساحة والخصم والزملاء قبل اختيار الإجابة.")
         options[selected].forEachIndexed { i, option ->
             Button(onClick = { answer = i }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (answer == i) Emerald else Panel)) {
                 Text(option, color = SoftWhite)
             }
         }
@@ -683,7 +702,7 @@ private fun ManagerScreen(prefs: android.content.SharedPreferences, goal: String
         InfoCard("ملف اللاعب", "المركز الأساسي: $position\nهدفك الحالي: $goal\nاختر محورًا تدريبيًا مناسبًا لهذا الأسبوع.")
         Text("محور التطوير", color = Gold, fontWeight = FontWeight.Bold)
         listOf("التمرير واتخاذ القرار", "الوعي والمسح البصري", "التمركز الدفاعي", "التحكم واللمسة الأولى", "التحرك بدون كرة").forEach { item ->
-            Button(onClick = { focus = item; saved = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (focus == item) Emerald else Panel)) {
+            Button(onClick = { focus = item; saved = false }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (focus == item) Emerald else Panel)) {
                 Text(item, color = SoftWhite)
             }
         }
@@ -693,7 +712,7 @@ private fun ManagerScreen(prefs: android.content.SharedPreferences, goal: String
         Button(onClick = {
             prefs.edit().putString("manager_focus", focus).putInt("manager_sessions", sessions).apply()
             saved = true
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ واعتماد خطة الأسبوع") }
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ واعتماد خطة الأسبوع") }
         if (saved) Text("تم حفظ خطة الأسبوع على جهازك.", color = Gold)
         Text("تنبيه: هذه توصيات تدريبية عامة وليست تحليلًا آليًا لأدائك أو بديلًا عن مدربك.", color = Muted, fontSize = 11.sp)
     }
@@ -728,11 +747,11 @@ private fun ReportsScreen(
         Button(onClick = {
             prefs.edit().putFloat("rating_passing", passing).putFloat("rating_awareness", awareness)
                 .putFloat("rating_defending", defending).putFloat("rating_control", control).apply()
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ التقييمات") }
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("حفظ التقييمات") }
         Button(onClick = {
             val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
             context.startActivity(Intent.createChooser(intent, "مشاركة تقرير ELITE PATH"))
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Panel)) { Text("مشاركة التقرير النصي", color = Gold) }
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Panel)) { Text("مشاركة التقرير النصي", color = Gold) }
         Button(onClick = {
             val pdf = PdfDocument()
             val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
@@ -750,7 +769,7 @@ private fun ReportsScreen(
             val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             context.startActivity(Intent.createChooser(send, "حفظ أو مشاركة تقرير PDF"))
-        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("إنشاء PDF ومشاركته") }
+        }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("إنشاء PDF ومشاركته") }
         Text("التقييمات ذاتية وليست قياسات أداء آلية أو تقرير كشف رسمي.", color = Muted, fontSize = 11.sp)
     }
 }
@@ -764,15 +783,15 @@ private fun PitchScreen() {
         InfoCard("شكل الملعب", "مرمى الخصم ↑\n\nالثلث الهجومي\n──────────────\nالثلث الأوسط\n──────────────\nالثلث الدفاعي\n\nمرماك ↓")
         Text("اختر اللاعب", color = Gold, fontWeight = FontWeight.Bold)
         listOf("حامل الكرة", "زميل داعم", "جناح", "لاعب ارتكاز", "قلب دفاع").forEach { item ->
-            Button(onClick = { selected = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+            Button(onClick = { selected = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
         }
         Text("المساحة المستهدفة", color = Gold, fontWeight = FontWeight.Bold)
         listOf("المساحة بين الخطوط", "الطرف الأيمن", "الطرف الأيسر", "المساحة خلف الدفاع", "المساحة خلف الكرة").forEach { item ->
-            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
         }
         Text("نوع الحركة", color = Gold, fontWeight = FontWeight.Bold)
         listOf("تحرك لفتح زاوية تمرير", "تحرك لسحب المدافع", "غطِّ المساحة خلف زميلك", "تقدم لاستلام الكرة").forEach { item ->
-            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
         }
         InfoCard("نتيجة التخطيط", "$selected: $action نحو $target. اسأل نفسك: هل الحركة تفتح خيارًا للفريق أم تترك مساحة خطرة خلفك؟")
     }
