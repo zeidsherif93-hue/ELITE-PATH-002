@@ -262,7 +262,7 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
                 }
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(21.dp), ambientColor = Emerald.copy(alpha = 0.18f)), border = BorderStroke(1.dp, Color(0xFF315448))) {
+        Card(colors = CardDefaults.cardColors(containerColor = DeepPanel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(21.dp), ambientColor = Emerald.copy(alpha = 0.24f), spotColor = Gold.copy(alpha = 0.12f)), border = BorderStroke(1.dp, Emerald.copy(alpha = 0.40f))) {
             Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -386,7 +386,7 @@ private fun ProfileScreen(
         OutlinedTextField(value = name, onValueChange = onName, label = { Text("اسم اللاعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Text("المركز الأساسي", color = Gold, fontWeight = FontWeight.Bold)
         available.forEach { role ->
-            Button(onClick = { onPosition(role) }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Panel)) {
+            Button(onClick = { onPosition(role) }, modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(13.dp), ambientColor = Emerald.copy(alpha = 0.24f), spotColor = Gold.copy(alpha = 0.12f)), elevation = ButtonDefaults.buttonElevation(defaultElevation = 7.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (position == role) Emerald else Color(0xFF17352F))) {
                 Text(role, color = SoftWhite)
             }
         }
@@ -396,7 +396,7 @@ private fun ProfileScreen(
             Button(onClick = {
                 val updated = if (active) selected - role else selected + role
                 onSecondaryPositions(updated.joinToString("|"))
-            }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (active) Emerald else Panel)) {
+            }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (active) Emerald else Color(0xFF17352F))) {
                 Text((if (active) "✓ " else "") + role, color = SoftWhite)
             }
         }
@@ -432,7 +432,7 @@ private fun PlanScreen(
 
 @Composable
 private fun TaskRow(title: String, detail: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(colors = CardDefaults.cardColors(containerColor = DeepPanel), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().shadow(9.dp, RoundedCornerShape(14.dp), ambientColor = Emerald.copy(alpha = 0.20f)), border = BorderStroke(1.dp, Emerald.copy(alpha = 0.30f))) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = checked, onCheckedChange = onChecked)
             Column(Modifier.weight(1f)) {
@@ -454,7 +454,7 @@ private fun CoachScreen() {
     Page("المدرب التكتيكي", "اختر موضوعًا لتحصل على توجيه تدريبي أولي يعمل دون إنترنت.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("التمركز", "الضغط", "التحول").forEach { item ->
-                Button(onClick = { topic = item }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (topic == item) Emerald else Panel)) {
+                Button(onClick = { topic = item }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (topic == item) Emerald else Color(0xFF17352F))) {
                     Text(item, color = SoftWhite)
                 }
             }
@@ -505,7 +505,7 @@ private fun MatchScreen(prefs: android.content.SharedPreferences) {
             val summary=if(score>=5)"قراءة ممتازة للمواقف." else if(score>=3)"أداء جيد. راجع تفسير المواقف التي أخطأت فيها." else "ابدأ بمراجعة المسح البصري والمساحة والدعم."
             InfoCard("انتهت المباراة التدريبية","نتيجتك: $score من ${scenarios.size}\n$summary\n\nعدد المحاكاة المكتملة: $matchesPlayed\nأفضل نتيجة: $bestScore من ${scenarios.size}")
             MiniStat("$score/${scenarios.size}","قرارات مناسبة")
-            Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth(),elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp,pressedElevation=1.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
+            Button(onClick={index=0;choice=-1;score=0;finished=false},modifier=Modifier.fillMaxWidth().shadow(7.dp,RoundedCornerShape(13.dp),ambientColor=Emerald.copy(alpha=0.24f),spotColor=Gold.copy(alpha=0.12f)),elevation=ButtonDefaults.buttonElevation(defaultElevation=7.dp,pressedElevation=1.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold)){Text("إعادة المباراة التدريبية",color=Charcoal,fontWeight=FontWeight.Bold)}
         } else {
             Row(horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()) {
                 Text("الموقف ${index+1} من ${scenarios.size}",color=Gold,fontWeight=FontWeight.Bold); Text("النقاط: $score",color=SoftWhite,fontSize=12.sp)
@@ -555,7 +555,7 @@ private fun PositionsScreen() {
     Page("مدرسة المراكز", "منهج متعدد المراكز يشمل الجهتين اليمنى واليسرى، مع شرح ومسؤولية وتطبيق لكل دور.") {
         roles.forEach { item ->
             Button(onClick = { role = item; answer = "" }, modifier = Modifier.fillMaxWidth(),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Color(0xFF17352F))) {
                 Text(item, color = SoftWhite)
             }
         }
@@ -616,7 +616,7 @@ private fun SkillsScreen(onComplete: () -> Unit) {
     }
     Page("تحديات المهارات", "اختر تحديًا فنيًا مناسبًا لمساحتك ومستواك.") {
         listOf("التمرير", "التحكم", "المراوغة").forEach { item ->
-            Button(onClick = { selected = item; started = false }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) {
+            Button(onClick = { selected = item; started = false }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Color(0xFF17352F))) {
                 Text(item, color = SoftWhite)
             }
         }
@@ -683,7 +683,7 @@ private fun LibraryScreen() {
     Page("مكتبة التعلم", "كل موضوع يربط الشرح النظري بمشهد تطبيقي واختبار مع تفسير فوري.") {
         lessons.forEachIndexed { i, item ->
             Button(onClick = { selected = i; answer = -1 }, modifier = Modifier.fillMaxWidth(),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == i) Emerald else Panel)) {
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == i) Emerald else Color(0xFF17352F))) {
                 Text(item.first, color = SoftWhite)
             }
         }
@@ -796,11 +796,11 @@ private fun PitchScreen() {
         }
         Text("المساحة المستهدفة", color = Gold, fontWeight = FontWeight.Bold)
         listOf("المساحة بين الخطوط", "الطرف الأيمن", "الطرف الأيسر", "المساحة خلف الدفاع", "المساحة خلف الكرة").forEach { item ->
-            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Color(0xFF17352F))) { Text(item, color = SoftWhite) }
         }
         Text("نوع الحركة", color = Gold, fontWeight = FontWeight.Bold)
         listOf("تحرك لفتح زاوية تمرير", "تحرك لسحب المدافع", "غطِّ المساحة خلف زميلك", "تقدم لاستلام الكرة").forEach { item ->
-            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Color(0xFF17352F))) { Text(item, color = SoftWhite) }
         }
         InfoCard("نتيجة التخطيط", "$selected: $action نحو $target. اسأل نفسك: هل الحركة تفتح خيارًا للفريق أم تترك مساحة خطرة خلفك؟")
     }
