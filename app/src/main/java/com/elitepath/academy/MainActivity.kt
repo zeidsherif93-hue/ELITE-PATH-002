@@ -34,6 +34,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -73,6 +76,7 @@ private val SoftWhite = Color(0xFFFFFFFF)
 private val Muted = Color(0xFFB8C5CE)
 private val NeonMint = Color(0xFF42F5B3)
 private val DeepPanel = Color(0xFF0C171C)
+private val TourGold = Color(0xFFFFD779)
 
 private enum class AcademyScreen(val title: String) {
     HOME("الرئيسية"),
@@ -115,6 +119,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ElitePathApp(prefs: android.content.SharedPreferences) {
     var showOpening by rememberSaveable { mutableStateOf(true) }
+    var showWelcomeTour by rememberSaveable { mutableStateOf(!prefs.getBoolean("welcome_tour_done", false)) }
+    var tourStep by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         delay(1500)
         showOpening = false
@@ -191,6 +197,48 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.PITCH -> PitchScreen()
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
             }
+        }
+        if (showWelcomeTour) {
+            val tourTitles = listOf("مرحبًا بك في ELITE PATH", "ابدأ بملف اللاعب", "تعلّم ثم طبّق", "تابع تطورك")
+            val tourBodies = listOf(
+                "دي أكاديميتك الرقمية لتطوير فهمك لكرة القدم وقراراتك داخل الملعب. الجولة دي هتعرّفك على أهم الأقسام.",
+                "من ملف اللاعب سجّل مركزك الأساسي ومراكزك الإضافية والقدم المفضلة عشان تبقى بياناتك جاهزة.",
+                "مكتبة التعلم بتجمع بين شرح الفكرة وموقف عملي واختبار. اختار الإجابة وشوف التفسير.",
+                "من برنامج اليوم والتقييم والتقارير تابع المهام والتقدم واحفظ بياناتك على جهازك."
+            )
+            AlertDialog(
+                onDismissRequest = { showWelcomeTour = false; prefs.edit().putBoolean("welcome_tour_done", true).apply() },
+                containerColor = Color(0xFF101D22),
+                titleContentColor = TourGold,
+                textContentColor = SoftWhite,
+                title = { Text(tourTitles[tourStep], fontWeight = FontWeight.Black) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("⚽", fontSize = 34.sp, color = Gold)
+                        Text(tourBodies[tourStep], lineHeight = 24.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            repeat(tourTitles.size) { index ->
+                                Box(Modifier.weight(1f).height(4.dp).background(if (index <= tourStep) Gold else Color(0xFF34434A), RoundedCornerShape(8.dp)))
+                            }
+                        }
+                        Text("خطوة ${tourStep + 1} من ${tourTitles.size}", color = NeonMint, fontSize = 11.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (tourStep < tourTitles.lastIndex) tourStep++ else {
+                            showWelcomeTour = false
+                            prefs.edit().putBoolean("welcome_tour_done", true).apply()
+                        }
+                    }) { Text(if (tourStep == tourTitles.lastIndex) "ابدأ رحلتك" else "التالي", color = TourGold, fontWeight = FontWeight.Bold) }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showWelcomeTour = false
+                        prefs.edit().putBoolean("welcome_tour_done", true).apply()
+                    }) { Text("تخطي الجولة", color = Muted) }
+                }
+            )
         }
     }
 }
@@ -317,13 +365,14 @@ private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
 }
 @Composable
 private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
+    val view = LocalView.current
     val shape = RoundedCornerShape(19.dp)
     Card(
         colors = CardDefaults.cardColors(containerColor = DeepPanel),
         shape = shape,
         modifier = modifier.height(154.dp)
             .shadow(13.dp, shape, ambientColor = Emerald.copy(alpha = 0.28f), spotColor = Gold.copy(alpha = 0.16f))
-            .clickable(onClick = onClick),
+            .clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onClick() },
         border = BorderStroke(1.2.dp, Emerald.copy(alpha = 0.62f))
     ) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
