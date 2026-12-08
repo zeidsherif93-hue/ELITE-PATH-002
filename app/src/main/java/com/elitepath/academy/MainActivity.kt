@@ -921,3 +921,48 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
         InfoCard("قاعدة الاستمرارية", "اختر هدفًا واحدًا في كل مرة، وراجع تقدمك أسبوعيًا، مع إعطاء الراحة حقها.")
     }
 }
+
+@Composable
+private fun AcademyGuideBubble(sectionTitle: String) {
+    var expanded by rememberSaveable(sectionTitle) { mutableStateOf(false) }
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopEnd
+    ) {
+        Column(
+            modifier = Modifier.padding(top = 8.dp, end = 10.dp)
+                .shadow(14.dp, RoundedCornerShape(22.dp))
+                .background(
+                    Brush.linearGradient(listOf(Color(0xFF173B38), Color(0xFF10202B))),
+                    RoundedCornerShape(22.dp)
+                )
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text("⚽", color = Gold, fontSize = 20.sp)
+            Text("GUIDE", color = NeonMint, fontSize = 7.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+        }
+        if (expanded) {
+            Column(
+                modifier = Modifier.padding(top = 76.dp, end = 10.dp)
+                    .fillMaxWidth(0.72f)
+                    .shadow(18.dp, RoundedCornerShape(20.dp))
+                    .background(Color(0xFF14272D), RoundedCornerShape(20.dp))
+                    .clickable { expanded = false }
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text("ELITE GUIDE  /  $sectionTitle", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Text(
+                    "أنت الآن داخل قسم $sectionTitle. استكشف المحتوى خطوة بخطوة، وابدأ بالمشاهدة والتطبيق العملي، واستخدم الدليل عند الحاجة.",
+                    color = SoftWhite,
+                    fontSize = 11.sp,
+                    lineHeight = 18.sp
+                )
+                Text("اضغط لإغلاق الدليل", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
