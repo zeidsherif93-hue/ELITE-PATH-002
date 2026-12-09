@@ -1227,27 +1227,19 @@ private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.Sh
         AcademyScreen.PITCH -> "شاهد المساحات وخطوط التمرير والتحركات."
         AcademyScreen.GOALS -> "حدد هدفًا واضحًا وتابع إنجازاتك."
     }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = visible,
-        enter = androidx.compose.animation.fadeIn(tween(220)) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 3 }, animationSpec = tween(320)),
-        exit = androidx.compose.animation.fadeOut(tween(160))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
-                .fillMaxWidth()
-                .shadow(14.dp, RoundedCornerShape(18.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF193D3A), Color(0xFF101C2A))), RoundedCornerShape(18.dp))
-                .clickable { visible = false }
-                .padding(horizontal = 13.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("دليل القسم  /  ${section.title}", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
-                Text(guide, color = SoftWhite, fontSize = 11.sp, lineHeight = 17.sp)
-                Text("يمكنك فتح الدليل مرة أخرى من زر «دليل القسم» أعلى الشاشة.", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+    if (visible) {
+        AlertDialog(
+            onDismissRequest = { visible = false },
+            containerColor = Color(0xFF101D22),
+            titleContentColor = Gold,
+            textContentColor = SoftWhite,
+            title = { Text("دليل القسم / ${section.title}", fontWeight = FontWeight.Black) },
+            text = { Text(guide, lineHeight = 23.sp) },
+            confirmButton = {
+                TextButton(onClick = { visible = false }) {
+                    Text("فهمت، ابدأ", color = Gold, fontWeight = FontWeight.Bold)
+                }
             }
-            Text("⚽", color = Gold, fontSize = 26.sp)
-        }
+        )
     }
 }
