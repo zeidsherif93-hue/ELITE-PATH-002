@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:icon="@drawable/ic_launcher_legacy"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@drawable/elite_path_launcher"
+        android:roundIcon="@drawable/elite_path_launcher"
         android:allowBackup="false"
         android:label="ELITE PATH"
         android:supportsRtl="true"
@@ -15,8 +16,10 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".ExerciseDemoActivity" android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".ElitePathRefreshActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

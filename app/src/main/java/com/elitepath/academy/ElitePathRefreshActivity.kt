@@ -1,0 +1,1365 @@
+package com.elitepath.academy
+
+import android.content.Context
+import android.content.Intent
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.google.mlkit.vision.pose.PoseLandmark
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
+import com.google.mlkit.vision.pose.PoseDetection
+import com.google.mlkit.vision.common.InputImage
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+private val EPBlack = Color(0xFF05090D)
+private val EPPanel = Color(0xFF101B22)
+private val EPGold = Color(0xFFFFC857)
+private val EPGreen = Color(0xFF20D99A)
+private val EPText = Color(0xFFF4F7F8)
+private val EPMuted = Color(0xFF9EADB5)
+
+class ElitePathRefreshActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("elite_path", Context.MODE_PRIVATE)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(
+                background = EPBlack, surface = EPPanel, primary = EPGreen,
+                secondary = EPGold, onBackground = EPText, onSurface = EPText
+            )) { ElitePathRefreshApp(prefs) }
+        }
+    }
+}
+
+private enum class EPSection(val title: String) {
+    HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("باقي أدوات الأكاديمية"), SETTINGS("الإعدادات")
+}
+
+private data class EPExercise(
+    val name: String,
+    val group: String,
+    val target: String,
+    val dose: String,
+    val rest: String,
+    val equipment: String,
+    val cue: String,
+    val demoUrl: String
+)
+
+private val EPTrainingGroups = listOf("الصدر","الظهر","الأكتاف","البايسبس","الترايسبس","الرجلان","الأرداف والخلفية","البطن والجذع","السمانة والتحمل")
+
+private val EPExercises = listOf(
+    EPExercise("ضغط الصدر Push-Up","الصدر","الصدر مع الكتف الأمامي والترايسبس","2 × 6–10 تكرارات","60–90 ثانية","وزن الجسم","حافظ على الجسم في خط واحد، وانزل بمدى مريح دون هبوط أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/push-up"),
+    EPExercise("ضغط مائل Incline Push-Up","الصدر","الصدر والكتف الأمامي","2 × 8–12 تكرارًا","60 ثانية","حائط أو سطح ثابت","ضع اليدين على سطح ثابت، واجعل الجسم مستقيمًا وتحكم في النزول.","https://binarydecimal.com/tools/exercise-library/incline-push-up"),
+    EPExercise("ضغط دمبل Dumbbell Bench Press","الصدر","الصدر والترايسبس","1–2 × 8–10 تكرارات","90 ثانية","دمبل خفيف ومقعد","يُؤدى فقط بإشراف مدرب وبمقاومة خفيفة مناسبة؛ لا تختبر أقصى وزن.","https://binarydecimal.com/tools/exercise-library/dumbbell-bench-press"),
+    EPExercise("فلاي الصدر Pec Deck","الصدر","عضلات الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك وحرّك الذراعين ببطء دون شد الكتف للخلف.","https://binarydecimal.com/tools/exercise-library/pec-deck"),
+    EPExercise("فتح الكابل Cable Crossover","الصدر","الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اختر مقاومة خفيفة، وثبّت الجذع ولا تسمح للكابل بسحب الذراع فجأة.","https://binarydecimal.com/tools/exercise-library/cable-crossover"),
+
+    EPExercise("سحب علوي Lat Pulldown","الظهر","العضلات الظهرية العريضة","1–2 × 8–10 تكرارات","90 ثانية","جهاز سحب علوي","اسحب أمام الجسم إلى أعلى الصدر دون إرجاع الجذع للخلف بعنف.","https://binarydecimal.com/tools/exercise-library/lat-pulldown"),
+    EPExercise("عقلة Pull-Up","الظهر","الظهر والبايسبس","1–2 × تكرارات مريحة","90 ثانية","عقلة ثابتة ومساعدة عند الحاجة","استخدم مساعدة مناسبة إذا لزم الأمر، وتجنب التأرجح أو القفز للوصول للبار.","https://binarydecimal.com/tools/exercise-library/pull-up"),
+    EPExercise("تجديف دمبل بذراع واحدة","الظهر","الظهر والعضلات المحيطة بلوح الكتف","1–2 × 8 لكل جانب","60–90 ثانية","دمبل خفيف ومقعد ثابت","اسند اليد الأخرى، وحافظ على الظهر محايدًا واسحب بتحكم.","https://binarydecimal.com/tools/exercise-library/one-arm-dumbbell-row"),
+    EPExercise("تجديف جالس Seated Cable Row","الظهر","منتصف الظهر والعضلات الظهرية","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اجلس باستقامة واسحب نحو الجذع دون هز الجسم أو تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/seated-cable-row"),
+    EPExercise("تجديف وزن الجسم Inverted Row","الظهر","منتصف الظهر والبايسبس","1–2 × 6–8 تكرارات","90 ثانية","عارضة ثابتة منخفضة بإشراف","تأكد من ثبات العارضة، واجعل الجسم مستقيمًا واسحب الصدر نحوها.","https://binarydecimal.com/tools/exercise-library/inverted-row"),
+
+    EPExercise("سحب الوجه Face Pull","الأكتاف","الكتف الخلفي وأعلى الظهر","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","اسحب الحبل باتجاه الوجه مع تحكم، دون رفع الكتفين نحو الأذنين.","https://binarydecimal.com/tools/exercise-library/face-pull"),
+    EPExercise("ضغط كتف دمبل جالس","الأكتاف","الكتف الأمامي والجانبي","1–2 × 8 تكرارات","90 ثانية","دمبل خفيف ومقعد","استخدم مقاومة خفيفة ومدى مريح، ولا تقوس أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/dumbbell-shoulder-press"),
+    EPExercise("رفرفة جانبية Lateral Raise","الأكتاف","الكتف الجانبي","1–2 × 10 تكرارات","60 ثانية","دمبل خفيف جدًا","ارفع الذراعين حتى مستوى مريح فقط، دون تأرجح أو رفع الكتفين.","https://binarydecimal.com/tools/exercise-library/dumbbell-lateral-raise"),
+    EPExercise("ضغط كتف مائل Pike Push-Up","الأكتاف","الكتف والذراعان","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ بمدى صغير، وحافظ على الرقبة محايدة، واستبدله بالضغط المائل إذا كان صعبًا.","https://binarydecimal.com/tools/exercise-library/pike-push-up"),
+    EPExercise("فلاي كتف خلفي Reverse Pec Deck","الأكتاف","الكتف الخلفي","1–2 × 10 تكرارات","60 ثانية","جهاز النادي","اضبط المقعد والمقابض، وافتح الذراعين دون دفع مفصل الكتف إلى نهاية المدى.","https://binarydecimal.com/tools/exercise-library/reverse-pec-deck"),
+
+    EPExercise("ثني بايسبس Dumbbell Curl","البايسبس","العضلة ذات الرأسين","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","ثبت المرفقين بجانب الجسم وتجنب تحريك الجذع للمساعدة.","https://binarydecimal.com/tools/exercise-library/dumbbell-biceps-curl"),
+    EPExercise("هامر كيرل Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","اجعل راحة اليدين متقابلتين وارفع الوزن ببطء دون تأرجح.","https://binarydecimal.com/tools/exercise-library/hammer-curl"),
+    EPExercise("ثني كابل Cable Curl","البايسبس","العضلة ذات الرأسين","1–2 × 10 تكرارات","60 ثانية","كابل بمقاومة خفيفة","حافظ على المرفقين ثابتين، ولا تستخدم مقاومة تجبرك على الميل للخلف.","https://binarydecimal.com/tools/exercise-library/cable-biceps-curl"),
+    EPExercise("هامر بالحبل Rope Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","حرك الساعدين فقط مع ثبات الجذع والكتفين.","https://binarydecimal.com/tools/exercise-library/rope-hammer-curl"),
+    EPExercise("عقلة قبضة معكوسة Chin-Up","البايسبس","البايسبس والظهر","1–2 × تكرارات مساعدة","90 ثانية","عقلة ثابتة ومساعدة","استخدم رباط مساعدة أو جهازًا مناسبًا، ولا تحاول تكرارات قصوى.","https://binarydecimal.com/tools/exercise-library/chin-up"),
+
+    EPExercise("دفع ترايسبس Triceps Pushdown","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","ثبت المرفقين بجانب الجسم وحرّك الساعدين فقط.","https://binarydecimal.com/tools/exercise-library/triceps-pushdown"),
+    EPExercise("مد ترايسبس Overhead Extension","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","استخدم مقاومة خفيفة، وثبّت الجذع وتجنب تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/overhead-triceps-extension"),
+    EPExercise("مد ترايسبس بالكابل","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","نفّذ الحركة بتحكم مع إبقاء المرفقين ثابتين.","https://binarydecimal.com/tools/exercise-library/overhead-cable-triceps-extension"),
+    EPExercise("ضغط ضيق Diamond Push-Up","الترايسبس","الترايسبس والصدر","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ على الركبتين أو على سطح مرتفع إذا لزم، ولا تجبر الرسغين على وضع مؤلم.","https://binarydecimal.com/tools/exercise-library/diamond-push-up"),
+    EPExercise("ديبس على مقعد Bench Dip","الترايسبس","الترايسبس","1 × 6 تكرارات مريحة","90 ثانية","مقعد ثابت","حركة اختيارية فقط بمدى قصير وتحت إشراف؛ أوقفها إذا ظهر ضغط في الكتف.","https://binarydecimal.com/tools/exercise-library/bench-dip"),
+
+    EPExercise("سكوات وزن الجسم","الرجلان","الفخذان والأرداف","2 × 8–10 تكرارات","60–90 ثانية","وزن الجسم","اجعل القدمين ثابتتين والركبتين في اتجاه أصابع القدم، وانزل بمدى مريح.","https://binarydecimal.com/tools/exercise-library/bodyweight-squat"),
+    EPExercise("اندفاع أمامي Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","خطوة مريحة مع ثبات الجذع، ويمكن الاستناد إلى حائط للتوازن.","https://binarydecimal.com/tools/exercise-library/lunge"),
+    EPExercise("صعود صندوق Step-Up","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60 ثانية","درجة منخفضة وثابتة","استخدم درجة منخفضة غير زلقة، واصعد وانزل ببطء.","https://binarydecimal.com/tools/exercise-library/step-up"),
+    EPExercise("جلوس الحائط Wall Sit","الرجلان","عضلات الفخذ الأمامية","2 × 15–20 ثانية","60 ثانية","حائط","لا تنزل أكثر من المدى المريح، وحافظ على الركبتين في اتجاه القدمين.","https://binarydecimal.com/tools/exercise-library/wall-sit"),
+    EPExercise("اندفاع خلفي Reverse Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","ارجع خطوة للخلف مع تحكم، واستخدم دعمًا خفيفًا إذا احتجت للتوازن.","https://binarydecimal.com/tools/exercise-library/reverse-lunge"),
+
+    EPExercise("جسر الحوض Glute Bridge","الأرداف والخلفية","الأرداف وأوتار الركبة","2 × 10 تكرارات","60 ثانية","وزن الجسم","ارفع الحوض دون المبالغة في تقويس أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/glute-bridge"),
+    EPExercise("جسر رجل واحدة","الأرداف والخلفية","الأرداف وثبات الحوض","1–2 × 6 لكل جانب","60 ثانية","وزن الجسم","ابدأ بالجسر العادي أولًا، ولا تستخدم النسخة الأحادية إلا إذا كانت الحركة مستقرة.","https://binarydecimal.com/tools/exercise-library/single-leg-glute-bridge"),
+    EPExercise("ركلة خلفية Donkey Kick","الأرداف والخلفية","عضلات الأرداف","1–2 × 8 لكل جانب","60 ثانية","وزن الجسم","حافظ على الظهر ثابتًا ولا ترفع الرجل أعلى من مدى الحوض المريح.","https://binarydecimal.com/tools/exercise-library/donkey-kick"),
+    EPExercise("فتح الورك جانبًا","الأرداف والخلفية","عضلات جانب الورك","1–2 × 10 لكل جانب","60 ثانية","وزن الجسم","ابقَ على جانبك وارفع الرجل ببطء دون تدوير الحوض للخلف.","https://binarydecimal.com/tools/exercise-library/side-lying-hip-abduction"),
+    EPExercise("ثني خلفية الفخذ Seated Leg Curl","الأرداف والخلفية","أوتار الركبة","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك واستخدم مقاومة خفيفة تحت إشراف مدرب.","https://binarydecimal.com/tools/exercise-library/seated-leg-curl"),
+
+    EPExercise("بلانك Plank","البطن والجذع","عضلات الجذع العميقة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","حافظ على الجسم في خط واحد وتنفس طبيعيًا؛ لا تحبس النفس.","https://binarydecimal.com/tools/exercise-library/plank"),
+    EPExercise("بلانك جانبي Side Plank","البطن والجذع","عضلات الجانبين وثبات الحوض","1–2 × 10–15 ثانية لكل جانب","45–60 ثانية","وزن الجسم","يمكن ثني الركبتين لتسهيل الحركة، وحافظ على الرأس والجذع بمحاذاة واحدة.","https://binarydecimal.com/tools/exercise-library/side-plank"),
+    EPExercise("كرنش Crunch","البطن والجذع","عضلات البطن الأمامية","1–2 × 8–10 تكرارات","45–60 ثانية","وزن الجسم","ارفع الكتفين قليلًا دون سحب الرقبة باليدين.","https://binarydecimal.com/tools/exercise-library/crunch"),
+    EPExercise("ديد باج Dead Bug","البطن والجذع","ثبات الجذع","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","حرّك الذراع والرجل المتعاكسين ببطء مع ثبات أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/dead-bug"),
+    EPExercise("بيرد دوج Bird Dog","البطن والجذع","الجذع وأسفل الظهر","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","مد الذراع والرجل المتعاكسين دون تدوير الحوض أو تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/bird-dog"),
+
+    EPExercise("رفع الكعب Standing Calf Raise","السمانة والتحمل","عضلات السمانة","2 × 10–12 تكرارًا","45–60 ثانية","وزن الجسم وحائط للتوازن","ارفع الكعبين ببطء وانزل بتحكم مع الاستناد عند الحاجة.","https://binarydecimal.com/tools/exercise-library/standing-calf-raise"),
+    EPExercise("رفع كعب رجل واحدة","السمانة والتحمل","عضلات السمانة والتوازن","1–2 × 6 لكل جانب","60 ثانية","حائط للتوازن","ابدأ بالقدمين معًا ثم جرّب رجلًا واحدة فقط إذا كان التوازن جيدًا.","https://binarydecimal.com/tools/exercise-library/single-leg-calf-raise"),
+    EPExercise("رفع السمانة جالسًا","السمانة والتحمل","عضلات السمانة","1–2 × 10 تكرارات","45–60 ثانية","جهاز سمانة أو وزن خفيف بإشراف","حافظ على حركة الكاحل كاملة دون ارتداد سريع.","https://binarydecimal.com/tools/exercise-library/seated-calf-raise"),
+    EPExercise("فتح وغلق Jumping Jacks","السمانة والتحمل","السمانة واللياقة العامة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","نفّذ بإيقاع خفيف وعلى سطح غير زلق، واستبدله بالمشي إذا كان القفز غير مريح.","https://binarydecimal.com/tools/exercise-library/jumping-jack"),
+    EPExercise("رفع الركبتين High Knees","السمانة والتحمل","السمانة ومثنيات الورك","2 × 15 ثانية","45–60 ثانية","وزن الجسم","ابدأ ببطء كالمشي في المكان، ثم زد الإيقاع قليلًا دون إجهاد.","https://binarydecimal.com/tools/exercise-library/high-knees")
+)
+
+private data class EPSkill(val name: String, val purpose: String, val cue: String)
+
+private val EPPositionNames = listOf("حارس المرمى", "قلب الدفاع", "الظهير", "وسط الملعب", "الجناح", "المهاجم")
+private val EPSkillsByPosition = mapOf(
+    "حارس المرمى" to listOf(
+        EPSkill("وضع الاستعداد", "الجاهزية قبل التسديدة", "اثنِ الركبتين قليلًا وابقَ متوازنًا على مقدمة القدم."),
+        EPSkill("التحرك الجانبي", "تغطية زاوية التسديد", "خطوات جانبية قصيرة مع الحفاظ على مواجهة الكرة."),
+        EPSkill("الإمساك بالكرة", "تأمين التسديدات المباشرة", "اجمع اليدين خلف الكرة وامتص سرعتها."),
+        EPSkill("الارتماء الأرضي", "التعامل مع الكرات القريبة", "تعلم السقوط الآمن تدريجيًا تحت إشراف مدرب."),
+        EPSkill("التقاط العرضيات", "السيطرة على الكرات الهوائية", "اقرأ مسار الكرة واطلب المساحة بوضوح."),
+        EPSkill("اللعب بالقدم", "بناء اللعب من الخلف", "افتح جسمك قبل الاستلام واختر تمريرة آمنة."),
+        EPSkill("التمرير القصير", "بدء الهجمة", "وجّه اللمسة الأولى بعيدًا عن ضغط المنافس."),
+        EPSkill("التواصل الدفاعي", "تنظيم خط الدفاع", "استخدم تعليمات قصيرة وواضحة وفي توقيتها."),
+        EPSkill("تضييق الزاوية", "تقليل مساحة التسديد", "تقدم بقدر مناسب مع المحافظة على التوازن."),
+        EPSkill("العودة للتمركز", "الاستعداد للمحاولة التالية", "بعد التصدي ارجع إلى وضع الاستعداد بسرعة متزنة.")
+    ),
+    "قلب الدفاع" to listOf(
+        EPSkill("المسح البصري", "قراءة الخطر قبل وصول الكرة", "افحص كتفك وتابع المهاجم والكرة باستمرار."),
+        EPSkill("التمركز بين الكرة والمرمى", "حماية العمق", "حافظ على موقع يسمح لك برؤية الكرة والمنافس."),
+        EPSkill("الدفاع المواجه", "تأخير المهاجم", "ابقَ متوازنًا ولا تندفع قبل وضوح اللمسة."),
+        EPSkill("اعتراض خط التمرير", "قطع التمريرة", "اقرأ اتجاه جسم الممرر وتحرك إلى خط الكرة."),
+        EPSkill("التغطية خلف الظهير", "حماية المساحة", "تحرك قطريًا عندما يتقدم زميلك."),
+        EPSkill("الارتقاء والتوقيت", "التعامل مع الكرات الهوائية", "راقب مسار الكرة واختر توقيت القفز دون التحام متهور."),
+        EPSkill("التمرير القطري", "تغيير جهة اللعب", "ارفع رأسك وحدد زميلًا حرًا قبل التمرير."),
+        EPSkill("التمرير العمودي", "كسر خط الضغط", "مرر عبر المساحة عندما يكون خط التمرير آمنًا."),
+        EPSkill("الاستلام المفتوح", "الخروج من الضغط", "استقبل بجسم جانبي لتظهر لك خيارات أكثر."),
+        EPSkill("تنظيم الخط", "الحفاظ على المسافات", "تحرك مع زملائك كوحدة واحدة وبإشارات واضحة.")
+    ),
+    "الظهير" to listOf(
+        EPSkill("الدفاع واحد ضد واحد", "إبطاء الجناح", "وجّه المنافس إلى الطرف وابقَ على مسافة آمنة."),
+        EPSkill("التداخل Overlap", "خلق زيادة عددية", "انطلق خارج زميلك عندما تكون المساحة مناسبة."),
+        EPSkill("التحرك Underlap", "دخول نصف المساحة", "تحرك للداخل لدعم التمرير أو سحب المدافع."),
+        EPSkill("العرضية الأرضية", "صناعة فرصة", "ارفع رأسك واختر تمريرة للخلف بدل إرسال عشوائي."),
+        EPSkill("العرضية المرتفعة", "إيصال الكرة للصندوق", "وازن جسمك وحدد هدفًا قبل التنفيذ."),
+        EPSkill("الاستلام على الخط", "تجاوز ضغط الطرف", "افتح جسمك واستقبل بلمسة نحو المساحة."),
+        EPSkill("العودة الدفاعية", "استعادة الموقع", "اختر مسارًا مباشرًا نحو العمق أولًا."),
+        EPSkill("الضغط الموجّه", "إجبار الخصم على قرار", "اضغط مع وجود تغطية خلفك."),
+        EPSkill("التمرير للداخل", "ربط اللعب بالوسط", "ابحث عن لاعب الوسط خلف خط الضغط."),
+        EPSkill("التبديل مع الجناح", "تدوير المراكز", "اتفق على الإشارة والتوقيت قبل تبادل المواقع.")
+    ),
+    "وسط الملعب" to listOf(
+        EPSkill("المسح قبل الاستلام", "معرفة الخيارات مسبقًا", "انظر حولك قبل وصول الكرة."),
+        EPSkill("الاستلام بنصف لفة", "التقدم للأمام", "افتح الورك والكتف نحو الملعب."),
+        EPSkill("التمرير من لمسة", "زيادة سرعة اللعب", "حدد الخيار قبل وصول الكرة."),
+        EPSkill("التمرير البيني", "اختراق الخطوط", "مرر في توقيت تحرك زميلك للمساحة."),
+        EPSkill("تغيير اتجاه اللعب", "نقل الضغط", "استخدم تمريرة آمنة للجهة البعيدة."),
+        EPSkill("الحماية بالجسم", "الاحتفاظ بالكرة", "ضع جسمك بين المنافس والكرة دون دفع."),
+        EPSkill("الدوران تحت الضغط", "الخروج من الرقابة", "استخدم لمسة أولى قصيرة ودورانًا متزنًا."),
+        EPSkill("التحرك لزاوية دعم", "توفير خيار تمرير", "ابتعد عن ظل المنافس وافتح زاوية واضحة."),
+        EPSkill("الضغط العكسي", "استعادة الكرة بعد فقدها", "تحرك سريعًا نحو حامل الكرة مع دعم زملائك."),
+        EPSkill("التغطية والتحول", "حماية المساحة", "وازن بين دعم الهجوم وتأمين العمق.")
+    ),
+    "الجناح" to listOf(
+        EPSkill("المراوغة واحد ضد واحد", "تجاوز المدافع", "غيّر السرعة والاتجاه بعد جذب المدافع."),
+        EPSkill("Step-over", "خداع اتجاه المدافع", "نفّذ الحركة بتوازن ثم انطلق في المساحة."),
+        EPSkill("Body Feint", "خداع بالجسم", "أظهر اتجاهًا ثم انقل الكرة للجهة الأخرى."),
+        EPSkill("قص الكرة للداخل", "فتح زاوية التسديد أو التمرير", "استخدم اللمسة الأولى نحو الداخل مع رفع الرأس."),
+        EPSkill("الانطلاق على الخط", "استغلال المساحة الخارجية", "ادفع الكرة لمسافة مناسبة ثم زد سرعتك."),
+        EPSkill("التوقف والانطلاق", "كسر توقيت المدافع", "خفف السرعة ثم انطلق عندما يفقد المنافس توازنه."),
+        EPSkill("العرضية المبكرة", "استغلال تحرك المهاجم", "ارفع رأسك قبل إرسال الكرة."),
+        EPSkill("التمرير للخلف Cut-back", "خلق فرصة من الطرف", "وصل إلى خط مناسب ثم مرر للخلف نحو زميل قادم."),
+        EPSkill("التحرك للعمق", "مهاجمة المساحة خلف الدفاع", "ابدأ من الطرف وغيّر توقيت الانطلاق."),
+        EPSkill("اللعب مع الظهير", "صناعة تفوق 2 ضد 1", "استخدم تمريرة قصيرة ثم تحرك لاستلامها.")
+    ),
+    "المهاجم" to listOf(
+        EPSkill("التحرك على كتف المدافع", "الانفصال عن الرقابة", "ابقَ في مجال رؤية المدافع وتحرك مع توقيت التمريرة."),
+        EPSkill("التحرك القطري", "استقبال خلف الخط", "ابدأ من العمق ثم انطلق إلى القناة."),
+        EPSkill("اللمسة الأولى للتسديد", "تهيئة الكرة", "وجّه الكرة إلى مساحة التسديد بدل إيقافها تحتك."),
+        EPSkill("إنهاء بباطن القدم", "الدقة في التسديد", "وازن جسمك ووجّه القدم نحو الهدف."),
+        EPSkill("التسديد بوجه القدم", "تسديد قوي متزن", "ثبت قدم الارتكاز واتبع الكرة بحركة طبيعية."),
+        EPSkill("اللعب كمحطة", "ربط الوسط بالهجوم", "استقبل ومرر لزميل قادم ثم تحرك للمساحة."),
+        EPSkill("الخداع قبل الاستلام", "خلق نصف متر", "تحرك بعيدًا عن المدافع ثم غيّر اتجاهك."),
+        EPSkill("الضغط على قلب الدفاع", "توجيه بناء اللعب", "ابدأ الضغط بزاوية تغلق خيار التمرير."),
+        EPSkill("إنهاء العرضيات", "استغلال الكرات الجانبية", "هاجم المساحة المناسبة وتابع مسار الكرة."),
+        EPSkill("التحرك للقائم القريب والبعيد", "تنويع التمركز", "غيّر نقطة الوصول وفق مكان الكرة وزميلك.")
+    )
+)
+
+private fun epLocalized(ar: String, lang: String): String {
+    val translations = mapOf(
+        "الرئيسية" to listOf("Home", "Accueil", "Inicio", "Startseite", "Início"),
+        "النظام الصحي" to listOf("Wellness", "Bien-être", "Bienestar", "Wohlbefinden", "Bem-estar"),
+        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "Mein Profil", "Meu perfil"),
+        "الإعدادات" to listOf("Settings", "Paramètres", "Ajustes", "Einstellungen", "Definições"),
+        "القوة البدنية" to listOf("Strength", "Condition physique", "Fuerza", "Kraft", "Força"),
+        "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "Positionsskills", "Habilidades por posição"),
+        "المراكز" to listOf("Positions", "Postes", "Posiciones", "Positionen", "Posições"),
+        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições"),
+        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "Akademie-Tools", "Ferramentas"),
+        "المعمل التكتيكي" to listOf("Tactical Lab", "Laboratoire tactique", "Laboratorio táctico", "Taktiklabor", "Laboratório tático"),
+        "ملعب الخطط" to listOf("Tactical Pitch", "Terrain tactique", "Campo táctico", "Taktikfeld", "Campo tático"),
+        "التشكيل" to listOf("Formation", "Formation", "Formación", "Formation", "Formação"),
+        "أسلوب اللعب" to listOf("Playing Style", "Style de jeu", "Estilo de juego", "Spielstil", "Estilo de jogo"),
+        "ضغط عالٍ" to listOf("High Press", "Pressing haut", "Presión alta", "Hohes Pressing", "Pressão alta"),
+        "استحواذ" to listOf("Possession", "Possession", "Posesión", "Ballbesitz", "Posse"),
+        "مرتدات" to listOf("Counterattacks", "Contres", "Contraataques", "Konter", "Contra-ataques"),
+        "دفاع متوازن" to listOf("Balanced Defense", "Défense équilibrée", "Defensa equilibrada", "Ausgewogene Abwehr", "Defesa equilibrada"),
+        "كتلة دفاعية منخفضة" to listOf("Low Block", "Bloc bas", "Bloque bajo", "Tiefer Block", "Bloco baixo"),
+        "تحول هجومي سريع" to listOf("Fast Transition", "Transition rapide", "Transición rápida", "Schneller Umschaltmoment", "Transição rápida"),
+        "موقف المباراة: " to listOf("Match Scenario: ", "Situation de match : ", "Escenario: ", "Spielsituation: ", "Cenário: "),
+        "قرارك في هذا الموقف" to listOf("Your Decision", "Votre décision", "Tu decisión", "Deine Entscheidung", "Sua decisão"),
+        "تمرير سريع" to listOf("Quick Pass", "Passe rapide", "Pase rápido", "Schneller Pass", "Passe rápido"),
+        "تغيير جهة اللعب" to listOf("Switch Play", "Renverser le jeu", "Cambiar el juego", "Seite verlagern", "Virar o jogo"),
+        "تمريرة بينية" to listOf("Through Ball", "Passe en profondeur", "Pase filtrado", "Steilpass", "Passe em profundidade"),
+        "احتفاظ بالكرة" to listOf("Keep Possession", "Conserver le ballon", "Conservar el balón", "Ball halten", "Manter a posse"),
+        "تراجع وتغطية" to listOf("Drop and Cover", "Reculer et couvrir", "Replegar y cubrir", "Zurückfallen und absichern", "Recuar e cobrir"),
+        "مراجعة فيديو الحركة بالذكاء الاصطناعي" to listOf("AI Movement Video Review", "Analyse vidéo du mouvement par IA", "Revisión de movimiento con IA", "KI-Bewegungsvideoanalyse", "Revisão de movimento por IA"),
+        "اختيار فيديو من الجهاز" to listOf("Choose a video", "Choisir une vidéo", "Elegir un vídeo", "Video auswählen", "Escolher vídeo"),
+        "تقرير تحليل الحركة" to listOf("Movement Analysis Report", "Rapport d’analyse du mouvement", "Informe de análisis del movimiento", "Bewegungsanalysebericht", "Relatório de análise do movimento"),
+        "نظامك الصحي" to listOf("Your Wellness", "Votre bien-être", "Tu bienestar", "Dein Wohlbefinden", "Seu bem-estar"),
+        "متابعة شرب المياه" to listOf("Water Tracker", "Suivi de l’eau", "Registro de agua", "Wasser-Tracker", "Registo de água"),
+        "أكواب مسجلة اليوم" to listOf("Cups logged today", "Verres enregistrés aujourd’hui", "Vasos registrados hoy", "Heute erfasste Gläser", "Copos registados hoje"),
+        "هدف التذكير" to listOf("Daily reminder goal", "Objectif quotidien", "Meta diaria", "Tagesziel", "Meta diária"),
+        "روتين كرة القدم واللياقة" to listOf("Football & Fitness Routine", "Routine football et forme", "Rutina de fútbol y forma física", "Fußball- und Fitnessroutine", "Rotina de futebol e condição física"),
+        "التغذية المتوازنة" to listOf("Balanced Nutrition", "Alimentation équilibrée", "Nutrición equilibrada", "Ausgewogene Ernährung", "Nutrição equilibrada"),
+        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "Mein Profil", "Meu perfil"),
+        "الاسم" to listOf("Name", "Nom", "Nombre", "Name", "Nome"),
+        "مركز اللعب" to listOf("Playing Position", "Poste", "Posición", "Spielposition", "Posição"),
+        "القدم المفضلة" to listOf("Preferred Foot", "Pied préféré", "Pie preferido", "Bevorzugter Fuß", "Pé preferido"),
+        "حفظ التعديلات" to listOf("Save Changes", "Enregistrer", "Guardar cambios", "Änderungen speichern", "Guardar alterações"),
+        "ابحث عن فيديو تعليمي للمهارة ↗" to listOf("Find a skill tutorial ↗", "Rechercher un tutoriel ↗", "Buscar tutorial ↗", "Tutorial suchen ↗", "Pesquisar tutorial ↗"),
+        "مكتبة المهارات حسب المركز" to listOf("Skills by Position", "Compétences par poste", "Habilidades por posición", "Fähigkeiten nach Position", "Habilidades por posição"),
+        "مدرسة المراكز" to listOf("Position Academy", "École des postes", "Escuela de posiciones", "Positionsschule", "Escola de posições"),
+        "تم" to listOf("Done", "Terminé", "Hecho", "Fertig", "Concluído"),
+        "حارس المرمى" to listOf("Goalkeeper", "Gardien", "Portero", "Torwart", "Guarda-redes"),
+        "قلب الدفاع" to listOf("Center Back", "Défenseur central", "Defensa central", "Innenverteidiger", "Defesa central"),
+        "الظهير" to listOf("Full Back", "Latéral", "Lateral", "Außenverteidiger", "Lateral"),
+        "وسط الملعب" to listOf("Midfielder", "Milieu", "Centrocampista", "Mittelfeldspieler", "Médio"),
+        "الجناح" to listOf("Winger", "Ailier", "Extremo", "Flügelspieler", "Extremo"),
+        "المهاجم" to listOf("Striker", "Attaquant", "Delantero", "Stürmer", "Avançado"),
+        "الصدر" to listOf("Chest", "Pectoraux", "Pecho", "Brust", "Peito"),
+        "الظهر" to listOf("Back", "Dos", "Espalda", "Rücken", "Costas"),
+        "الأكتاف" to listOf("Shoulders", "Épaules", "Hombros", "Schultern", "Ombros"),
+        "البايسبس" to listOf("Biceps", "Biceps", "Bíceps", "Bizeps", "Bíceps"),
+        "الترايسبس" to listOf("Triceps", "Triceps", "Tríceps", "Trizeps", "Tríceps"),
+        "الرجلان" to listOf("Legs", "Jambes", "Piernas", "Beine", "Pernas"),
+        "الأرداف والخلفية" to listOf("Glutes & Hamstrings", "Fessiers et ischio-jambiers", "Glúteos e isquiotibiales", "Gesäß & hintere Oberschenkel", "Glúteos e posteriores"),
+        "البطن والجذع" to listOf("Core", "Abdominaux et tronc", "Abdomen y core", "Bauch und Rumpf", "Abdómen e core"),
+        "السمانة والتحمل" to listOf("Calves & Endurance", "Mollets et endurance", "Gemelos y resistencia", "Waden und Ausdauer", "Gémeos e resistência"),
+        "اليمنى" to listOf("Right", "Droite", "Derecha", "Rechts", "Direita"),
+        "اليسرى" to listOf("Left", "Gauche", "Izquierda", "Links", "Esquerda"),
+        "كلتاهما" to listOf("Both", "Les deux", "Ambos", "Beide", "Ambos")
+    )
+    val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "de" -> 3; "pt" -> 4; else -> -1 }
+    return if(index < 0) ar else translations[ar]?.get(index) ?: ar
+}
+
+private fun epSectionGuide(section: EPSection): String = when(section) {
+    EPSection.HOME -> "من هنا تصل إلى النظام الصحي، وملفك الشخصي، ومسارات التطوير، وباقي أدوات الأكاديمية."
+    EPSection.HEALTH -> "تابع عاداتك اليومية وشرب المياه، واستكشف إرشادات عامة للتغذية والتدريب المتوازن."
+    EPSection.PROFILE -> "عدّل بيانات ملفك الرياضي واحفظها على جهازك. يمكنك ترك البيانات الاختيارية فارغة."
+    EPSection.ACADEMY -> "كل أدوات النسخة السابقة أصبحت داخل نفس التطبيق: ملف اللاعب، البرنامج اليومي، المحاكي، المدرب التكتيكي، الملعب، التقييم والتقارير."
+    EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
+    EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
+    EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
+    EPSection.TACTICAL -> "أنشئ تشكيلتك وجرب أسلوبك في محاكاة تكتيكية تعليمية؛ النتائج ليست تحليلًا لمباراة حقيقية."
+    EPSection.SETTINGS -> "يمكنك اختيار لغة الواجهة. بعض المحتوى التعليمي التفصيلي ما زال متاحًا بالعربية فقط في هذا الإصدار."
+}
+
+private data class EPLanguage(val flag: String, val name: String, val code: String)
+private val EPLanguages = listOf(
+    EPLanguage("🇪🇬", "العربية", "ar"), EPLanguage("🇬🇧", "English", "en"),
+    EPLanguage("🇫🇷", "Français", "fr"), EPLanguage("🇪🇸", "Español", "es"),
+    EPLanguage("🇩🇪", "Deutsch", "de"), EPLanguage("🇵🇹", "Português", "pt")
+)
+
+@Composable
+private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
+    val rootView = LocalView.current
+    var splash by rememberSaveable { mutableStateOf(true) }
+    var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
+    var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
+    var soundsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_sounds", true)) }
+    var showSectionIntro by rememberSaveable { mutableStateOf(false) }
+    var manualIntro by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(2300); splash = false }
+    if (splash) { EPOpening(); return }
+    val section = EPSection.valueOf(selected)
+    LaunchedEffect(section) {
+        val key = "ep_intro_${section.name}"
+        if (!prefs.getBoolean(key, false)) {
+            showSectionIntro = true
+            prefs.edit().putBoolean(key, true).apply()
+        }
+    }
+    Surface(Modifier.fillMaxSize(), color = EPBlack) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07110F), EPBlack)))) {
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
+                    .shadow(18.dp, RoundedCornerShape(25.dp), ambientColor = EPGreen.copy(alpha = .16f), spotColor = EPGold.copy(alpha = .12f))
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF173B31), Color(0xFF0B171D), Color(0xFF211B10))))
+                    .border(1.dp, EPGold.copy(alpha = .28f), RoundedCornerShape(25.dp))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
+                            .background(Brush.radialGradient(listOf(Color(0xFF244F40), Color(0xFF0A1519))))
+                            .border(1.dp, EPGreen.copy(alpha = .45f), RoundedCornerShape(17.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painterResource(R.drawable.elite_path_crest), null,
+                            Modifier.size(51.dp), contentScale = ContentScale.Fit
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("ELITE PATH", color = EPGold, fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 16.sp)
+                        Text("PERFORMANCE  /  PLAYER SYSTEM", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                        Text(epLocalized(section.title, language), color = EPText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(
+                        Modifier.size(42.dp).clip(CircleShape)
+                            .background(Color(0xFF142A27))
+                            .border(1.dp, EPGold.copy(alpha = .55f), CircleShape)
+                            .clickable { manualIntro = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("?", color = EPGold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    }
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                AnimatedContent(targetState = section, label = "section-transition") { activeSection ->
+                    when (activeSection) {
+                        EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
+                        EPSection.HEALTH -> EPHealth(prefs, language)
+                        EPSection.PROFILE -> EPProfile(prefs, language)
+                        EPSection.TRAINING -> EPTraining(language)
+                        EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
+                        EPSection.SKILLS -> EPSkills(language)
+                        EPSection.POSITIONS -> EPPositions(language)
+                        EPSection.TACTICAL -> EPTacticalLab(prefs, language)
+                        EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, prefs, { enabled ->
+                            soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
+                        }, { selected = EPSection.PROFILE.name }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp)
+                .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
+                .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).horizontalScroll(rememberScrollState()).padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                listOf(EPSection.HOME, EPSection.HEALTH, EPSection.PROFILE, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.TACTICAL, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
+                    val active = section == item
+                    Column(Modifier.width(76.dp).clip(RoundedCornerShape(15.dp))
+                        .background(if (active) Color(0xFF1B4438) else Color.Transparent)
+                        .clickable { if (soundsEnabled) rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(when(item) { EPSection.HOME -> "⌂"; EPSection.HEALTH -> "＋"; EPSection.PROFILE -> "◉"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; EPSection.TACTICAL -> "▦"; EPSection.ACADEMY -> "⚽"; else -> "⚙" },
+                            color = if(active) EPGold else EPMuted, fontSize = 17.sp)
+                        Text(epLocalized(item.title, language), color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+            }
+        }
+        if (showSectionIntro || manualIntro) {
+            AlertDialog(
+                onDismissRequest = { showSectionIntro = false; manualIntro = false },
+                containerColor = Color(0xFF101D22),
+                titleContentColor = EPGold,
+                textContentColor = EPText,
+                title = { Text(epLocalized(section.title, language), fontWeight = FontWeight.Black) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("ELITE PATH • QUICK GUIDE", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                        Text(epSectionGuide(section), fontSize = 13.sp, lineHeight = 21.sp)
+                        Text("يمكنك فتح هذا الدليل من علامة ؟ أعلى الشاشة في أي وقت.", color = EPMuted, fontSize = 10.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSectionIntro = false; manualIntro = false }) {
+                        Text("فهمت، ابدأ", color = EPGold, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun EPOpening() {
+    val transition = rememberInfiniteTransition(label="opening")
+    val pulse by transition.animateFloat(0.92f,1.05f,infiniteRepeatable(tween(1450,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="pulse")
+    val sweep by transition.animateFloat(0f,360f,infiniteRepeatable(tween(5200),RepeatMode.Restart),label="sweep")
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF020609),Color(0xFF0B211B),Color(0xFF03070A))))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w=size.width
+            val h=size.height
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF06120F),Color(0xFF0A1A1B),Color(0xFF03070A))))
+            val stadium=Offset(w*.55f,h*.43f)
+            drawCircle(EPGreen.copy(alpha=.08f),w*.47f,stadium)
+            drawCircle(EPGold.copy(alpha=.22f),w*.39f,stadium,style=Stroke(2.dp.toPx()))
+            drawArc(Brush.sweepGradient(listOf(EPGreen,EPGold,EPBlack,EPGreen)),sweep,105f,false,
+                topLeft=Offset(stadium.x-w*.42f,stadium.y-w*.42f),
+                size=androidx.compose.ui.geometry.Size(w*.84f,w*.84f),style=Stroke(3.dp.toPx()))
+            for(i in 0..5) {
+                val lx=w*(.08f+i*.17f)
+                drawCircle(Color.White.copy(alpha=.75f),3.dp.toPx(),Offset(lx,h*.16f))
+                drawCircle(EPGold.copy(alpha=.16f),17.dp.toPx(),Offset(lx,h*.16f))
+            }
+            drawLine(EPGreen.copy(alpha=.18f),Offset(w*.06f,h*.78f),Offset(w*.94f,h*.78f),2.dp.toPx())
+            drawLine(Color.White.copy(alpha=.08f),Offset(w*.5f,h*.78f),Offset(w*.5f,h*.98f),1.dp.toPx())
+            drawArc(EPGreen.copy(alpha=.13f),180f,180f,false,Offset(w*.36f,h*.76f),androidx.compose.ui.geometry.Size(w*.28f,h*.20f),style=Stroke(2.dp.toPx()))
+
+            // Original illustrated football athlete, deliberately separate from the academy crest.
+            val cx=w*.61f
+            val top=h*.22f
+            val unit=w*.42f
+            drawCircle(Color(0xFFB9784C),unit*.105f,Offset(cx,top))
+            drawPath(Path().apply {
+                moveTo(cx-unit*.09f,top-unit*.06f)
+                cubicTo(cx-unit*.08f,top-unit*.20f,cx+unit*.09f,top-unit*.20f,cx+unit*.10f,top-unit*.04f)
+                lineTo(cx+unit*.07f,top-unit*.09f)
+                cubicTo(cx,top-unit*.15f,cx-unit*.04f,top-unit*.12f,cx-unit*.09f,top-unit*.06f)
+                close()
+            },Color(0xFF111519))
+            drawRoundRect(Color(0xFFB9784C),Offset(cx-unit*.035f,top+unit*.06f),androidx.compose.ui.geometry.Size(unit*.07f,unit*.11f),androidx.compose.ui.geometry.CornerRadius(unit*.025f))
+            val torso=Path().apply {
+                moveTo(cx-unit*.19f,top+unit*.13f)
+                cubicTo(cx-unit*.31f,top+unit*.14f,cx-unit*.32f,top+unit*.30f,cx-unit*.22f,top+unit*.39f)
+                lineTo(cx-unit*.16f,top+unit*.54f)
+                cubicTo(cx-unit*.08f,top+unit*.59f,cx+unit*.10f,top+unit*.59f,cx+unit*.18f,top+unit*.52f)
+                lineTo(cx+unit*.23f,top+unit*.35f)
+                cubicTo(cx+unit*.34f,top+unit*.24f,cx+unit*.27f,top+unit*.15f,cx+unit*.16f,top+unit*.13f)
+                cubicTo(cx+unit*.06f,top+unit*.18f,cx-unit*.07f,top+unit*.18f,cx-unit*.19f,top+unit*.13f)
+                close()
+            }
+            drawPath(torso,Brush.linearGradient(listOf(Color(0xFF1D604A),Color(0xFF09271F),Color(0xFF174B39)),Offset(cx-unit*.3f,top),Offset(cx+unit*.3f,top+unit*.6f)))
+            drawPath(Path().apply {
+                moveTo(cx-unit*.19f,top+unit*.15f)
+                cubicTo(cx-unit*.34f,top+unit*.12f,cx-unit*.39f,top+unit*.29f,cx-unit*.34f,top+unit*.39f)
+                lineTo(cx-unit*.28f,top+unit*.51f)
+                cubicTo(cx-unit*.23f,top+unit*.55f,cx-unit*.17f,top+unit*.50f,cx-unit*.17f,top+unit*.44f)
+                lineTo(cx-unit*.13f,top+unit*.28f)
+                close()
+            },Color(0xFFB9784C))
+            drawPath(Path().apply {
+                moveTo(cx+unit*.17f,top+unit*.15f)
+                cubicTo(cx+unit*.32f,top+unit*.12f,cx+unit*.37f,top+unit*.25f,cx+unit*.34f,top+unit*.37f)
+                lineTo(cx+unit*.29f,top+unit*.48f)
+                cubicTo(cx+unit*.24f,top+unit*.53f,cx+unit*.18f,top+unit*.49f,cx+unit*.18f,top+unit*.42f)
+                lineTo(cx+unit*.13f,top+unit*.27f)
+                close()
+            },Color(0xFFB9784C))
+            drawLine(EPGold.copy(alpha=.9f),Offset(cx-unit*.19f,top+unit*.17f),Offset(cx+unit*.18f,top+unit*.17f),2.dp.toPx())
+            drawLine(Color(0xFF9C6A35),Offset(cx-unit*.07f,top+unit*.24f),Offset(cx+unit*.08f,top+unit*.24f),1.dp.toPx())
+            val shorts=Path().apply {
+                moveTo(cx-unit*.16f,top+unit*.53f)
+                lineTo(cx+unit*.17f,top+unit*.53f)
+                lineTo(cx+unit*.20f,top+unit*.73f)
+                lineTo(cx+unit*.04f,top+unit*.74f)
+                lineTo(cx,top+unit*.65f)
+                lineTo(cx-unit*.06f,top+unit*.74f)
+                lineTo(cx-unit*.20f,top+unit*.72f)
+                close()
+            }
+            drawPath(shorts,Brush.verticalGradient(listOf(Color(0xFF15232B),Color(0xFF080D12))))
+            drawPath(Path().apply {
+                moveTo(cx-unit*.13f,top+unit*.70f)
+                cubicTo(cx-unit*.19f,top+unit*.85f,cx-unit*.16f,top+unit*1.00f,cx-unit*.21f,top+unit*1.12f)
+                lineTo(cx-unit*.10f,top+unit*1.14f)
+                cubicTo(cx-unit*.02f,top+unit*.99f,cx+unit*.01f,top+unit*.83f,cx+unit*.01f,top+unit*.69f)
+                close()
+            },Color(0xFFB9784C))
+            drawPath(Path().apply {
+                moveTo(cx+unit*.08f,top+unit*.70f)
+                cubicTo(cx+unit*.16f,top+unit*.84f,cx+unit*.20f,top+unit*.99f,cx+unit*.25f,top+unit*1.10f)
+                lineTo(cx+unit*.14f,top+unit*1.15f)
+                cubicTo(cx+unit*.04f,top+unit*1.02f,cx+unit*.01f,top+unit*.85f,cx+unit*.01f,top+unit*.70f)
+                close()
+            },Color(0xFFB9784C))
+            drawRoundRect(Color(0xFF0A1116),Offset(cx-unit*.24f,top+unit*1.10f),androidx.compose.ui.geometry.Size(unit*.17f,unit*.07f),androidx.compose.ui.geometry.CornerRadius(unit*.03f))
+            drawRoundRect(Color(0xFF0A1116),Offset(cx+unit*.12f,top+unit*1.11f),androidx.compose.ui.geometry.Size(unit*.17f,unit*.07f),androidx.compose.ui.geometry.CornerRadius(unit*.03f))
+            val ball=Offset(cx-unit*.42f,top+unit*.83f)
+            drawCircle(Color(0xFFF3F1E8),unit*.13f,ball)
+            drawCircle(EPBlack.copy(alpha=.65f),unit*.13f,ball,style=Stroke(1.dp.toPx()))
+            drawLine(EPBlack.copy(alpha=.7f),Offset(ball.x-unit*.08f,ball.y-unit*.03f),Offset(ball.x+unit*.08f,ball.y+unit*.03f),1.dp.toPx())
+            drawLine(EPBlack.copy(alpha=.7f),Offset(ball.x,ball.y-unit*.12f),Offset(ball.x+unit*.02f,ball.y+unit*.12f),1.dp.toPx())
+            drawCircle(EPGold.copy(alpha=.13f),unit*.20f,ball)
+        }
+        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center,modifier=Modifier.fillMaxSize().padding(horizontal=26.dp,vertical=28.dp)) {
+            Spacer(Modifier.weight(1f))
+            Text("ELITE PATH",color=EPGold,fontSize=27.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
+            Text("PERFORMANCE ACADEMY",color=EPGreen,fontSize=10.sp,letterSpacing=2.sp)
+            Spacer(Modifier.height(18.dp))
+            Box(Modifier.fillMaxWidth(.54f).height(4.dp).clip(CircleShape).background(Color(0xFF243A35))) {
+                Box(Modifier.fillMaxWidth(pulse.coerceIn(.1f,1f)).height(4.dp).background(Brush.horizontalGradient(listOf(EPGreen,EPGold))))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("نجهّز ملعبك للتطور",color=EPText,fontSize=12.sp,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(54.dp),contentScale=ContentScale.Fit)
+        }
+    }
+}
+
+@Composable
+@Composable
+private fun EPHome(prefs: android.content.SharedPreferences, language: String, navigate: (EPSection)->Unit) {
+    val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+    val waterCups = if ((prefs.getString("ep_water_day", "") ?: "") == today) prefs.getInt("ep_water_cups", 0) else 0
+    val waterGoal = prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)
+    val heroTransition = rememberInfiniteTransition(label = "elite-home-hero")
+    val heroGlow by heroTransition.animateFloat(
+        initialValue = .16f, targetValue = .31f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "hero-glow"
+    )
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Large in-app hero artwork: an original stylized football athlete with stadium geometry.
+        Box(
+            Modifier.fillMaxWidth().height(286.dp).clip(RoundedCornerShape(30.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF0B1720), Color(0xFF332816))))
+                .border(1.dp, EPGold.copy(alpha = .35f), RoundedCornerShape(30.dp))
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val cx = w * .77f
+                val unit = w * .43f
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF102B26), Color(0xFF08141B), Color(0xFF11100D))))
+                drawCircle(EPGreen.copy(alpha = heroGlow), w * .43f, Offset(cx, h * .47f))
+                drawCircle(EPGold.copy(alpha = .14f), w * .34f, Offset(cx, h * .47f), style = Stroke(2.dp.toPx()))
+                drawCircle(EPGreen.copy(alpha = .20f), w * .28f, Offset(cx, h * .47f), style = Stroke(1.dp.toPx()))
+                for (i in 0..7) {
+                    val x = w * (.53f + i * .065f)
+                    drawLine(Color.White.copy(alpha = .045f), Offset(x, 0f), Offset(x, h), 1.dp.toPx())
+                }
+                drawLine(EPGreen.copy(alpha = .22f), Offset(w * .48f, h * .82f), Offset(w * .98f, h * .82f), 2.dp.toPx())
+                drawArc(EPGold.copy(alpha = .20f), 180f, 180f, false,
+                    Offset(w * .57f, h * .70f), androidx.compose.ui.geometry.Size(w * .40f, h * .30f),
+                    style = Stroke(2.dp.toPx()))
+                // Athlete silhouette, built from smooth vector strokes.
+                val head = Offset(cx, h * .245f)
+                drawCircle(Color(0xFFC98D68), unit * .075f, head)
+                drawPath(Path().apply {
+                    moveTo(cx - unit * .075f, head.y - unit * .015f)
+                    cubicTo(cx - unit * .08f, head.y - unit * .12f, cx + unit * .08f, head.y - unit * .13f, cx + unit * .085f, head.y - unit * .01f)
+                    lineTo(cx + unit * .045f, head.y - unit * .045f)
+                    cubicTo(cx, head.y - unit * .075f, cx - unit * .035f, head.y - unit * .06f, cx - unit * .075f, head.y - unit * .015f)
+                    close()
+                }, Color(0xFF101619))
+                val shoulder = Offset(cx, h * .40f)
+                val hip = Offset(cx - unit * .015f, h * .62f)
+                drawLine(Color(0xFFB97C5B), Offset(cx - unit * .07f, h * .40f), Offset(cx - unit * .17f, h * .57f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFB97C5B), Offset(cx + unit * .07f, h * .40f), Offset(cx + unit * .18f, h * .52f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawPath(Path().apply {
+                    moveTo(cx - unit * .085f, h * .37f)
+                    lineTo(cx + unit * .085f, h * .37f)
+                    lineTo(cx + unit * .105f, h * .60f)
+                    lineTo(cx - unit * .09f, h * .60f)
+                    close()
+                }, Brush.linearGradient(listOf(Color(0xFF2C8B68), Color(0xFF124332))))
+                drawLine(Color(0xFF172126), hip, Offset(cx - unit * .13f, h * .83f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFF172126), hip, Offset(cx + unit * .12f, h * .82f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFE5E8E6), Offset(cx - unit * .13f, h * .83f), Offset(cx - unit * .19f, h * .85f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFE5E8E6), Offset(cx + unit * .12f, h * .82f), Offset(cx + unit * .20f, h * .84f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                val ball = Offset(w * .94f, h * .82f)
+                drawCircle(Color(0xFFF1F0E8), unit * .045f, ball)
+                drawCircle(EPBlack.copy(alpha = .85f), unit * .045f, ball, style = Stroke(1.dp.toPx()))
+                drawCircle(EPGold.copy(alpha = .24f), unit * .085f, ball, style = Stroke(2.dp.toPx()))
+            }
+            Column(
+                Modifier.align(Alignment.CenterStart).fillMaxWidth(.61f).padding(start = 18.dp, top = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("ELITE PATH  /  HEALTH & PERFORMANCE", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                Text(
+                    epLocalized("صحتك أساس\nأداؤك يتطور", language),
+                    color = EPText, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black
+                )
+                Text(epLocalized("نظام متوازن للاعب: حركة، تغذية، ماء وتعافٍ.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Button(
+                    onClick = { navigate(EPSection.HEALTH) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B654B)),
+                    shape = RoundedCornerShape(13.dp),
+                    contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
+                ) {
+                    Text(epLocalized("افتح النظام الصحي  ↗", language), color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(13.dp).clip(RoundedCornerShape(50))
+                    .background(Color(0x99050D10)).border(1.dp, EPGold.copy(alpha = .45f), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text("PLAYER  /  01", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+            }
+        }
+
+        // The home page is now a health/performance dashboard, not a duplicate menu.
+        Card(
+            Modifier.fillMaxWidth().clickable { navigate(EPSection.HEALTH) },
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0C201B)),
+            shape = RoundedCornerShape(25.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .38f))
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("DAILY WELLNESS SYSTEM", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
+                        Text(epLocalized("لوحة النظام الصحي", language), color = EPText, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    }
+                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF225D47), Color(0xFF142A27)))).border(1.dp, EPGold.copy(alpha = .4f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                        Text("✦", color = EPGold, fontSize = 22.sp)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(epLocalized("متابعة المياه اليوم", language), color = EPMuted, fontSize = 10.sp)
+                        Text("$waterCups / $waterGoal", color = EPGold, fontSize = 29.sp, fontWeight = FontWeight.Black)
+                        Text(epLocalized("أكواب مسجلة — عدّل هدف التذكير من النظام الصحي", language), color = EPMuted, fontSize = 9.sp)
+                    }
+                    Canvas(Modifier.size(76.dp)) {
+                        val stroke = 8.dp.toPx()
+                        drawArc(Color(0xFF29453D), -90f, 360f, false, style = Stroke(stroke))
+                        drawArc(Brush.sweepGradient(listOf(EPGreen, EPGold, EPGreen)), -90f,
+                            360f * (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f), false,
+                            style = Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                        drawCircle(EPGreen.copy(alpha = .12f), size.minDimension * .30f)
+                    }
+                }
+                LinearProgressIndicator(
+                    progress = { (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = EPGreen, trackColor = Color(0xFF263A35)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple("◇", epLocalized("تغذية", language), epLocalized("وجبات متنوعة", language)) to Color(0xFF225B46),
+                        Triple("✦", epLocalized("حركة", language), epLocalized("تدرّج آمن", language)) to Color(0xFF263D56),
+                        Triple("◉", epLocalized("تعافٍ", language), epLocalized("راحة ونوم", language)) to Color(0xFF4A3821)
+                    ).forEach { (item, tone) ->
+                        Column(
+                            Modifier.weight(1f).height(82.dp).clip(RoundedCornerShape(17.dp))
+                                .background(Brush.linearGradient(listOf(tone, Color(0xFF101A20))))
+                                .border(1.dp, tone.copy(alpha = .65f), RoundedCornerShape(17.dp)).padding(10.dp),
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(item.first, color = EPGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(item.second, color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(item.third, color = EPMuted, fontSize = 8.sp)
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(epLocalized("افتح التفاصيل والخطة الأسبوعية", language), color = EPMuted, fontSize = 10.sp)
+                    Text("←", color = EPGold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        Text(
+            epLocalized("التوازن أهم من الضغط على نفسك: وزّع التدريب والراحة، وتناول وجبات متنوعة، واشرب حسب العطش والظروف.", language),
+            color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+        )
+    }
+}
+
+
+private data class EPVideoPoseSummary(
+    val sampledFrames: Int,
+    val detectedFrames: Int,
+    val averageFormScore: Int,
+    val feedback: List<String>
+)
+
+private suspend fun analyzePlayerVideoPose(context: Context, uri: Uri): EPVideoPoseSummary = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    val detector = PoseDetection.getClient(PoseDetectorOptions.Builder()
+        .setDetectorMode(PoseDetectorOptions.SINGLE_IMAGE_MODE).build())
+    try {
+        retriever.setDataSource(context, uri)
+        val durationMs = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L)
+            .coerceIn(1_000L, 60_000L)
+        val timestamps = (0L..durationMs step 2_000L).toList().take(30)
+        var detected = 0
+        var totalScore = 0
+        var shoulderBalance = 0.0
+        var hipBalance = 0.0
+        var trunkAlignment = 0.0
+        timestamps.forEach { ms ->
+            val bitmap = retriever.getFrameAtTime(ms * 1_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            if (bitmap != null) {
+                try {
+                    val pose = suspendCancellableCoroutine<com.google.mlkit.vision.pose.Pose> { continuation ->
+                        detector.process(InputImage.fromBitmap(bitmap, 0))
+                            .addOnSuccessListener { result -> if (continuation.isActive) continuation.resume(result) }
+                            .addOnFailureListener { error -> if (continuation.isActive) continuation.resumeWithException(error) }
+                    }
+                    val ls = pose.getPoseLandmark(PoseLandmark.LEFT_SHOULDER)
+                    val rs = pose.getPoseLandmark(PoseLandmark.RIGHT_SHOULDER)
+                    val lh = pose.getPoseLandmark(PoseLandmark.LEFT_HIP)
+                    val rh = pose.getPoseLandmark(PoseLandmark.RIGHT_HIP)
+                    if (ls != null && rs != null && lh != null && rh != null) {
+                        detected++
+                        val sd = kotlin.math.abs(ls.position.y - rs.position.y) / bitmap.height.toFloat()
+                        val hd = kotlin.math.abs(lh.position.y - rh.position.y) / bitmap.height.toFloat()
+                        val sx = (ls.position.x + rs.position.x) / 2f
+                        val hx = (lh.position.x + rh.position.x) / 2f
+                        val td = kotlin.math.abs(sx - hx) / bitmap.width.toFloat()
+                        shoulderBalance += sd
+                        hipBalance += hd
+                        trunkAlignment += td
+                        totalScore += (100 - (sd * 180 + hd * 180 + td * 120)).toInt().coerceIn(0, 100)
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+        }
+        val score = if (detected == 0) 0 else totalScore / detected
+        val notes = if (detected == 0) {
+            listOf("لم يتم رصد وضعية جسم واضحة في العينات.", "جرّب فيديو يظهر لاعبًا واحدًا كامل الجسم مع إضاءة جيدة.")
+        } else {
+            val sa = shoulderBalance / detected
+            val ha = hipBalance / detected
+            val ta = trunkAlignment / detected
+            buildList {
+                add(if (sa < .035) "مستوى الكتفين بدا متقاربًا في العينات المرصودة." else "راجع اتزان الكتفين؛ زاوية التصوير قد تؤثر على النتيجة.")
+                add(if (ha < .04) "مستوى الحوض بدا متقاربًا نسبيًا." else "لاحظ ثبات الحوض أثناء الحركة، مع مراعاة اختلاف زاوية الكاميرا.")
+                add(if (ta < .06) "محاذاة الجذع بدت مستقرة نسبيًا." else "ظهر ميل في الجذع ببعض العينات؛ قد يكون جزءًا طبيعيًا من الحركة.")
+                add("تم رصد وضعية واضحة في $detected من أصل \${timestamps.size} عينة.")
+            }
+        }
+        EPVideoPoseSummary(timestamps.size, detected, score, notes)
+    } finally {
+        detector.close()
+        retriever.release()
+    }
+}
+
+@Composable
+private fun EPTacticalLegendItem(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Text(label, color = EPMuted, fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
+    val formations = listOf("4-3-3", "4-2-3-1", "4-4-2", "3-5-2")
+    val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
+    var formation by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_formation", "4-3-3") ?: "4-3-3") }
+    var style by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_style", "استحواذ") ?: "استحواذ") }
+    var selectedPlayer by rememberSaveable { mutableIntStateOf(6) }
+    var shift by rememberSaveable { mutableIntStateOf(0) }
+    var report by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_report", "") ?: "") }
+    var matches by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_tactical_trials", 0)) }
+    var scenario by rememberSaveable { mutableIntStateOf(0) }
+    var response by rememberSaveable { mutableStateOf("تمرير سريع") }
+    var videoBusy by rememberSaveable { mutableStateOf(false) }
+    var videoReport by rememberSaveable { mutableStateOf("") }
+    var selectedVideoUri by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> selectedVideoUri = uri }
+    val own = Color(0xFF35D6A0)
+    val enemy = Color(0xFFFF7184)
+    val pass = Color(0xFFFFD166)
+    val movement = Color(0xFF65B7FF)
+    LaunchedEffect(selectedVideoUri) {
+        val uri = selectedVideoUri
+        if (uri != null) {
+            videoBusy = true
+            videoReport = ""
+            videoReport = try {
+                val result = analyzePlayerVideoPose(context, uri)
+                "تم فحص ${result.sampledFrames} عينة، ورُصدت وضعية واضحة في ${result.detectedFrames} عينة. مؤشر اتزان تقريبي: ${result.averageFormScore}/100\n" + result.feedback.joinToString("\n• ", prefix = "• ")
+            } catch (error: Exception) {
+                "تعذر تحليل الفيديو: ${error.localizedMessage ?: "صيغة الملف غير مدعومة"}. جرّب ملف MP4 قصيرًا."
+            }
+            videoBusy = false
+        }
+    }
+    val scenarios = listOf("ضغط عالٍ", "كتلة دفاعية منخفضة", "تحول هجومي سريع")
+    val responses = listOf("تمرير سريع", "تغيير جهة اللعب", "تمريرة بينية", "احتفاظ بالكرة", "تراجع وتغطية")
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Text("TACTICAL LAB", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Text(epLocalized("المعمل التكتيكي", language), color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("كوّن فريقك، اختر أسلوب اللعب، وراجع قراراتك في محاكاة تعليمية مبسطة وليست مباراة فعلية.", language), color = EPMuted, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("التشكيل", language), color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            formations.forEach { item -> FilterChip(selected = formation == item, onClick = { formation = item; shift = 0 }, label = { Text(item) }) }
+        }
+        Text(epLocalized("أسلوب اللعب", language), color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            styles.forEach { item -> FilterChip(selected = style == item, onClick = { style = item }, label = { Text(epLocalized(item, language)) }) }
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0B3027)), shape = RoundedCornerShape(20.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, own.copy(alpha = .55f))) {
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(epLocalized("ملعب الخطط", language), color = EPText, fontWeight = FontWeight.Black)
+                    Text(formation, color = EPGold, fontWeight = FontWeight.Black)
+                }
+                Canvas(Modifier.fillMaxWidth().height(330.dp).clip(RoundedCornerShape(13.dp))) {
+                    val w = size.width
+                    val h = size.height
+                    drawRect(Color(0xFF14523D))
+                    for (i in 1..5) drawRect(Color(0xFF176047).copy(alpha = .5f), Offset(0f, h * (i - 1) / 5f), androidx.compose.ui.geometry.Size(w, h / 5f))
+                    val line = Color.White.copy(alpha = .65f)
+                    drawRect(line, Offset(8f, 8f), androidx.compose.ui.geometry.Size(w - 16f, h - 16f), style = Stroke(2.dp.toPx()))
+                    drawLine(line, Offset(8f, h / 2), Offset(w - 8f, h / 2), 2.dp.toPx())
+                    drawCircle(line, h * .10f, Offset(w / 2, h / 2), style = Stroke(2.dp.toPx()))
+                    drawRect(line, Offset(w * .25f, 8f), androidx.compose.ui.geometry.Size(w * .5f, h * .13f), style = Stroke(2.dp.toPx()))
+                    drawRect(line, Offset(w * .25f, h * .87f), androidx.compose.ui.geometry.Size(w * .5f, h * .13f), style = Stroke(2.dp.toPx()))
+                    val points = when (formation) {
+                        "4-2-3-1" -> listOf(.50f to .92f,.18f to .77f,.39f to .79f,.61f to .79f,.82f to .77f,.39f to .62f,.61f to .62f,.22f to .43f,.50f to .40f,.78f to .43f,.50f to .18f)
+                        "4-4-2" -> listOf(.50f to .92f,.18f to .76f,.39f to .78f,.61f to .78f,.82f to .76f,.18f to .53f,.39f to .53f,.61f to .53f,.82f to .53f,.37f to .29f,.63f to .29f)
+                        "3-5-2" -> listOf(.50f to .92f,.28f to .77f,.50f to .79f,.72f to .77f,.12f to .55f,.31f to .57f,.50f to .55f,.69f to .57f,.88f to .55f,.39f to .30f,.61f to .30f)
+                        else -> listOf(.50f to .92f,.18f to .76f,.39f to .78f,.61f to .78f,.82f to .76f,.28f to .55f,.50f to .57f,.72f to .55f,.18f to .30f,.50f to .27f,.82f to .30f)
+                    }
+                    points.forEachIndexed { i, p ->
+                        val x = (p.first + if (i == selectedPlayer) shift * .025f else 0f).coerceIn(.08f,.92f) * w
+                        val y = p.second * h
+                        drawCircle(own, 12.dp.toPx(), Offset(x,y))
+                        drawCircle(Color.White, 12.dp.toPx(), Offset(x,y), style = Stroke(1.2.dp.toPx()))
+                    }
+                    val foes = listOf(.5f to .08f,.18f to .22f,.39f to .20f,.61f to .20f,.82f to .22f,.25f to .39f,.5f to .38f,.75f to .39f,.18f to .62f,.5f to .64f,.82f to .62f)
+                    foes.forEach { p -> drawCircle(enemy, 9.dp.toPx(), Offset(p.first*w,p.second*h)) }
+                    drawLine(pass, Offset(w*.5f,h*.72f), Offset(w*.72f,h*.55f), 3.dp.toPx())
+                    drawLine(movement, Offset(w*.5f,h*.72f), Offset(w*.35f,h*.42f), 3.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f,7f)))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    EPTacticalLegendItem(own, "فريقك")
+                    EPTacticalLegendItem(enemy, "الخصم")
+                    EPTacticalLegendItem(pass, "تمرير")
+                    EPTacticalLegendItem(movement, "تحرك")
+                }
+            }
+        }
+        Text(epLocalized("تحريك اللاعب المحدد: رقم ", language) + (selectedPlayer + 1), color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer - 1).coerceAtLeast(0); shift = 0 }, modifier = Modifier.weight(1f)) { Text(epLocalized("السابق", language)) }
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer + 1).coerceAtMost(10); shift = 0 }, modifier = Modifier.weight(1f)) { Text(epLocalized("التالي", language)) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { shift = (shift - 1).coerceAtLeast(-5) }, modifier = Modifier.weight(1f)) { Text(epLocalized("يسارًا", language)) }
+            OutlinedButton(onClick = { shift = (shift + 1).coerceAtMost(5) }, modifier = Modifier.weight(1f)) { Text(epLocalized("يمينًا", language)) }
+        }
+        Text(epLocalized("موقف المباراة: ", language) + scenarios[scenario], color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(epLocalized(label, language)) }) }
+        }
+        Text(epLocalized("قرارك في هذا الموقف", language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            responses.forEach { option ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (response == option) Color(0xFF173B30) else EPPanel)
+                    .clickable { response = option }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = response == option, onClick = { response = option })
+                    Text(epLocalized(option, language), color = EPText, fontSize = 11.sp)
+                }
+            }
+        }
+        Button(onClick = {
+            prefs.edit().putString("ep_tactical_formation", formation).putString("ep_tactical_style", style)
+                .putInt("ep_tactical_shift_" + selectedPlayer, shift).apply()
+            val fit = when (scenario) {
+                0 -> when (response) { "تمرير سريع" -> 24; "تغيير جهة اللعب" -> 21; "تمريرة بينية" -> 12; "احتفاظ بالكرة" -> 4; else -> 10 }
+                1 -> when (response) { "تغيير جهة اللعب" -> 25; "تمريرة بينية" -> 22; "تمرير سريع" -> 17; "احتفاظ بالكرة" -> 8; else -> 5 }
+                else -> when (response) { "تراجع وتغطية" -> 25; "تمرير سريع" -> 18; "تغيير جهة اللعب" -> 14; "تمريرة بينية" -> 8; else -> 4 }
+            }
+            val formationFit = when (formation) { "4-3-3" -> if (scenario == 0) 18 else 14; "4-2-3-1" -> if (scenario == 2) 20 else 16; "4-4-2" -> 15; else -> 13 }
+            val styleFit = when (style) {
+                "استحواذ" -> if (scenario == 1) 18 else 13
+                "ضغط عالٍ" -> if (scenario == 0) 19 else 9
+                "مرتدات" -> if (scenario == 2) 19 else 12
+                else -> 15
+            }
+            val score = (35 + fit + formationFit + styleFit + shift.coerceIn(-3,3)).coerceIn(35, 96)
+            val advice = when {
+                score >= 85 -> "قرار مناسب للموقف. حافظ على دعم اللاعب صاحب الكرة وخيار التمرير الآمن."
+                score >= 70 -> "قرار جيد، لكن راقب المساحة خلف خطك قبل تنفيذ الحركة."
+                else -> "راجع قراءة الموقف: لا تختَر الحل قبل ملاحظة ضغط الخصم والمساحة المتاحة."
+            }
+            val opponent = when (scenario) {
+                0 -> "الخصم يغلق العمق ويضغط على أول استلام."
+                1 -> "الخصم يحافظ على تكتله ويترك الطرف للمراقبة."
+                else -> "الخصم يحاول استغلال المساحة خلف الكرة."
+            }
+            report = "الموقف: " + scenarios[scenario] + "\nقرارك: " + response + "\nالنتيجة: " + score + "/100\n" + advice + "\nرد فعل الخصم: " + opponent +
+                "\nتذكير: هذه نتيجة محاكاة قواعدية تعليمية وليست حكمًا آليًا على مستواك."
+            matches += 1
+            prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
+            Text(epLocalized("احسب نتيجة القرار واحفظ الخطة", language))
+        }
+        if (report.isNotBlank()) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(epLocalized("تقرير المدرب التكتيكي", language), color = EPGold, fontWeight = FontWeight.Black)
+                    Text(report, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
+                    Text(epLocalized("محاولاتك المسجلة: ", language) + matches, color = EPGreen, fontSize = 10.sp)
+                    Text(epLocalized("تقييم قواعدي تعليمي مبسط، وليس تحليلًا حقيقيًا لمستواك أو لفيديو مباراة.", language), color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                }
+            }
+        }
+        Divider(color = Color(0xFF29443E))
+        Text(epLocalized("مراجعة فيديو الحركة بالذكاء الاصطناعي", language), color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("اختر فيديو قصيرًا لك أثناء التدريب. يعمل نموذج ML Kit على الجهاز لرصد وضعية شخص واحد في عينات من الفيديو، ثم يعرض ملاحظات تقريبية عن اتزان الكتفين والحوض ومحاذاة الجذع. لا يحدد اللاعبين أو الكرة أو صحة القرار التكتيكي.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Button(onClick = { videoPicker.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF173B30))) {
+            Text(epLocalized("اختيار فيديو من الجهاز", language))
+        }
+        if (videoBusy) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = EPGreen)
+            Text(epLocalized("جارٍ تحليل عينات الفيديو على الجهاز…", language), color = EPGreen, fontSize = 10.sp)
+        }
+        if (videoReport.isNotBlank()) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(epLocalized("تقرير تحليل الحركة", language), color = EPGold, fontWeight = FontWeight.Black)
+                    Text(videoReport, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
+                    Text(epLocalized("المؤشر تقريبي ويتأثر بزاوية التصوير والإضاءة ووضوح الجسم. ليس تشخيصًا طبيًا ولا تقييمًا كاملًا للأداء الكروي.", language), color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EPFeatureCard(title:String, description:String, symbol:String, accent:Color, onClick:()->Unit) {
+    val view = LocalView.current
+    Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onClick() }, shape=RoundedCornerShape(20.dp),
+        colors=CardDefaults.cardColors(containerColor=EPPanel), border=androidx.compose.foundation.BorderStroke(1.dp,accent.copy(alpha=.28f))) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha=.13f)), contentAlignment=Alignment.Center) {
+                Text(symbol,color=accent,fontSize=23.sp,fontWeight=FontWeight.Black)
+            }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text(title,color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                Text(description,color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+            }
+            Text("←",color=EPGold,fontSize=20.sp)
+        }
+    }
+}
+
+@Composable
+private fun EPTraining(language: String) {
+    val context = LocalContext.current
+    var group by rememberSaveable { mutableStateOf(EPTrainingGroups.first()) }
+    var chosenName by rememberSaveable { mutableStateOf(EPExercises.first().name) }
+    val exercises = EPExercises.filter { it.group == group }
+    LaunchedEffect(group) { chosenName = exercises.firstOrNull()?.name.orEmpty() }
+    val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(epLocalized("مكتبة القوة والحركة", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
+        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له عرض حركة ثلاثي الأبعاد خاص به، مع الجرعة وطريقة الأداء.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
+            border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Text("45 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
+                Text(epLocalized("9 مجموعات عضلية • 5 تمارين لكل مجموعة", language), color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                Text(epLocalized("العروض ثلاثية الأبعاد تفتح داخل التطبيق، ويمكن تدوير النموذج ومشاهدة الحركة من زوايا مختلفة.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+            }
+        }
+        EPTrainingGroups.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                row.forEach { item -> Box(Modifier.weight(1f)) { EPChip(item,group==item) { group=item } } }
+                if(row.size<3) repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        Text("تمارين ${group}", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
+        exercises.forEach { ex ->
+            Card(Modifier.fillMaxWidth().clickable { chosenName=ex.name },
+                colors=CardDefaults.cardColors(containerColor=if(chosenName==ex.name) Color(0xFF17372F) else EPPanel),
+                border=androidx.compose.foundation.BorderStroke(1.dp,if(chosenName==ex.name) EPGreen.copy(alpha=.65f) else Color(0xFF25363D)),
+                shape=RoundedCornerShape(16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(ex.name, color=EPText, fontWeight=FontWeight.Bold, fontSize=12.sp)
+                        Text(ex.target, color=EPMuted, fontSize=9.sp)
+                        Text(ex.dose, color=EPGold, fontSize=10.sp, fontWeight=FontWeight.Bold)
+                    }
+                    Text(if(chosenName==ex.name) "●" else "○", color=EPGreen, fontSize=16.sp)
+                }
+            }
+        }
+        if(selected != null) {
+            Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),
+                shape=RoundedCornerShape(22.dp), border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.32f))) {
+                Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text("EXERCISE DETAILS", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
+                    Text(selected.name, color=EPText, fontSize=18.sp, fontWeight=FontWeight.Black)
+                    Text("العضلات المستهدفة: ${selected.target}", color=EPGold, fontSize=11.sp, fontWeight=FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        EPInfoPill("الجرعة",selected.dose,Modifier.weight(1f))
+                        EPInfoPill("الراحة",selected.rest,Modifier.weight(1f))
+                    }
+                    Text("الأدوات: ${selected.equipment}", color=EPMuted, fontSize=10.sp)
+                    Text("طريقة الأداء: ${selected.cue}", color=EPText, fontSize=11.sp, lineHeight=19.sp)
+                    Button(onClick={
+                        context.startActivity(Intent(context,ExerciseDemoActivity::class.java)
+                            .putExtra("exercise_title",selected.name)
+                            .putExtra("exercise_url",selected.demoUrl))
+                    }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
+                        shape=RoundedCornerShape(14.dp)) {
+                        Text(epLocalized("شاهد الحركة ثلاثية الأبعاد ↗", language), color=EPText, fontWeight=FontWeight.Black)
+                    }
+                    Text(epLocalized("العرض الخارجي يوفّر نموذجًا بشريًا متحركًا مع اختيار Man وزوايا أمامية وجانبية وخلفية. يحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF211B12)), shape=RoundedCornerShape(16.dp)) {
+            Text(epLocalized("مهم: الخمس تمارين في كل مجموعة هي اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.", language),
+                Modifier.padding(13.dp), color=Color(0xFFFFE1A3), fontSize=10.sp, lineHeight=17.sp)
+        }
+    }
+}
+
+@Composable
+private fun EPInfoPill(label:String,value:String,modifier:Modifier=Modifier) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF17272B)).padding(10.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Text(label,color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Bold)
+        Text(value,color=EPText,fontSize=10.sp,fontWeight=FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun EPChip(label:String,active:Boolean,onClick:()->Unit) {
+    Text(label,Modifier.clip(RoundedCornerShape(30.dp)).background(if(active) Color(0xFF1D5544) else EPPanel)
+        .border(1.dp,if(active) EPGreen else Color(0xFF2B3B42),RoundedCornerShape(30.dp))
+        .clickable(onClick=onClick).padding(horizontal=10.dp,vertical=8.dp),
+        color=if(active) EPText else EPMuted,fontSize=9.sp,fontWeight=if(active) FontWeight.Bold else FontWeight.Normal)
+}
+
+@Composable
+private fun EPSkills(language: String) {
+    val context= LocalContext.current
+    var position by rememberSaveable { mutableStateOf(EPPositionNames[0]) }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val skills=EPSkillsByPosition[position] ?: emptyList()
+    val skill=skills[selected.coerceIn(0,skills.lastIndex)]
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
+        Text(epLocalized("مكتبة المهارات حسب المركز", language),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختر مركزك؛ ستجد 10 مهارات عملية وروابط بحث عن لقطات فيديو تعليمية لكل مهارة.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        EPPositionNames.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                row.forEach { p -> EPChip(epLocalized(p, language),p==position) { position=p; selected=0 } }
+            }
+        }
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
+            border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.3f))) {
+            Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Text("SKILL ${selected+1} / 10",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+                Text(skill.name,color=EPText,fontSize=17.sp,fontWeight=FontWeight.Black)
+                Text(skill.purpose,color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text(skill.cue,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+                Button(onClick={
+                    val query=Uri.encode("football ${position} ${skill.name} coaching drill tutorial")
+                    context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results?search_query=$query")))
+                },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48))) {
+                    Text(epLocalized("ابحث عن فيديو تعليمي للمهارة ↗", language),color=EPText,fontWeight=FontWeight.Bold)
+                }
+            }
+        }
+        skills.forEachIndexed { index,item ->
+            Card(Modifier.fillMaxWidth().clickable { selected=index },colors=CardDefaults.cardColors(containerColor=if(selected==index) Color(0xFF17372F) else EPPanel),
+                border=androidx.compose.foundation.BorderStroke(1.dp,if(selected==index) EPGreen.copy(alpha=.5f) else Color(0xFF25363D)),shape=RoundedCornerShape(15.dp)) {
+                Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text("${index+1}".padStart(2,'0'),color=EPGold,fontSize=13.sp,fontWeight=FontWeight.Black)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Text(item.name,color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text(item.purpose,color=EPMuted,fontSize=9.sp) }
+                    Text("›",color=EPGreen,fontSize=20.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EPPositions(language: String) {
+    var selected by rememberSaveable { mutableStateOf(EPPositionNames[0]) }
+    val profiles = mapOf(
+        "حارس المرمى" to listOf(
+            "الدور الأساسي" to "حماية المرمى ومنع التسديدات، مع تنظيم المدافعين والتواصل معهم.",
+            "في الحالة الدفاعية" to "اختيار زاوية الوقوف، قراءة التسديدة، التعامل مع العرضيات، وتغطية المساحة خلف خط الدفاع.",
+            "في بناء اللعب" to "استلام الكرة بهدوء، اختيار تمريرة آمنة، وتغيير جهة اللعب عندما يكون الخيار واضحًا.",
+            "أهم الصفات" to "سرعة رد الفعل، التركيز، التوقيت، التواصل، والقرار الهادئ."
+        ),
+        "قلب الدفاع" to listOf(
+            "الدور الأساسي" to "حماية المنطقة أمام المرمى، قيادة خط الدفاع، ومنع المهاجم من استلام الكرة بأريحية.",
+            "في الحالة الدفاعية" to "تغطية العمق، قراءة التمريرات البينية، مراقبة تحركات المهاجم، والتعامل الآمن مع الكرات الهوائية.",
+            "في بناء اللعب" to "التمرير القصير والقطري، الاستلام بجسم مفتوح، وتجاوز خط الضغط عندما تكون المساحة آمنة.",
+            "أهم الصفات" to "التمركز، التوقع، التواصل، الهدوء، والقدرة على اتخاذ قرار سريع."
+        ),
+        "الظهير" to listOf(
+            "الدور الأساسي" to "حماية الطرف ومساندة الجناح، مع توفير عرض هجومي دون ترك المساحة خلفه.",
+            "في الحالة الدفاعية" to "الدفاع واحد ضد واحد، إغلاق خط العرضية، العودة للعمق، وتغطية قلب الدفاع عند الحاجة.",
+            "في الحالة الهجومية" to "التداخل الخارجي والداخلي، العرضيات الأرضية، التمرير للخلف، ودعم الخروج بالكرة.",
+            "أهم الصفات" to "التحمل الحركي، التوقيت، السرعة في التحول، والوعي بالمساحة."
+        ),
+        "وسط الملعب" to listOf(
+            "الدور الأساسي" to "ربط الدفاع بالهجوم، التحكم في إيقاع اللعب، وتوفير زوايا تمرير مستمرة.",
+            "في الحالة الدفاعية" to "غلق مسارات التمرير، التغطية أمام الدفاع، الضغط العكسي، ومساندة زملاء الوسط.",
+            "في الحالة الهجومية" to "المسح البصري قبل الاستلام، اللعب من لمسة، التمرير العمودي، وتغيير اتجاه اللعب.",
+            "أهم الصفات" to "الرؤية، التوازن، التحكم، دقة التمرير، والقدرة على قراءة اللعب."
+        ),
+        "الجناح" to listOf(
+            "الدور الأساسي" to "توسيع الملعب، مواجهة الظهير، وخلق فرص للمهاجمين ولاعبي الوسط.",
+            "في الحالة الهجومية" to "المراوغة واحد ضد واحد، الانطلاق على الخط أو للعمق، العرضية، والتمرير للخلف.",
+            "في الحالة الدفاعية" to "مساندة الظهير، إغلاق خط التمرير للطرف، والضغط بزاوية تمنع التمرير السهل.",
+            "أهم الصفات" to "التحكم بالكرة، تغيير السرعة، اتخاذ القرار، والتحرك دون كرة."
+        ),
+        "المهاجم" to listOf(
+            "الدور الأساسي" to "تهديد المرمى، خلق المساحات، وربط اللعب مع زملائه في الثلث الهجومي.",
+            "في التحرك" to "الانطلاق على كتف المدافع، التحرك القطري، تغيير الاتجاه، والهروب من الرقابة.",
+            "في إنهاء الهجمة" to "اللمسة الأولى، التسديد المتزن، التعامل مع العرضيات، والاختيار بين التسديد والتمرير.",
+            "أهم الصفات" to "التوقيت، الهدوء، التحرك الذكي، التعاون، والإنهاء الدقيق."
+        )
+    )
+    val skills = EPSkillsByPosition[selected] ?: emptyList()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text(epLocalized("مدرسة المراكز", language),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختار مركزك لعرض دوره الهجومي والدفاعي ومسؤولياته داخل الملعب.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        EPPositionNames.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                row.forEach { p -> Box(Modifier.weight(1f)) { EPChip(epLocalized(p, language),p==selected) { selected=p } } }
+            }
+        }
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
+            border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.3f))) {
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("POSITION PROFILE",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
+                Text(selected,color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+                profiles[selected].orEmpty().forEach { (heading,body) ->
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(heading,color=EPGreen,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(body,color=EPText,fontSize=11.sp,lineHeight=18.sp)
+                    }
+                }
+                Text("عدد المهارات المتاحة لهذا المركز: ${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text(epLocalized("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.", language),color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun EPProfile(prefs: android.content.SharedPreferences, language: String) {
+    var name by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_name", prefs.getString("player_name", "") ?: "") ?: "") }
+    var age by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_age", "") ?: "") }
+    var height by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_height", "") ?: "") }
+    var weight by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_weight", "") ?: "") }
+    var position by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_position", prefs.getString("player_position", "وسط الملعب") ?: "وسط الملعب") ?: "وسط الملعب") }
+    var foot by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_foot", prefs.getString("preferred_foot", "اليمنى") ?: "اليمنى") ?: "اليمنى") }
+    var saved by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text(epLocalized("ملفي الشخصي", language), color = EPGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                Text(epLocalized("PLAYER PROFILE • بياناتك الرياضية", language), color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("✎", color = EPGold, fontSize = 25.sp)
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it; saved = false }, label = { Text(epLocalized("الاسم", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(value = age, onValueChange = { age = it.filter(Char::isDigit).take(2); saved = false }, label = { Text(epLocalized("العمر (اختياري)", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = height, onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الطول سم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = weight, onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الوزن كجم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                OutlinedTextField(value = position, onValueChange = { position = it; saved = false }, label = { Text(epLocalized("مركز اللعب", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Text(epLocalized("القدم المفضلة", language), color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("اليمنى", "اليسرى", "كلتاهما").forEach { item -> EPChip(item, foot == item) { foot = item; saved = false } }
+                }
+                Button(onClick = {
+                    prefs.edit().putString("ep_profile_name", name.trim())
+                        .putString("ep_profile_age", age).putString("ep_profile_height", height)
+                        .putString("ep_profile_weight", weight).putString("ep_profile_position", position.trim())
+                        .putString("ep_profile_foot", foot)
+                        .putString("player_name", name.trim()).putString("player_position", position.trim())
+                        .putString("preferred_foot", foot).apply()
+                    saved = true
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
+                    Text(epLocalized("حفظ التعديلات", language), color = EPText, fontWeight = FontWeight.Bold)
+                }
+                if (saved) Text(epLocalized("تم حفظ بيانات الملف على هذا الجهاز.", language), color = EPGreen, fontSize = 11.sp)
+            }
+        }
+        Text(epLocalized("البيانات الاختيارية ليست مطلوبة لاستخدام التطبيق. لا نستخدم الطول أو الوزن لتحديد شكل جسم أو هدف لإنقاص الوزن، ويمكنك تركهما فارغين.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Text(epLocalized("لماذا لا نطلب النوع؟", language), color = EPGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(epLocalized("الإرشادات العامة هنا لا تحتاج إلى هذا البيان؛ لذلك لا نجمعه دون حاجة.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+    }
+}
+
+@Composable
+private fun EPHealth(prefs: android.content.SharedPreferences, language: String) {
+    val dayKey = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+    var waterDay by rememberSaveable { mutableStateOf(prefs.getString("ep_water_day", "") ?: "") }
+    var cups by rememberSaveable { mutableIntStateOf(if (waterDay == dayKey) prefs.getInt("ep_water_cups", 0) else 0) }
+    var goal by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)) }
+    LaunchedEffect(dayKey) {
+        if (waterDay != dayKey) {
+            waterDay = dayKey
+            cups = 0
+            prefs.edit().putString("ep_water_day", dayKey).putInt("ep_water_cups", 0).apply()
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column {
+            Text(epLocalized("نظامك الصحي", language), color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(epLocalized("عادات يومية تساعدك على التدريب والتعافي بشكل متوازن.", language), color = EPMuted, fontSize = 11.sp)
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .35f))) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(epLocalized("متابعة شرب المياه", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                Text(epLocalized("سجّل أكوابك التقريبية خلال اليوم. الكوب هنا وحدة متابعة تختار حجمها، وليس وصفة طبية أو هدفًا إلزاميًا.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text("$cups", color = EPGreen, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                        Text(epLocalized("أكواب مسجلة اليوم", language), color = EPMuted, fontSize = 10.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(epLocalized("هدف التذكير", language), color = EPMuted, fontSize = 9.sp)
+                        Text("$goal أكواب", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                LinearProgressIndicator(progress = { (cups.toFloat() / goal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = EPGreen, trackColor = Color(0xFF263A35))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { cups = (cups - 1).coerceAtLeast(0); prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f)) { Text(epLocalized("− كوب", language)) }
+                    Button(onClick = { cups += 1; prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) { Text(epLocalized("+ كوب", language)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(epLocalized("تعديل هدف التذكير:", language), color = EPMuted, fontSize = 10.sp)
+                    TextButton(onClick = { goal = (goal - 1).coerceAtLeast(1); prefs.edit().putInt("ep_water_goal", goal).apply() }) { Text("−", color = EPGold) }
+                    Text("$goal", color = EPText, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { goal = (goal + 1).coerceAtMost(12); prefs.edit().putInt("ep_water_goal", goal).apply() }) { Text("+", color = EPGold) }
+                }
+            }
+        }
+        Text(epLocalized("روتين كرة القدم واللياقة", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("نموذج أسبوع مرن؛ بدّل الأيام حسب المدرسة والتمرين والنوم، ولا تجمع كل الوحدات في يوم واحد.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        val week = listOf(
+            "اليوم 1" to "مهارات بالكرة + إحماء وتهدئة.",
+            "اليوم 2" to "لياقة عامة خفيفة وتوازن وحركة تحت إشراف.",
+            "اليوم 3" to "راحة أو مشي مريح ولعب خفيف.",
+            "اليوم 4" to "تمرير واستلام وتحرك بدون كرة.",
+            "اليوم 5" to "لعب جماعي أو تدريب مركزك.",
+            "اليوم 6" to "نشاط ممتع خفيف أو مرونة مريحة.",
+            "اليوم 7" to "راحة وتعافٍ ونوم كافٍ."
+        )
+        week.forEach { (day, activity) ->
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(15.dp)) {
+                Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(day, color = EPGreen, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.width(62.dp))
+                    Text(activity, color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                }
+            }
+        }
+        Text(epLocalized("التغذية المتوازنة", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(epLocalized("• تناول وجبات منتظمة ومتنوعة، ولا تتخطَّ الوجبات من أجل التدريب.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• اجمع بين مصدر نشويات، وبروتين، وخضراوات أو فاكهة، ودهون مفيدة.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• قبل اللعب اختر وجبة مألوفة ومريحة، وبعده تناول وجبة أو وجبة خفيفة متوازنة.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• لا تحتاج إلى مكملات أو حمية خاصة لمجرد ممارسة كرة القدم.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+            }
+        }
+        Text(epLocalized("ملاحظات مهمة", language), color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("احتياجات المياه تختلف حسب الجو والتعرّق والنشاط والحالة الصحية؛ اشرب بانتظام واستجب للعطش ولا تجبر نفسك على كمية كبيرة. هذه إرشادات عامة وليست خطة طبية أو غذائية شخصية. ابدأ التدريب تدريجيًا، وتوقف عند الألم أو الدوخة، واستعن بمدرب مؤهل أو ولي أمر عند تنظيم التمرين.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.content.SharedPreferences,onSoundsChange:(Boolean)->Unit,onOpenProfile:()->Unit,onSelect:(String)->Unit) {
+    val view = LocalView.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text(epLocalized("اللغة والإعدادات", current),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختر لغة الواجهة المفضلة. يتم حفظ اختيارك على الجهاز.", current),color=EPMuted,fontSize=11.sp)
+        EPLanguages.forEach { lang ->
+            Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onSelect(lang.code) },colors=CardDefaults.cardColors(containerColor=if(current==lang.code) Color(0xFF173B30) else EPPanel),
+                border=androidx.compose.foundation.BorderStroke(1.dp,if(current==lang.code) EPGreen else Color(0xFF25363D)),shape=RoundedCornerShape(16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(lang.flag,fontSize=23.sp); Spacer(Modifier.width(12.dp))
+                    Text(lang.name,color=EPText,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                    Text(if(current==lang.code) "✓" else "○",color=EPGreen,fontSize=18.sp)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) { Text(epLocalized("أصوات النقر والتنقل", current),color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text(epLocalized("تشغيل أو كتم صوت الضغط داخل التطبيق.", current),color=EPMuted,fontSize=10.sp) }
+            Switch(checked=soundsEnabled,onCheckedChange=onSoundsChange)
+        }
+        Text(epLocalized("اختيار اللغة يغيّر أسماء الأقسام وبعض عناصر الواجهة. المحتوى التدريبي التفصيلي والمهارات ما زال بالعربية؛ لذلك لا نعرض هذا الاختيار على أنه ترجمة كاملة.", current),color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+        Divider(color = Color(0xFF2B3B42))
+        Text(epLocalized("الملف الشخصي والخصوصية", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text(epLocalized("فتح وتعديل الملف الشخصي", current)) }
+        Text(epLocalized("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        Text(epLocalized("حول التطبيق", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("ELITE PATH • Performance Academy\nالإصدار 1.0.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", current), color = EPMuted, fontSize = 10.sp)
+    }
+}

@@ -19,8 +19,9 @@ android {
         applicationId = "com.elitepath.academy"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        versionCode = 13
+        versionName = "1.2.0"
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -37,6 +38,9 @@ android {
             isMinifyEnabled = false
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                // Produces an installable release artifact for testing when a private release key is not configured.
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
@@ -56,6 +60,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
