@@ -352,48 +352,82 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
         Triple("الأهداف والإنجازات", "تابع تقدمك وأهدافك", "🏆") to AcademyScreen.GOALS
     )
     val progress = completedTasks / 3f
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF10251F)), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Emerald.copy(alpha = 0.34f), spotColor = Gold.copy(alpha = 0.22f)), border = BorderStroke(1.dp, Emerald.copy(alpha = 0.55f))) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("ELITE PATH  /  PLAYER DEVELOPMENT", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                    Text("● ELITE MEMBER", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF071B1B)),
+            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.fillMaxWidth().height(260.dp).shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = NeonMint.copy(alpha = 0.30f), spotColor = Gold.copy(alpha = 0.24f)),
+            border = BorderStroke(1.dp, NeonMint.copy(alpha = 0.48f))
+        ) {
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF123C34), Color(0xFF0A2028), Color(0xFF080E19))))) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val w = size.width
+                    val h = size.height
+                    drawCircle(NeonMint.copy(alpha = 0.10f), w * 0.48f, Offset(w * 0.92f, h * 0.08f))
+                    drawCircle(Gold.copy(alpha = 0.20f), w * 0.34f, Offset(w * 0.92f, h * 0.08f), style = Stroke(width = 2.dp.toPx()))
+                    drawCircle(NeonMint.copy(alpha = 0.24f), w * 0.24f, Offset(w * 0.92f, h * 0.08f), style = Stroke(width = 1.dp.toPx()))
+                    val left = w * 0.62f
+                    val top = h * 0.12f
+                    val right = w * 1.02f
+                    val bottom = h * 0.92f
+                    drawRoundRect(Color.White.copy(alpha = 0.12f), Offset(left, top), androidx.compose.ui.geometry.Size(right-left, bottom-top), CornerRadius(12.dp.toPx()), style = Stroke(width = 1.dp.toPx()))
+                    drawLine(Color.White.copy(alpha = 0.12f), Offset((left+right)/2f, top), Offset((left+right)/2f, bottom), 1.dp.toPx())
+                    drawCircle(Color.White.copy(alpha = 0.12f), (bottom-top)*0.16f, Offset((left+right)/2f, (top+bottom)/2f), style = Stroke(width = 1.dp.toPx()))
+                    for (i in 0..4) drawLine(NeonMint.copy(alpha = 0.08f), Offset(0f, h*(0.18f+i*0.18f)), Offset(w, h*(0.18f+i*0.18f)), 1.dp.toPx())
                 }
-                Text(if (name.isBlank()) "ابدأ رحلتك نحو مستوى أعلى" else "أهلاً بعودتك، ${name}", color = SoftWhite, fontSize = 24.sp, fontWeight = FontWeight.Black, lineHeight = 31.sp)
-                Text("مركزك: ${position}  •  طوّر قراءتك للملعب، قرارك، وتنفيذك.", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { open(AcademyScreen.MATCH) }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Gold), shape = RoundedCornerShape(13.dp)) { Text("ابدأ تحدي المباراة  ›", color = Charcoal, fontWeight = FontWeight.Bold) }
-                    Button(onClick = { open(AcademyScreen.PLAN) }, elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF29342F)), shape = RoundedCornerShape(13.dp)) { Text("خطة اليوم", color = SoftWhite) }
+                Column(Modifier.fillMaxSize().padding(19.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("ELITE PATH  /  PERFORMANCE ACADEMY", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                            Text("BEYOND FOOTBALL", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        }
+                        Box(Modifier.background(Color(0xFF173A34).copy(alpha = 0.88f), RoundedCornerShape(30.dp)).border(BorderStroke(1.dp, NeonMint.copy(alpha = 0.48f)), RoundedCornerShape(30.dp)).padding(horizontal = 10.dp, vertical = 7.dp)) {
+                            Text("● SYSTEM LIVE", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth(0.78f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(if (name.isBlank()) "ابدأ رحلتك نحو مستوى أعلى" else "أهلاً بعودتك، $name", color = SoftWhite, fontSize = 25.sp, fontWeight = FontWeight.Black, lineHeight = 33.sp)
+                        Text("مركزك: $position", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("طوّر رؤيتك، قرارك، وتنفيذك داخل الملعب.", color = Muted, fontSize = 11.sp, lineHeight = 18.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { open(AcademyScreen.MATCH) }, colors = ButtonDefaults.buttonColors(containerColor = Gold), shape = RoundedCornerShape(13.dp), elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)) { Text("ابدأ تحدي المباراة  ›", color = Charcoal, fontWeight = FontWeight.Black, fontSize = 11.sp) }
+                            Button(onClick = { open(AcademyScreen.PLAN) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203D3A)), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, NeonMint.copy(alpha = 0.45f))) { Text("خطة اليوم", color = SoftWhite, fontSize = 11.sp) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("PLAYER DEVELOPMENT SYSTEM", color = Muted, fontSize = 7.sp, letterSpacing = 1.2.sp)
+                        Text("EP  /  001", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = DeepPanel), shape = RoundedCornerShape(21.dp), modifier = Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(21.dp), ambientColor = Emerald.copy(alpha = 0.24f), spotColor = Gold.copy(alpha = 0.12f)), border = BorderStroke(1.dp, Emerald.copy(alpha = 0.40f))) {
-            Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101C26)), shape = RoundedCornerShape(23.dp), modifier = Modifier.fillMaxWidth().shadow(15.dp, RoundedCornerShape(23.dp), ambientColor = Emerald.copy(alpha = 0.22f)), border = BorderStroke(1.dp, Gold.copy(alpha = 0.28f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("مؤشر الالتزام اليومي", color = SoftWhite, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text("تقدّمك في مهام برنامج اليوم", color = Muted, fontSize = 11.sp)
+                        Text("تقدّمك في مهام برنامج اليوم", color = Muted, fontSize = 10.sp)
                     }
-                    Text("${completedTasks} / 3", color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text("$completedTasks / 3", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }
-                LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Color(0xFF39414A))
+                LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth().height(8.dp), color = Gold, trackColor = Color(0xFF34414B))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(if (completedTasks == 3) "اكتملت مهام اليوم — أحسنت!" else "خطوة صغيرة كل يوم تصنع فرقًا", color = if (completedTasks == 3) Gold else Muted, fontSize = 10.sp)
-                    Text("${(progress * 100).toInt()}%", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${(progress * 100).toInt()}%", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
             MiniStat(challenges.toString(), "تحديات مكتملة", Modifier.weight(1f))
-            MiniStat("13", "قسمًا تدريبيًا", Modifier.weight(1f))
+            MiniStat("14", "مسارًا تدريبيًا", Modifier.weight(1f))
             MiniStat("4", "خطوات للتطور", Modifier.weight(1f))
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("مركز قيادة اللاعب", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                Text("مسارات التطوير • التعلّم • التطبيق • قياس الأداء", color = Muted, fontSize = 10.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("مراكز الأكاديمية", color = Gold, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                Text("اختر مسارك وادخل إلى التجربة المتخصصة", color = Muted, fontSize = 10.sp)
             }
-            Text("13 MODULES", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("14 DIVISIONS", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
         }
         modules.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -401,12 +435,11 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102A25)), shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth().shadow(11.dp, RoundedCornerShape(18.dp), ambientColor = Emerald.copy(alpha = 0.26f)),
-            border = BorderStroke(1.dp, Gold.copy(alpha = 0.34f))) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("فلسفة ELITE PATH", color = Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("افهم الفكرة، شاهد الموقف، جرّب القرار بنفسك، ثم راجع تقييمك. كلما ربطت المعرفة بالتطبيق أصبحت قراراتك داخل الملعب أوضح.", color = SoftWhite, fontSize = 12.sp, lineHeight = 21.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF101F2B)), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth().shadow(13.dp, RoundedCornerShape(22.dp), ambientColor = NeonMint.copy(alpha = 0.18f)), border = BorderStroke(1.dp, NeonMint.copy(alpha = 0.30f))) {
+            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("منهج الأكاديمية", color = Gold, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                Text("افهم الفكرة، شاهدها وهي تحدث، طبّق القرار، ثم راجع تطورك. المعرفة هنا مرتبطة دائمًا بصورة عملية من الملعب.", color = SoftWhite, fontSize = 12.sp, lineHeight = 22.sp)
+                Text("UNDERSTAND  •  VISUALIZE  •  EXECUTE  •  EVOLVE", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             }
         }
         Text("ELITE PATH  •  BUILD YOUR GAME", color = Muted, fontSize = 9.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = TextAlign.Center, letterSpacing = 1.3.sp)
@@ -479,19 +512,57 @@ private fun AppTile(icon:String,title:String,description:String,modifier:Modifie
 
 @Composable
 private fun Page(title: String, subtitle: String, content: @Composable () -> Unit) {
+    val accent = when (title) {
+        "ملف اللاعب" -> Color(0xFF61B9FF)
+        "برنامج اليوم" -> Color(0xFFFFB45C)
+        "المدرب التكتيكي", "المدير الفني الشخصي" -> Color(0xFFB69CFF)
+        "محاكي المباريات" -> Color(0xFFFF875E)
+        "مدرسة المراكز" -> Color(0xFFFFD166)
+        "Football IQ" -> Color(0xFFFF6F91)
+        "التحديات", "تحديات المهارات" -> Color(0xFFFF9D6C)
+        "التقييم والتطور", "التقارير الاحترافية" -> Color(0xFF83D68A)
+        "مكتبة التعلم" -> Color(0xFF70A8FF)
+        "الملعب التكتيكي", "المعمل البصري" -> Color(0xFF42E0C0)
+        "الأهداف والإنجازات" -> Color(0xFFFFD166)
+        else -> NeonMint
+    }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 15.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(3.dp).shadow(8.dp, RoundedCornerShape(4.dp), ambientColor = Emerald.copy(alpha = 0.65f), spotColor = Gold.copy(alpha = 0.45f))
-            .background(brush = Brush.horizontalGradient(listOf(Emerald, Gold, NeonMint))), contentAlignment = Alignment.Center) {}
-        Text(title, color = Gold, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = 0.3.sp)
-        Text(subtitle, color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0B1921)),
+            shape = RoundedCornerShape(25.dp),
+            modifier = Modifier.fillMaxWidth().height(154.dp).shadow(17.dp, RoundedCornerShape(25.dp), ambientColor = accent.copy(alpha = 0.25f), spotColor = Gold.copy(alpha = 0.12f)),
+            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+        ) {
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent.copy(alpha = 0.22f), Color(0xFF101E29), Color(0xFF080F17))))) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val c = Offset(size.width * 0.91f, size.height * 0.10f)
+                    drawCircle(accent.copy(alpha = 0.10f), size.minDimension * 0.63f, c)
+                    drawCircle(accent.copy(alpha = 0.28f), size.minDimension * 0.46f, c, style = Stroke(width = 1.5.dp.toPx()))
+                    drawCircle(Gold.copy(alpha = 0.18f), size.minDimension * 0.32f, c, style = Stroke(width = 1.dp.toPx()))
+                    drawLine(accent.copy(alpha = 0.12f), Offset(0f, size.height * 0.78f), Offset(size.width, size.height * 0.78f), 1.dp.toPx())
+                    drawLine(accent.copy(alpha = 0.10f), Offset(size.width * 0.68f, 0f), Offset(size.width * 0.68f, size.height), 1.dp.toPx())
+                }
+                Column(Modifier.fillMaxSize().padding(17.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("ELITE PATH  /  SPECIALIST DIVISION", color = accent, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("● ACTIVE", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black)
+                    }
+                    Column(Modifier.fillMaxWidth(0.82f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(title, color = SoftWhite, fontSize = 23.sp, fontWeight = FontWeight.Black, lineHeight = 29.sp)
+                        Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 17.sp, maxLines = 2)
+                    }
+                    Text("TRAIN  •  ANALYZE  •  IMPROVE", color = accent.copy(alpha = 0.92f), fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Brush.horizontalGradient(listOf(accent, Gold.copy(alpha = 0.65f), Color.Transparent))))
         content()
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
     }
 }
-
 @Composable
 private fun InfoCard(title: String, body: String) {
     val shape = RoundedCornerShape(18.dp)
