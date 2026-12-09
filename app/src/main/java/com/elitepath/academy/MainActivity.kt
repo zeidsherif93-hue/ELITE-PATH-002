@@ -103,7 +103,6 @@ private enum class AcademyScreen(val title: String) {
     REPORTS("التقارير الاحترافية"),
     PITCH("الملعب التكتيكي"),
     GOALS("الأهداف والإنجازات"),
-    VISUAL_LAB("المعمل البصري")
 }
 
 class MainActivity : ComponentActivity() {
@@ -137,6 +136,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
         showOpening = false
     }
     var screenName by rememberSaveable { mutableStateOf(AcademyScreen.HOME.name) }
+    var guideReopenToken by rememberSaveable { mutableIntStateOf(0) }
     val screen = AcademyScreen.valueOf(screenName)
     var playerName by rememberSaveable { mutableStateOf(prefs.getString("player_name", "") ?: "") }
     var playerPosition by rememberSaveable { mutableStateOf(prefs.getString("player_position", "وسط مركزي") ?: "وسط مركزي") }
@@ -180,8 +180,13 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("● SYSTEM ONLINE", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
                     if (screen != AcademyScreen.HOME) {
-                        TextButton(onClick = { screenName = AcademyScreen.HOME.name }) {
-                            Text("الرئيسية  ↗", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { guideReopenToken += 1 }) {
+                                Text("دليل ⚽", color = NeonMint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            TextButton(onClick = { screenName = AcademyScreen.HOME.name }) {
+                                Text("الرئيسية ↗", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     } else {
                         Text("PLAYER HUB", color = Muted, fontSize = 8.sp, letterSpacing = 0.8.sp)
@@ -221,9 +226,8 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 AcademyScreen.REPORTS -> ReportsScreen(prefs, playerName, playerPosition, secondaryPositions, preferredFoot, completedChallenges)
                 AcademyScreen.PITCH -> PitchScreen()
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
-                AcademyScreen.VISUAL_LAB -> VisualAcademyScreen()
             }
-                AcademyGuideBubble(screen, prefs)
+                AcademyGuideBubble(screen, prefs, guideReopenToken)
             }
             SystemNavigationBar(screen) { screenName = it.name }
         }
@@ -366,7 +370,6 @@ private fun HomeScreen(name: String, position: String, completedTasks: Int, chal
         Triple("الملعب التكتيكي", "تحركات ومساحات وتمرير", "📍") to AcademyScreen.PITCH,
         Triple("مدرسة المراكز", "تعلّم أدوار كل مركز", "🏅") to AcademyScreen.POSITIONS,
         Triple("مكتبة التعلم", "نظرية + تطبيق + اختبار", "📚") to AcademyScreen.LIBRARY,
-        Triple("المعمل البصري", "شاهد التحركات والتكتيك بشكل متحرك", "🎬") to AcademyScreen.VISUAL_LAB,
         Triple("Football IQ", "اختبر قراءتك للملعب", "⚡") to AcademyScreen.IQ,
         Triple("التقييم والتطور", "قِس نقاط القوة والتحسين", "📊") to AcademyScreen.EVALUATION,
         Triple("برنامج اليوم", "مهامك وخطتك اليومية", "🗓") to AcademyScreen.PLAN,
@@ -1336,11 +1339,15 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
 }
 
 @Composable
-private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.SharedPreferences) {
+private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.SharedPreferences, reopenToken: Int) {
     var visible by rememberSaveable(section.name) { mutableStateOf(false) }
-    LaunchedEffect(section.name) {
+    var lastHandledReopenToken by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(section.name, reopenToken) {
         val key = "section_guide_seen_${section.name}"
-        if (section != AcademyScreen.HOME && !prefs.getBoolean(key, false)) {
+        if (reopenToken > lastHandledReopenToken) {
+            visible = section != AcademyScreen.HOME
+            lastHandledReopenToken = reopenToken
+        } else if (section != AcademyScreen.HOME && !prefs.getBoolean(key, false)) {
             visible = true
             prefs.edit().putBoolean(key, true).apply()
         } else {
@@ -1357,12 +1364,11 @@ private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.Sh
         AcademyScreen.IQ -> "راقب المساحات والضغط والتمركز لفهم الموقف."
         AcademyScreen.SKILLS -> "راجع تحديات المهارات وتابع إنجازاتك."
         AcademyScreen.EVALUATION -> "راجع مؤشرات تقييمك وحدد جوانب التطوير."
-        AcademyScreen.LIBRARY -> "ابدأ بالفكرة، ثم شاهد التمثيل البصري المتحرك."
+        AcademyScreen.LIBRARY -> "ابدأ بقراءة الفكرة، ثم طبّقها على مواقف اللعب وراجع التفسير."
         AcademyScreen.MANAGER -> "نظّم هدفك ومسار تطويرك وأولوياتك."
         AcademyScreen.REPORTS -> "راجع بياناتك وتقاريرك القابلة للمشاركة."
         AcademyScreen.PITCH -> "شاهد المساحات وخطوط التمرير والتحركات."
         AcademyScreen.GOALS -> "حدد هدفًا واضحًا وتابع إنجازاتك."
-        AcademyScreen.VISUAL_LAB -> "بدّل بين المشاهد وشاهد التحركات التكتيكية المتحركة."
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = visible,
@@ -1382,7 +1388,7 @@ private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.Sh
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("دليل القسم  /  ${section.title}", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 Text(guide, color = SoftWhite, fontSize = 11.sp, lineHeight = 17.sp)
-                Text("اضغط للإغلاق — لن يظهر مرة أخرى في هذا القسم", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text("يمكنك فتح الدليل مرة أخرى من زر «دليل القسم» أعلى الشاشة.", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold)
             }
             Text("⚽", color = Gold, fontSize = 26.sp)
         }
