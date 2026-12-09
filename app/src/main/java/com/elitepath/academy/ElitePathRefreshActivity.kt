@@ -554,7 +554,6 @@ private fun EPOpening() {
 }
 
 @Composable
-@Composable
 private fun EPHome(prefs: android.content.SharedPreferences, language: String, navigate: (EPSection)->Unit) {
     val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
     val waterCups = if ((prefs.getString("ep_water_day", "") ?: "") == today) prefs.getInt("ep_water_cups", 0) else 0
