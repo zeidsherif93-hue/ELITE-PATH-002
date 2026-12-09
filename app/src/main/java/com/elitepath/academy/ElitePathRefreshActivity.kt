@@ -616,6 +616,16 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     SideEffect { applyEPTheme(themeMode, systemDark) }
     var manualIntro by rememberSaveable { mutableStateOf(false) }
+    var showFirstVisitGuide by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selected, splash) {
+        if (!splash) {
+            val key = "ep_seen_section_$selected"
+            if (!prefs.getBoolean(key, false)) {
+                showFirstVisitGuide = true
+                prefs.edit().putBoolean(key, true).apply()
+            }
+        }
+    }
     LaunchedEffect(Unit) { delay(2300); splash = false }
     if (splash) { EPOpening(); return }
     val section = EPSection.valueOf(selected)
@@ -726,6 +736,29 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     }
                 }
             }
+        }
+        if (showFirstVisitGuide) {
+            AlertDialog(
+                onDismissRequest = { showFirstVisitGuide = false },
+                containerColor = Color(0xFF101D22),
+                titleContentColor = EPGold,
+                textContentColor = EPText,
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("⚽", fontSize = 28.sp)
+                        Column {
+                            Text("مرشد ELITE PATH", fontWeight = FontWeight.Black)
+                            Text(epLocalized(section.title, language), color = EPGreen, fontSize = 10.sp)
+                        }
+                    }
+                },
+                text = { Text(epSectionGuide(section), fontSize = 13.sp, lineHeight = 21.sp) },
+                confirmButton = {
+                    TextButton(onClick = { showFirstVisitGuide = false }) {
+                        Text("ابدأ الاستكشاف", color = EPGold, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
         }
         if (manualIntro) {
             AlertDialog(
