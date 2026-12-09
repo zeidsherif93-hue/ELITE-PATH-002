@@ -16,12 +16,12 @@ android {
     namespace = "com.elitepath.academy"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.aistudio.elitepath.qtzvkm"
+        applicationId = "com.elitepath.academy"
         minSdk = 24
         targetSdk = 35
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        versionCode = 12
-        versionName = "1.1.0"
+        versionCode = 13
+        versionName = "1.2.0"
     }
     signingConfigs {
         if (hasReleaseSigning) {
