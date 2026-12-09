@@ -53,12 +53,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private val EPBlack = Color(0xFF05090D)
-private val EPPanel = Color(0xFF101B22)
+private var EPBlack by mutableStateOf(Color(0xFF05090D))
+private var EPPanel by mutableStateOf(Color(0xFF101B22))
 private val EPGold = Color(0xFFFFC857)
 private val EPGreen = Color(0xFF20D99A)
-private val EPText = Color(0xFFF4F7F8)
-private val EPMuted = Color(0xFF9EADB5)
+private var EPText by mutableStateOf(Color(0xFFF4F7F8))
+private var EPMuted by mutableStateOf(Color(0xFF9EADB5))
+
+private fun applyEPTheme(mode: String, systemDark: Boolean) {
+    val dark = when (mode) { "light" -> false; "dark" -> true; else -> systemDark }
+    EPBlack = if (dark) Color(0xFF05090D) else Color(0xFFF0F4F1)
+    EPPanel = if (dark) Color(0xFF101B22) else Color(0xFFFFFFFF)
+    EPText = if (dark) Color(0xFFF4F7F8) else Color(0xFF14231E)
+    EPMuted = if (dark) Color(0xFF9EADB5) else Color(0xFF53665E)
+}
 
 class ElitePathRefreshActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +83,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), SETTINGS("الإعدادات")
 }
 
 private data class EPExercise(
@@ -580,9 +588,10 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.HEALTH -> "تابع عاداتك اليومية وشرب المياه، واستكشف إرشادات عامة للتغذية والتدريب المتوازن."
     EPSection.PROFILE -> "عدّل بيانات ملفك الرياضي واحفظها على جهازك. يمكنك ترك البيانات الاختيارية فارغة."
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
-    EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
+    EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
     EPSection.TACTICAL -> "أنشئ تشكيلتك وجرب أسلوبك في محاكاة تكتيكية تعليمية؛ النتائج ليست تحليلًا لمباراة حقيقية."
+    EPSection.SETTINGS -> "خصص مظهر الأكاديمية، وأدر تذكيرات التدريب والإشعارات."
 }
 
 @Composable
@@ -592,6 +601,9 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
     var language by rememberSaveable { mutableStateOf("ar") }
     var soundsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_sounds", true)) }
+    var themeMode by rememberSaveable { mutableStateOf(prefs.getString("ep_theme_mode", "system") ?: "system") }
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    SideEffect { applyEPTheme(themeMode, systemDark) }
     var manualIntro by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(2300); splash = false }
     if (splash) { EPOpening(); return }
@@ -647,6 +659,9 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.SKILLS -> EPSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
+                        EPSection.SETTINGS -> EPSettings(prefs, themeMode, soundsEnabled,
+                            onThemeChange = { themeMode = it; prefs.edit().putString("ep_theme_mode", it).apply() },
+                            onSoundsChange = { soundsEnabled = it; prefs.edit().putBoolean("ep_sounds", it).apply() })
                                     }
                 }
             }
@@ -677,7 +692,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -685,7 +700,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.POSITIONS, EPSection.PROFILE).forEach { item ->
+                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.SETTINGS).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
@@ -1759,4 +1774,81 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
     }
 }
 
+
+
+@Composable
+private fun EPSettings(
+    prefs: android.content.SharedPreferences,
+    themeMode: String,
+    soundsEnabled: Boolean,
+    onThemeChange: (String) -> Unit,
+    onSoundsChange: (Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    var remindersEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_training_reminders", false)) }
+    var reminderHour by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_reminder_hour", 18)) }
+    val notificationPermission = if (android.os.Build.VERSION.SDK_INT >= 33)
+        android.Manifest.permission.POST_NOTIFICATIONS else null
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            EPReminderScheduler.schedule(context, reminderHour)
+            remindersEnabled = true
+            prefs.edit().putBoolean("ep_training_reminders", true).apply()
+        } else {
+            remindersEnabled = false
+            prefs.edit().putBoolean("ep_training_reminders", false).apply()
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("ACADEMY CONTROL", color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+        Text("الإعدادات والتخصيص", color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.28f))) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("مظهر الأكاديمية", color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("اختر طريقة عرض الواجهة مع الحفاظ على الهوية الذهبية والخضراء.", color = EPMuted, fontSize = 11.sp)
+                listOf("system" to "حسب نظام الهاتف", "dark" to "داكن", "light" to "فاتح").forEach { (value, label) ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onThemeChange(value) }.background(if(themeMode==value) Color(0xFF1B4438) else Color.Transparent).padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = themeMode==value, onClick = { onThemeChange(value) }, colors = RadioButtonDefaults.colors(selectedColor = EPGold, unselectedColor = EPMuted))
+                        Text(label, color = EPText, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        if(themeMode==value) Text("✓", color = EPGreen, fontWeight = FontWeight.Black)
+                    }
+                }
+                Text("وضع توفير الطاقة: عند اختيار «حسب نظام الهاتف» تتبع الواجهة الوضع الداكن أو الفاتح الذي يحدده الجهاز.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha=.28f))) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("الإشعارات والتذكيرات", color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("تذكير التدريب اليومي", color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("إشعار محلي على الجهاز في الموعد الذي تختاره.", color = EPMuted, fontSize = 10.sp)
+                    }
+                    Switch(checked = remindersEnabled, onCheckedChange = { enabled ->
+                        if (enabled) {
+                            if (notificationPermission != null && androidx.core.content.ContextCompat.checkSelfPermission(context, notificationPermission) != android.content.pm.PackageManager.PERMISSION_GRANTED) permissionLauncher.launch(notificationPermission)
+                            else { EPReminderScheduler.schedule(context, reminderHour); remindersEnabled = true; prefs.edit().putBoolean("ep_training_reminders", true).apply() }
+                        } else {
+                            EPReminderScheduler.cancel(context); remindersEnabled = false; prefs.edit().putBoolean("ep_training_reminders", false).apply()
+                        }
+                    }, colors = SwitchDefaults.colors(checkedThumbColor = EPGold, checkedTrackColor = EPGreen))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("موعد التذكير", color = EPMuted, fontSize = 11.sp)
+                    TextButton(onClick = { reminderHour = (reminderHour - 1).coerceAtLeast(7); prefs.edit().putInt("ep_reminder_hour", reminderHour).apply(); if(remindersEnabled) EPReminderScheduler.schedule(context, reminderHour) }) { Text("−", color = EPGold) }
+                    Text(String.format(java.util.Locale.getDefault(), "%02d:00", reminderHour), color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    TextButton(onClick = { reminderHour = (reminderHour + 1).coerceAtMost(22); prefs.edit().putInt("ep_reminder_hour", reminderHour).apply(); if(remindersEnabled) EPReminderScheduler.schedule(context, reminderHour) }) { Text("+", color = EPGold) }
+                }
+                Text("التذكير اختياري ويمكن إيقافه في أي وقت. لا يفرض جدولًا تدريبيًا يوميًا.", color = EPMuted, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp)) {
+            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text("أصوات الواجهة", color = EPText, fontSize = 13.sp, fontWeight = FontWeight.Bold); Text("صوت بسيط عند الضغط على الخانات.", color = EPMuted, fontSize = 10.sp) }
+                Switch(checked = soundsEnabled, onCheckedChange = onSoundsChange, colors = SwitchDefaults.colors(checkedThumbColor = EPGold, checkedTrackColor = EPGreen))
+            }
+        }
+        Text("ELITE PATH • تفضيلاتك محفوظة محليًا على هذا الجهاز.", color = EPMuted, fontSize = 10.sp)
+    }
+}
 
