@@ -277,6 +277,25 @@ private fun epLocalized(ar: String, lang: String): String {
         "مكتبة المهارات حسب المركز" to listOf("Skills by Position", "Compétences par poste", "Habilidades por posición", "Fähigkeiten nach Position", "Habilidades por posição"),
         "مدرسة المراكز" to listOf("Position Academy", "École des postes", "Escuela de posiciones", "Positionsschule", "Escola de posições"),
         "تم" to listOf("Done", "Terminé", "Hecho", "Fertig", "Concluído")
+
+        "حارس المرمى" to listOf("Goalkeeper", "Gardien", "Portero", "Torwart", "Guarda-redes"),
+        "قلب الدفاع" to listOf("Center Back", "Défenseur central", "Defensa central", "Innenverteidiger", "Defesa central"),
+        "الظهير" to listOf("Full Back", "Latéral", "Lateral", "Außenverteidiger", "Lateral"),
+        "وسط الملعب" to listOf("Midfielder", "Milieu", "Centrocampista", "Mittelfeldspieler", "Médio"),
+        "الجناح" to listOf("Winger", "Ailier", "Extremo", "Flügelspieler", "Extremo"),
+        "المهاجم" to listOf("Striker", "Attaquant", "Delantero", "Stürmer", "Avançado"),
+        "الصدر" to listOf("Chest", "Pectoraux", "Pecho", "Brust", "Peito"),
+        "الظهر" to listOf("Back", "Dos", "Espalda", "Rücken", "Costas"),
+        "الأكتاف" to listOf("Shoulders", "Épaules", "Hombros", "Schultern", "Ombros"),
+        "البايسبس" to listOf("Biceps", "Biceps", "Bíceps", "Bizeps", "Bíceps"),
+        "الترايسبس" to listOf("Triceps", "Triceps", "Tríceps", "Trizeps", "Tríceps"),
+        "الرجلان" to listOf("Legs", "Jambes", "Piernas", "Beine", "Pernas"),
+        "الأرداف والخلفية" to listOf("Glutes & Hamstrings", "Fessiers et ischio-jambiers", "Glúteos e isquiotibiales", "Gesäß & hintere Oberschenkel", "Glúteos e posteriores"),
+        "البطن والجذع" to listOf("Core", "Abdominaux et tronc", "Abdomen y core", "Bauch und Rumpf", "Abdómen e core"),
+        "السمانة والتحمل" to listOf("Calves & Endurance", "Mollets et endurance", "Gemelos y resistencia", "Waden und Ausdauer", "Gémeos e resistência"),
+        "اليمنى" to listOf("Right", "Droite", "Derecha", "Rechts", "Direita"),
+        "اليسرى" to listOf("Left", "Gauche", "Izquierda", "Links", "Esquerda"),
+        "كلتاهما" to listOf("Both", "Les deux", "Ambos", "Beide", "Ambos")
     )
     val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "de" -> 3; "pt" -> 4; else -> -1 }
     return if(index < 0) ar else translations[ar]?.get(index) ?: ar
@@ -946,7 +965,7 @@ private fun EPSkills(language: String) {
         Text(epLocalized("اختر مركزك؛ ستجد 10 مهارات عملية وروابط بحث عن لقطات فيديو تعليمية لكل مهارة.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
         EPPositionNames.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                row.forEach { p -> EPChip(p,p==position) { position=p; selected=0 } }
+                row.forEach { p -> EPChip(epLocalized(p, language),p==position) { position=p; selected=0 } }
             }
         }
         Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
@@ -1025,7 +1044,7 @@ private fun EPPositions(language: String) {
         Text(epLocalized("اختار مركزك لعرض دوره الهجومي والدفاعي ومسؤولياته داخل الملعب.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
         EPPositionNames.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                row.forEach { p -> Box(Modifier.weight(1f)) { EPChip(p,p==selected) { selected=p } } }
+                row.forEach { p -> Box(Modifier.weight(1f)) { EPChip(epLocalized(p, language),p==selected) { selected=p } } }
             }
         }
         Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
