@@ -20,8 +20,8 @@ android {
         minSdk = 24
         targetSdk = 35
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        versionCode = 37
-        versionName = "2.5.13"
+        versionCode = 38
+        versionName = "2.5.14"
     }
     signingConfigs {
         if (hasReleaseSigning) {
