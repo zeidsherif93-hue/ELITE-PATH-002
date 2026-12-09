@@ -11,8 +11,8 @@ fi
 generate_clip() {
   local id="$1" title="$2" start_x="$3" start_y="$4" end_x="$5" end_y="$6"
   local p1x="$7" p1y="$8" p2x="$9" p2y="${10}" p3x="${11}" p3y="${12}"
-  local ball_x="((${start_x})+((${end_x})-(${start_x}))*t/10)"
-  local ball_y="((${start_y})+((${end_y})-(${start_y}))*t/10)"
+  local ball_x="((${start_x})+((${end_x})-(${start_x}))*t/15)"
+  local ball_y="((${start_y})+((${end_y})-(${start_y}))*t/15)"
   local vf="drawbox=x=54:y=48:w=1172:h=624:color=white@0.75:t=4,
 drawbox=x=638:y=48:w=4:h=624:color=white@0.55:t=fill,
 drawbox=x=54:y=235:w=180:h=250:color=white@0.55:t=4,
@@ -20,15 +20,15 @@ drawbox=x=1046:y=235:w=180:h=250:color=white@0.55:t=4,
 drawbox=x=54:y=305:w=60:h=110:color=white@0.45:t=4,
 drawbox=x=1166:y=305:w=60:h=110:color=white@0.45:t=4,
 drawbox=x=638:y=48:w=4:h=624:color=white@0.25:t=fill,
-drawbox=x='(${p1x})+((${p2x})-(${p1x}))*t/10':y='(${p1y})+((${p2y})-(${p1y}))*t/10':w=28:h=28:color=0x27D9A0:t=fill,
-drawbox=x='(${p2x})+((${p3x})-(${p2x}))*t/10':y='(${p2y})+((${p3y})-(${p2y}))*t/10':w=28:h=28:color=0x27D9A0:t=fill,
+drawbox=x='(${p1x})+((${p2x})-(${p1x}))*t/15':y='(${p1y})+((${p2y})-(${p1y}))*t/15':w=28:h=28:color=0x27D9A0:t=fill,
+drawbox=x='(${p2x})+((${p3x})-(${p2x}))*t/15':y='(${p2y})+((${p3y})-(${p2y}))*t/15':w=28:h=28:color=0x27D9A0:t=fill,
 drawbox=x=${p3x}:y=${p3y}:w=28:h=28:color=0x27D9A0:t=fill,
 drawbox=x=430:y=190:w=28:h=28:color=0xFF7184:t=fill,
 drawbox=x=780:y=480:w=28:h=28:color=0xFF7184:t=fill,
 drawbox=x='${ball_x}':y='${ball_y}':w=18:h=18:color=white:t=fill,
 drawtext=fontfile='${FONT}':text='${title}':fontcolor=white:fontsize=30:x=70:y=660:box=1:boxcolor=0x071A14@0.85:boxborderw=10"
   ffmpeg -hide_banner -loglevel error -y \
-    -f lavfi -i "color=c=0x0B3B2D:s=1280x720:r=24:d=10" \
+    -f lavfi -i "color=c=0x0B3B2D:s=1280x720:r=24:d=15" \
     -vf "$vf" -an -c:v libx264 -preset fast -profile:v high -level 4.0 \
     -pix_fmt yuv420p -b:v 1800k -maxrate 2200k -bufsize 3600k \
     -movflags +faststart "$OUT/$id.mp4"
