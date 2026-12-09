@@ -406,7 +406,6 @@ private fun EPExerciseMotion(name:String) {
                 val unit=size.minDimension
                 val line=6.dp.toPx()
                 val bob=phase*10.dp.toPx()
-                val floor=size.height*.82f
                 val floorPose=n.contains("push") || n.contains("bird") || n.contains("dead")
                 val head=if(floorPose) Offset(x-unit*.18f,size.height*.43f) else Offset(x,size.height*.22f+bob)
                 val shoulder=if(floorPose) Offset(x-unit*.03f,size.height*.49f) else Offset(x,size.height*.39f+bob)
