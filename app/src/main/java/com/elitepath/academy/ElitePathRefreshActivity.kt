@@ -505,7 +505,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSectio
         EPFeatureCard("النظام الصحي", "متابعة شرب المياه وعادات يومية وإرشادات تغذية وتدريب متوازن.", "＋", EPGreen) { navigate(EPSection.HEALTH) }
         EPFeatureCard("ملفي الشخصي", "بياناتك الرياضية الأساسية قابلة للتعديل والحفظ من داخل التطبيق.", "◉", EPGold) { navigate(EPSection.PROFILE) }
         EPFeatureCard("القوة البدنية", "برنامج جسم كامل برسوم حركة متحركة وتعليمات آمنة.", "✦", EPGreen) { navigate(EPSection.TRAINING) }
-        EPFeatureCard("مهارات كل مركز", "10 مهارات لكل مركز مع روابط لقطات فيديو توضيحية.", "⚡", EPGold) { navigate(EPSection.SKILLS) }
+        EPFeatureCard("مهارات كل مركز", "10 مهارات لكل مركز مع روابط بحث للوصول إلى فيديوهات تعليمية.", "⚡", EPGold) { navigate(EPSection.SKILLS) }
         EPFeatureCard("مدرسة المراكز", "افهم دور كل مركز ومسؤولياته في الملعب.", "◎", Color(0xFF69B9FF)) { navigate(EPSection.POSITIONS) }
         EPFeatureCard("باقي أدوات الأكاديمية", "كل أقسام النسخة السابقة أصبحت مدمجة هنا: الملف، المحاكي، التكتيك، التقييم، التقارير والإنجازات.", "⚽", EPGold) { navigate(EPSection.ACADEMY) }
         EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
@@ -647,7 +647,7 @@ private fun EPSkills() {
                     val query=Uri.encode("football ${position} ${skill.name} coaching drill tutorial")
                     context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results?search_query=$query")))
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48))) {
-                    Text("شاهد لقطات فيديو للمهارة ↗",color=EPText,fontWeight=FontWeight.Bold)
+                    Text("ابحث عن فيديو تعليمي للمهارة ↗",color=EPText,fontWeight=FontWeight.Bold)
                 }
             }
         }
