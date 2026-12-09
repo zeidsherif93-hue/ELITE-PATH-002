@@ -896,36 +896,72 @@ private fun EPTacticalLegendItem(color: Color, label: String) {
 @Composable
 private fun EPTacticalSearchVisual(title: String) {
     val motion = rememberInfiniteTransition(label = "tactical-search-motion")
-    val phase by motion.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "ball-path"
-    )
+    val phase by motion.animateFloat(0f,1f,infiniteRepeatable(tween(2300,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="ball-path")
+    val mode = when {
+        title.contains("حارس") -> 0
+        title.contains("الدفاع") -> 1
+        title.contains("حماية") -> 2
+        title.contains("المسح") -> 3
+        title.contains("التمرير") -> 4
+        else -> 5
+    }
     Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(15.dp))) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF176044), Color(0xFF0B342A))))
-        val line = Color.White.copy(alpha = .55f)
-        drawRoundRect(line, Offset(7.dp.toPx(),7.dp.toPx()), androidx.compose.ui.geometry.Size(w-14.dp.toPx(),h-14.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()), style = Stroke(1.2.dp.toPx()))
-        drawLine(line, Offset(w/2,7.dp.toPx()), Offset(w/2,h-7.dp.toPx()), 1.dp.toPx())
-        drawCircle(line, h*.19f, Offset(w/2,h/2), style = Stroke(1.dp.toPx()))
-        val home = listOf(Offset(.18f,.72f),Offset(.34f,.58f),Offset(.49f,.68f),Offset(.66f,.48f),Offset(.82f,.34f))
-        val away = listOf(Offset(.25f,.28f),Offset(.44f,.36f),Offset(.60f,.25f),Offset(.76f,.62f))
-        home.forEachIndexed { i,p ->
+        val w=size.width; val h=size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF176044),Color(0xFF0B342A))))
+        val line=Color.White.copy(alpha=.48f)
+        drawRoundRect(line,Offset(7.dp.toPx(),7.dp.toPx()),androidx.compose.ui.geometry.Size(w-14.dp.toPx(),h-14.dp.toPx()),cornerRadius=androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),style=Stroke(1.2.dp.toPx()))
+        drawLine(line,Offset(w/2,7.dp.toPx()),Offset(w/2,h-7.dp.toPx()),1.dp.toPx())
+        drawCircle(line,h*.19f,Offset(w/2,h/2),style=Stroke(1.dp.toPx()))
+        val home = when(mode) {
+            0 -> listOf(Offset(.50f,.86f),Offset(.24f,.68f),Offset(.42f,.65f),Offset(.63f,.65f),Offset(.82f,.68f),Offset(.73f,.43f))
+            1 -> listOf(Offset(.22f,.68f),Offset(.42f,.62f),Offset(.60f,.57f),Offset(.78f,.43f),Offset(.52f,.82f))
+            2 -> listOf(Offset(.30f,.58f),Offset(.48f,.58f),Offset(.66f,.58f),Offset(.48f,.80f),Offset(.78f,.35f))
+            3 -> listOf(Offset(.18f,.76f),Offset(.38f,.65f),Offset(.53f,.50f),Offset(.73f,.36f),Offset(.86f,.64f))
+            4 -> listOf(Offset(.18f,.72f),Offset(.37f,.60f),Offset(.54f,.48f),Offset(.73f,.37f),Offset(.86f,.25f))
+            else -> listOf(Offset(.18f,.72f),Offset(.34f,.58f),Offset(.49f,.68f),Offset(.66f,.48f),Offset(.82f,.34f))
+        }
+        val away = when(mode) {
+            0 -> listOf(Offset(.24f,.30f),Offset(.43f,.34f),Offset(.63f,.30f),Offset(.82f,.28f))
+            1 -> listOf(Offset(.35f,.28f),Offset(.56f,.22f),Offset(.78f,.27f),Offset(.90f,.48f))
+            2 -> listOf(Offset(.42f,.52f),Offset(.54f,.46f),Offset(.58f,.68f),Offset(.77f,.55f))
+            3 -> listOf(Offset(.25f,.30f),Offset(.48f,.26f),Offset(.67f,.24f),Offset(.80f,.51f))
+            4 -> listOf(Offset(.30f,.32f),Offset(.50f,.28f),Offset(.68f,.24f),Offset(.82f,.42f))
+            else -> listOf(Offset(.25f,.28f),Offset(.44f,.36f),Offset(.60f,.25f),Offset(.76f,.62f))
+        }
+        home.forEach { p ->
             val center=Offset(p.x*w,p.y*h)
             drawCircle(Color(0xFF08271E),12.dp.toPx(),center)
             drawCircle(Color(0xFF35D6A0),9.dp.toPx(),center)
-            drawCircle(Color.White.copy(alpha=.8f),2.dp.toPx(),center)
+            drawCircle(Color.White.copy(alpha=.82f),2.dp.toPx(),center)
         }
         away.forEach { p ->
             val center=Offset(p.x*w,p.y*h)
             drawCircle(Color(0xFF4B1826),12.dp.toPx(),center)
             drawCircle(Color(0xFFFF7184),9.dp.toPx(),center)
         }
-        val start=Offset(w*.34f,h*.58f)
-        val finish=Offset(w*.66f,h*.48f)
-        drawLine(Color(0xFFFFD166).copy(alpha=.8f),start,finish,2.dp.toPx(),pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(),5.dp.toPx())))
-        val ball=Offset(start.x+(finish.x-start.x)*phase,start.y+(finish.y-start.y)*phase)
+        val route = when(mode) {
+            0 -> listOf(home[0],home[1],home[5])
+            1 -> listOf(away[3],home[3],home[1])
+            2 -> listOf(home[1],home[1],home[2])
+            3 -> listOf(home[0],home[2],home[4])
+            4 -> listOf(home[1],home[3],home[4])
+            else -> listOf(home[1],home[2],home[3])
+        }
+        for(i in 0..1) {
+            val a=Offset(route[i].x*w,route[i].y*h)
+            val b=Offset(route[i+1].x*w,route[i+1].y*h)
+            drawLine(EPGold.copy(alpha=.72f),a,b,2.dp.toPx(),pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx())))
+        }
+        if(mode==2) {
+            val carrier=Offset(home[1].x*w,home[1].y*h)
+            drawCircle(EPGold.copy(alpha=.18f),24.dp.toPx(),carrier,style=Stroke(2.dp.toPx()))
+            drawCircle(EPGold.copy(alpha=.10f),31.dp.toPx(),carrier)
+        }
+        val segment=if(phase<.5f) 0 else 1
+        val local=if(phase<.5f) phase*2 else (phase-.5f)*2
+        val a=Offset(route[segment].x*w,route[segment].y*h)
+        val b=Offset(route[segment+1].x*w,route[segment+1].y*h)
+        val ball=Offset(a.x+(b.x-a.x)*local,a.y+(b.y-a.y)*local)
         drawCircle(Color.White,5.dp.toPx(),ball)
         drawCircle(Color(0xFF101619),5.dp.toPx(),ball,style=Stroke(1.dp.toPx()))
     }
