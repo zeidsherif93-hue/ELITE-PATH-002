@@ -848,37 +848,137 @@ private fun MatchScreen(prefs: android.content.SharedPreferences) {
     }
 }
 
+private data class PositionLesson(
+    val code: String,
+    val name: String,
+    val line: String,
+    val summary: String,
+    val roles: List<String>,
+    val skills: List<String>,
+    val skillCue: String
+)
+
+private val allPositionLessons = listOf(
+    PositionLesson("GK", "حارس المرمى", "حراسة المرمى", "يحمي المرمى، ينظم خط الدفاع، يقرأ التمريرات خلف الخط، ويبدأ بناء اللعب بقرار آمن.",
+        listOf("حارس خط المرمى", "الحارس الليبرو", "حارس صانع اللعب"), listOf("وضعية الاستعداد والتصدي", "التحرك الجانبي وغلق الزاوية", "التمرير بالقدم تحت الضغط"), "ابدأ بوضعية متوازنة، راقب الكرة والقدم الداعمة للمسدد، وتحرك بخطوات قصيرة لغلق زاوية التسديد."),
+    PositionLesson("CB", "قلب الدفاع", "الدفاع", "يحمي العمق، يراقب المهاجمين، ينسق التغطية مع شريكه، ويختار توقيت التقدم أو التراجع.",
+        listOf("قلب دفاع المواجهة", "قلب الدفاع المغطي", "قلب الدفاع الممرر"), listOf("الدفاع واحد ضد واحد", "التغطية خلف الشريك", "التمرير القطري وكسر الخط"), "حافظ على مسافة تسمح لك برؤية الكرة والمهاجم معًا، ولا تندفع قبل تأمين المساحة خلفك."),
+    PositionLesson("RB", "الظهير الأيمن", "الدفاع والطرف", "يحمي الطرف الأيمن، يساند الجناح، ويختار توقيت التقدم مع وجود تغطية خلفه.",
+        listOf("الظهير المتداخل", "الظهير الجناح", "الظهير العكسي"), listOf("الدفاع ضد الجناح", "التداخل خلف الجناح", "العرضية والتمرير للخلف"), "راقب كتفك قبل استلام الكرة، ثم اختر بين التقدم على الخط أو الدخول للعمق بحسب مساحة الجناح."),
+    PositionLesson("LB", "الظهير الأيسر", "الدفاع والطرف", "يحمي الطرف الأيسر، يوازن تقدم الظهير المقابل، ويدعم بناء اللعب والعرض الهجومي.",
+        listOf("الظهير المتداخل", "الظهير الجناح", "الظهير العكسي"), listOf("الدفاع ضد الجناح", "التداخل خلف الجناح", "العرضية والتمرير للخلف"), "تحرك بزاوية تمنع الخصم من الوصول للعمق، واختر توقيت الزيادة الهجومية بعد تأمين التغطية."),
+    PositionLesson("CDM", "الوسط الدفاعي (رقم 6)", "الوسط", "يحمي المساحة أمام قلبي الدفاع، يقطع خطوط التمرير، ويستلم من الخلف لبدء الهجمة.",
+        listOf("الارتكاز الثابت", "قاطع الكرات", "الريجيستا صانع اللعب المتأخر"), listOf("اعتراض خط التمرير", "الاستلام بجسم مفتوح", "التمرير العمودي وكسر الضغط"), "امسح الملعب قبل الاستلام، افتح جسمك، وضع نفسك خلف الكرة لتمنع التمريرة إلى قلب الملعب."),
+    PositionLesson("CM", "الوسط المحوري (رقم 8)", "الوسط", "يربط الدفاع بالهجوم، يدعم حامل الكرة، ويتحرك بين الصندوقين حسب مرحلة اللعب.",
+        listOf("بوكس تو بوكس", "الوسط المنظم", "الميتسالا لاعب نصف المساحة"), listOf("الدوران تحت الضغط", "التمرير بلمسة والتحرك", "الانطلاق للصندوق"), "لا تقف على خط واحد مع زميلك؛ غيّر زاوية الاستلام ثم تحرك بعد التمرير لفتح خيار جديد."),
+    PositionLesson("CAM", "الوسط الهجومي (رقم 10)", "الوسط والهجوم", "يستلم بين خطوط المنافس، يصنع الفرص، يربط الوسط بالمهاجمين، ويختار توقيت الاختراق.",
+        listOf("صانع اللعب الحر", "رقم 10 المتقدم", "مهاجم الظل"), listOf("الاستلام بين الخطوط", "التمرير البيني", "الدوران والتسديد"), "تحرك بعيدًا عن ظل لاعب الارتكاز، استقبل بجسم مفتوح، ثم اختر التمريرة أو الدوران حسب ضغط المدافع."),
+    PositionLesson("RW", "الجناح الأيمن", "الهجوم والطرف", "يوفر العرض، يواجه الظهير، يدخل للعمق أو يثبت على الخط، ويتعاون مع الظهير والمهاجم.",
+        listOf("جناح الخط", "الجناح العكسي", "صانع اللعب من الطرف"), listOf("المراوغة واحد ضد واحد", "الخداع وتغيير الاتجاه", "القطع للداخل والتسديد"), "غيّر السرعة والاتجاه بعد جذب المدافع، وراقب حركة المهاجم قبل اختيار الاختراق أو التمرير للخلف."),
+    PositionLesson("LW", "الجناح الأيسر", "الهجوم والطرف", "يهاجم المساحة خلف الظهير، يخلق مواقف واحد ضد واحد، ويوازن بين العرض والدخول للعمق.",
+        listOf("جناح الخط", "الجناح العكسي", "صانع اللعب من الطرف"), listOf("المراوغة واحد ضد واحد", "الخداع وتغيير الاتجاه", "القطع للداخل والتمرير العرضي"), "ثبت المدافع بحركة أولى، ثم غيّر الاتجاه بسرعة مع إبقاء الكرة قريبة ورفع الرأس لرؤية زملائك."),
+    PositionLesson("ST", "المهاجم الصريح", "الهجوم", "يهدد العمق، ينسق الضغط، يربط اللعب عند الحاجة، ويختار توقيت التحرك والإنهاء.",
+        listOf("المهاجم رقم 9", "المهاجم الوهمي", "مهاجم الصندوق", "المهاجم الضاغط", "المهاجم الثاني"), listOf("التحرك خلف خط الدفاع", "الإنهاء من لمسة", "حماية الكرة واللعب بظهر المرمى"), "غيّر توقيت انطلاقك بدل الوقوف بجوار المدافع، وابدأ الحركة على كتفه الأعمى ثم أنهِ الهجمة بهدوء.")
+)
+
 @Composable
 private fun PositionsScreen() {
-    val roles = listOf("حارس مرمى", "قلب دفاع أيمن", "قلب دفاع أيسر", "ظهير أيمن", "ظهير أيسر", "وسط دفاعي", "وسط مركزي", "وسط أيمن", "وسط أيسر", "وسط هجومي", "جناح أيمن", "جناح أيسر", "مهاجم")
-    var role by rememberSaveable { mutableStateOf("وسط مركزي") }
-    var answer by rememberSaveable { mutableStateOf("") }
-    val details = when {
-        role.contains("حارس") -> "اختيار الموقع، التواصل مع خط الدفاع، قراءة التمريرات خلف الدفاع، وبناء اللعب بقرار آمن."
-        role.contains("قلب دفاع") -> "حماية العمق، متابعة تحركات المهاجمين، التغطية المتبادلة، وضبط توقيت التقدم."
-        role.contains("ظهير") -> "حماية الطرف، مساندة الجناح، اختيار توقيت التقدم، والتأكد من وجود تغطية خلفك."
-        role.contains("وسط") -> "المسح البصري، فتح زوايا التمرير، ربط الخطوط، والتحكم في المساحة والإيقاع."
-        role.contains("جناح") -> "توفير العرض أو الدخول للعمق، قراءة المساحة خلف الظهير، وتنسيق التحرك مع الظهير والمهاجم."
-        else -> "التحرك على خط الدفاع، ربط اللعب، خلق مساحة للزملاء، واختيار توقيت الضغط والتحرك داخل المنطقة."
+    var selectedCode by rememberSaveable { mutableStateOf("CM") }
+    var selectedRole by rememberSaveable { mutableStateOf("الوسط المنظم") }
+    var selectedSkill by rememberSaveable { mutableStateOf("الدوران تحت الضغط") }
+    val lesson = allPositionLessons.first { it.code == selectedCode }
+    LaunchedEffect(selectedCode) {
+        selectedRole = lesson.roles.first()
+        selectedSkill = lesson.skills.first()
     }
-    Page("مدرسة المراكز", "منهج متعدد المراكز يشمل الجهتين اليمنى واليسرى، مع شرح ومسؤولية وتطبيق لكل دور.") {
-        roles.forEach { item ->
-            Button(onClick = { role = item; answer = "" }, modifier = Modifier.fillMaxWidth(),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (role == item) Emerald else Color(0xFF17352F))) {
+    Page("أكاديمية المراكز العشرة", "اختَر أي مركز من حراسة المرمى حتى رأس الحربة، وشاهد تمركز اللاعب وحركته ومهاراته بهيئة لاعب بشري متحرك.") {
+        Text("اختر مركز اللاعب", color = Gold, fontWeight = FontWeight.Black)
+        allPositionLessons.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                pair.forEach { item ->
+                    Button(onClick = { selectedCode = item.code }, modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = if (selectedCode == item.code) Emerald else Color(0xFF17352F))) {
+                        Text(item.name, color = SoftWhite, fontSize = 11.sp)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        InfoCard("${lesson.code} • ${lesson.name}", lesson.summary)
+        Text("أدوار المركز", color = Gold, fontWeight = FontWeight.Bold)
+        lesson.roles.forEach { item ->
+            Button(onClick = { selectedRole = item }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (selectedRole == item) Emerald else Panel)) {
                 Text(item, color = SoftWhite)
             }
         }
-        InfoCard("1. المسؤوليات النظرية: $role", details)
-        InfoCard("2. الموقف التطبيقي", "الكرة في الجهة المقابلة، والخصم يستعد للتحرك. ما أول ما يجب أن تراقبه؟")
-        listOf("الكرة والمساحة خلفي ومواقع الزملاء", "الكرة فقط", "الاندفاع دون تنسيق").forEach { option ->
-            Button(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (answer == option) Emerald else Panel)) {
-                Text(option, color = SoftWhite)
+        InfoCard("الدور المختار: $selectedRole", "شاهد اللاعب وهو يتحرك داخل الملعب، ثم لاحظ علاقته بالكرة والزملاء والمساحة.")
+        HumanPlayerPitch(lesson.code, selectedSkill)
+        Text("مهارات هذا المركز", color = Gold, fontWeight = FontWeight.Bold)
+        lesson.skills.forEach { skill ->
+            Button(onClick = { selectedSkill = skill }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (selectedSkill == skill) Emerald else Color(0xFF17352F))) {
+                Text(skill, color = SoftWhite)
             }
         }
-        if (answer.isNotBlank()) InfoCard("3. تقييم التطبيق",
-            if (answer.startsWith("الكرة والمساحة")) "إجابة مناسبة: التمركز الجيد يجمع بين مراقبة الكرة والمساحة والزملاء."
-            else "راجع مبدأ التغطية: لا تتابع الكرة وحدها ولا تترك موقعك دون تنسيق.")
+        InfoCard("تطبيق مرئي: $selectedSkill", lesson.skillCue)
+        InfoCard("مؤشر المشاهدة", "أعد النظر إلى حركة اللاعب: أين بدأ؟ ما المساحة التي استهدفها؟ وكيف حافظ على التوازن مع زملائه؟")
+    }
+}
+
+@Composable
+private fun HumanPlayerPitch(positionCode: String, skill: String) {
+    val transition = rememberInfiniteTransition(label = "human-player-motion")
+    val phase by transition.animateFloat(initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200), repeatMode = RepeatMode.Reverse), label = "human-run-cycle")
+    val kit = if (positionCode in listOf("GK", "CB", "RB", "LB", "CDM")) Color(0xFFFFD477) else Color(0xFF5AF2B5)
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0A2A25)), shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, kit.copy(alpha = .45f)), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("HUMAN PLAYER MOTION", color = kit, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                Text("LIVE • LOOP", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
+            Canvas(Modifier.fillMaxWidth().height(205.dp)) {
+                val w = size.width
+                val h = size.height
+                val white = Color.White.copy(alpha = .55f)
+                drawRoundRect(Color(0xFF126044), cornerRadius = CornerRadius(12.dp.toPx()))
+                drawRoundRect(white, style = Stroke(1.5.dp.toPx()), cornerRadius = CornerRadius(12.dp.toPx()))
+                drawLine(white, Offset(w / 2f, 0f), Offset(w / 2f, h), 1.2.dp.toPx())
+                drawCircle(white, w * .12f, Offset(w / 2f, h / 2f), style = Stroke(1.2.dp.toPx()))
+                drawRect(white, Offset(0f, h * .28f), Size(w * .15f, h * .44f), style = Stroke(1.2.dp.toPx()))
+                drawRect(white, Offset(w * .85f, h * .28f), Size(w * .15f, h * .44f), style = Stroke(1.2.dp.toPx()))
+                val scale = (w / 360f).coerceIn(.75f, 1.25f)
+                fun human(p: Offset, jersey: Color, alpha: Float = 1f) {
+                    val skin = Color(0xFFB97854).copy(alpha = alpha)
+                    val dark = Color(0xFF17212A).copy(alpha = alpha)
+                    drawCircle(skin, 5.2f * scale, Offset(p.x, p.y - 15f * scale))
+                    drawCircle(Color(0xFF241B18).copy(alpha = alpha), 5.2f * scale, Offset(p.x, p.y - 17f * scale))
+                    drawRoundRect(jersey.copy(alpha = alpha), Offset(p.x - 6f * scale, p.y - 9f * scale),
+                        Size(12f * scale, 15f * scale), CornerRadius(4f * scale))
+                    drawLine(skin, Offset(p.x - 5f * scale, p.y - 7f * scale), Offset(p.x - 10f * scale, p.y + 3f * scale), 3f * scale)
+                    drawLine(skin, Offset(p.x + 5f * scale, p.y - 7f * scale), Offset(p.x + 10f * scale, p.y + 3f * scale), 3f * scale)
+                    drawLine(dark, Offset(p.x - 3f * scale, p.y + 5f * scale), Offset(p.x - 5f * scale, p.y + 17f * scale), 3.5f * scale)
+                    drawLine(dark, Offset(p.x + 3f * scale, p.y + 5f * scale), Offset(p.x + 5f * scale, p.y + 17f * scale), 3.5f * scale)
+                    drawLine(Color.Black.copy(alpha = alpha), Offset(p.x - 5f * scale, p.y + 17f * scale), Offset(p.x - 10f * scale, p.y + 18f * scale), 3f * scale)
+                    drawLine(Color.Black.copy(alpha = alpha), Offset(p.x + 5f * scale, p.y + 17f * scale), Offset(p.x + 10f * scale, p.y + 18f * scale), 3f * scale)
+                }
+                val home = Offset(w * (.38f + phase * .24f), h * (.53f - phase * .16f))
+                val teammate = Offset(w * .62f, h * .34f)
+                val opponent = Offset(w * .72f, h * .58f)
+                human(teammate, Color(0xFF5AF2B5), .95f)
+                human(opponent, Color(0xFFFF7184), .95f)
+                human(Offset(w * .28f, h * .68f), Color(0xFFFFD477), .65f)
+                human(home, kit, 1f)
+                val ball = Offset(home.x + 15f * scale, home.y + 15f * scale)
+                drawCircle(Color.White, 4.5f * scale, ball)
+                drawCircle(Color(0xFF101820), 4.5f * scale, ball, style = Stroke(1.dp.toPx()))
+                drawLine(Color(0xFFFFD477), Offset(home.x, home.y - 22f * scale), Offset(w * .73f, h * .28f), 2.dp.toPx())
+            }
+            Text("اللاعب البشري المتحرك يوضح: $skill", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("حرّك اختيار المهارة أو الدور لمشاهدة التمثيل المرتبط بالمركز.", color = Muted, fontSize = 10.sp)
+        }
     }
 }
 
@@ -916,24 +1016,40 @@ private fun FootballIqScreen() {
 
 @Composable
 private fun SkillsScreen(onComplete: () -> Unit) {
-    var selected by rememberSaveable { mutableStateOf("التمرير") }
+    var selectedCode by rememberSaveable { mutableStateOf("ST") }
+    var selectedSkill by rememberSaveable { mutableStateOf("التحرك خلف خط الدفاع") }
     var started by rememberSaveable { mutableStateOf(false) }
-    val detail = when (selected) {
-        "التحكم" -> "تدرّب على استقبال الكرة بباطن القدم ثم توجيه اللمسة الأولى إلى مساحة آمنة. ابدأ ببطء وركز على جودة اللمسة."
-        "المراوغة" -> "استخدم تغيّر السرعة والاتجاه مع إبقاء الكرة قريبة. تدرب في مساحة آمنة وخالية من العوائق."
-        else -> "مرر إلى هدف ثابت من مسافات قصيرة، وركز على وضع القدم الثابتة ودقة التوجيه قبل زيادة المسافة."
+    val lesson = allPositionLessons.first { it.code == selectedCode }
+    LaunchedEffect(selectedCode) {
+        selectedSkill = lesson.skills.first()
+        started = false
     }
-    Page("تحديات المهارات", "اختر تحديًا فنيًا مناسبًا لمساحتك ومستواك.") {
-        listOf("التمرير", "التحكم", "المراوغة").forEach { item ->
-            Button(onClick = { selected = item; started = false }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Color(0xFF17352F))) {
-                Text(item, color = SoftWhite)
+    Page("أكاديمية المهارات حسب المركز", "كل مركز له مهاراته الفنية والتكتيكية. اختر مركزك وشاهد لاعبًا بشريًا متحركًا يوضح الفكرة.") {
+        allPositionLessons.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                pair.forEach { item ->
+                    Button(onClick = { selectedCode = item.code }, modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = if (selectedCode == item.code) Emerald else Color(0xFF17352F))) {
+                        Text(item.name, color = SoftWhite, fontSize = 10.sp)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        InfoCard("تحدي $selected", detail)
-        Button(onClick = { if (!started) { started = true } else { onComplete(); started = false } }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+        InfoCard("المركز: ${lesson.name}", "اختر مهارة واحدة وراقب الحركة قبل التطبيق العملي.")
+        lesson.skills.forEach { skill ->
+            Button(onClick = { selectedSkill = skill; started = false }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = if (selectedSkill == skill) Emerald else Panel)) {
+                Text(skill, color = SoftWhite)
+            }
+        }
+        HumanPlayerPitch(lesson.code, selectedSkill)
+        InfoCard("مفتاح تنفيذ $selectedSkill", lesson.skillCue)
+        Button(onClick = { if (!started) started = true else { onComplete(); started = false } },
+            modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
             Text(if (started) "تسجيل إكمال التحدي" else "ابدأ التحدي")
         }
-        if (started) Text("بعد المحاولة، سجّل الإكمال ثم راجع: ما الذي نجح؟ وما الذي يحتاج إلى تحسين؟", color = Gold, lineHeight = 22.sp)
+        if (started) Text("شاهد الحركة أولًا، ثم نفذها بهدوء في مساحة آمنة مناسبة، وبعدها سجّل إكمال التحدي.", color = Gold, lineHeight = 22.sp)
     }
 }
 
