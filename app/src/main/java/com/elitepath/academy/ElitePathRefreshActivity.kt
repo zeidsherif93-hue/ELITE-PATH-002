@@ -303,7 +303,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.TACTICAL -> EPTacticalLab(prefs)
                         EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, prefs, { enabled ->
                             soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
-                        }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
+                        }, { selected = EPSection.PROFILE.name }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
                     }
                 }
             }
@@ -972,7 +972,7 @@ private fun EPHealth(prefs: android.content.SharedPreferences) {
 }
 
 @Composable
-private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.content.SharedPreferences,onSoundsChange:(Boolean)->Unit,onSelect:(String)->Unit) {
+private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.content.SharedPreferences,onSoundsChange:(Boolean)->Unit,onOpenProfile:()->Unit,onSelect:(String)->Unit) {
     val view = LocalView.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("اللغة والإعدادات",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
@@ -995,6 +995,7 @@ private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.
         Divider(color = Color(0xFF2B3B42))
         Text("الملف الشخصي والخصوصية", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
         Text("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text("فتح وتعديل الملف الشخصي") }
         Text("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         Text("حول التطبيق", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
         Text("ELITE PATH • Performance Academy\\nالإصدار 1.0.0", color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
