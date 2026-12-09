@@ -292,7 +292,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
             Box(Modifier.weight(1f)) {
                 AnimatedContent(targetState = section, label = "section-transition") { activeSection ->
                     when (activeSection) {
-                        EPSection.HOME -> EPHome { selected = it.name }
+                        EPSection.HOME -> EPHome(prefs) { selected = it.name }
                         EPSection.HEALTH -> EPHealth(prefs)
                         EPSection.PROFILE -> EPProfile(prefs)
                         EPSection.TRAINING -> EPTraining()
@@ -464,8 +464,10 @@ private fun EPOpening() {
 }
 
 @Composable
-private fun EPHome(navigate: (EPSection)->Unit) {
-    val context = LocalContext.current
+private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSection)->Unit) {
+    val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+    val waterCups = if ((prefs.getString("ep_water_day", "") ?: "") == today) prefs.getInt("ep_water_cups", 0) else 0
+    val waterGoal = prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Box(Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF101B24), Color(0xFF342A16))))) {
@@ -479,6 +481,24 @@ private fun EPHome(navigate: (EPSection)->Unit) {
                 Text("PLAYER DEVELOPMENT HUB", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
                 Text("طوّر لعبك\nبالتدريب والتطبيق", color=EPText, fontSize=24.sp, fontWeight=FontWeight.Black, lineHeight=31.sp)
                 Text("خطوات واضحة. حركة مرئية. تطور متوازن.", color=EPMuted, fontSize=10.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth().clickable { navigate(EPSection.HEALTH) }, colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .4f))) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("DAILY WELLNESS", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                    Text("＋", color = EPGold, fontSize = 20.sp)
+                }
+                Text("نظامك الصحي اليوم", color = EPText, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("$waterCups / $waterGoal", color = EPGold, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        Text("أكواب مياه مسجلة اليوم", color = EPMuted, fontSize = 10.sp)
+                    }
+                    Text("تغذية • تدريب • تعافٍ", color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+                LinearProgressIndicator(progress = { (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = EPGreen, trackColor = Color(0xFF263A35))
+                Text("افتح لوحة النظام الصحي لمتابعة عاداتك وخطتك الأسبوعية ←", color = EPText, fontSize = 10.sp)
             }
         }
         Text("مسارات الأكاديمية", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
