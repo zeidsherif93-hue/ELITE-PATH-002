@@ -1330,18 +1330,16 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                         Text(step, color = EPText, fontSize = 10.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
                     }
                 }
+                if (showExtraVisual) {
+                    EPFootballSkillVisual(EPFootballSkill("التحرك بدون كرة","الوعي والتحرك","كل المراكز","خلق زاوية تمرير ومساحة","بعد التمرير تحرك إلى مساحة جديدة واظهر لزميلك بدل الوقوف."))
+                }
                 Button(
-                    onClick = {
-                        val search = Uri.encode("football coaching ${tacticalQuery.ifBlank { lessonTitle }} tactical animation tutorial")
-                        context.startActivity(Intent(context, ExerciseDemoActivity::class.java)
-                            .putExtra("exercise_title", lessonTitle)
-                            .putExtra("exercise_url", ""))
-                    },
+                    onClick = { showExtraVisual = !showExtraVisual },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48)),
                     shape = RoundedCornerShape(13.dp)
-                ) { Text("شاهد فيديوهات شرح للموقف ↗", color = EPText, fontWeight = FontWeight.Bold) }
-                Text("المشهد المتحرك داخل التطبيق رسم تكتيكي توضيحي، والفيديوهات تُعرض من نتائج YouTube؛ لا يُنشأ فيديو ذكاء اصطناعي مخصص تلقائيًا من دون خدمة توليد خارجية.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                ) { Text(if (showExtraVisual) "إخفاء المشهد الإضافي" else "اعرض مشهدًا تكتيكيًا إضافيًا", color = EPText, fontWeight = FontWeight.Bold) }
+                Text("التوصية هنا ناتجة عن قواعد تكتيكية محلية داخل التطبيق، وليست تحليلًا آليًا لفيديو مباراة أو اتصالًا بنموذج ذكاء اصطناعي.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
             }
         }
         Divider(color = Color(0xFF29443E))
@@ -1378,13 +1376,13 @@ private fun EPTraining(language: String) {
     val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(epLocalized("مكتبة القوة والحركة", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
-        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. 20 خيارًا لكل مجموعة عضلية؛ ابحث عن الحركة وافتح فيديو توضيحيًا من داخل التطبيق.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Text(epLocalized("اختر تمرينًا لعرض الجرعة وطريقة الأداء، ثم شاهد محاكاة الحركة المحلية داخل التطبيق.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
             border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
             Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text("200 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
                 Text(epLocalized("10 مجموعات عضلية • 20 تمرينًا لكل مجموعة", language), color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
-                Text(epLocalized("تختلف طريقة عرض الحركة حسب المصدر؛ روابط الفيديو التعليمية تحتاج اتصالًا بالإنترنت.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+                Text(epLocalized("المشاهد التوضيحية محفوظة داخل التطبيق ولا تحتاج إلى اتصال بالإنترنت.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
             }
         }
         EPTrainingGroups.chunked(3).forEach { row ->
@@ -1437,9 +1435,9 @@ private fun EPTraining(language: String) {
                             .putExtra("exercise_url",selected.demoUrl))
                     }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
                         shape=RoundedCornerShape(14.dp)) {
-                        Text(epLocalized("شاهد فيديو توضيحي ↗", language), color=EPText, fontWeight=FontWeight.Black)
+                        Text(epLocalized("شاهد محاكاة الحركة داخل التطبيق", language), color=EPText, fontWeight=FontWeight.Black)
                     }
-                    Text(epLocalized("يفتح نتائج فيديو تعليمية مرتبطة بالتمرين داخل التطبيق، ويحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                    Text(epLocalized("يعرض مشهدًا مرئيًا محليًا مرتبطًا بالحركة دون فتح مواقع خارجية.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
                 }
             }
         }
