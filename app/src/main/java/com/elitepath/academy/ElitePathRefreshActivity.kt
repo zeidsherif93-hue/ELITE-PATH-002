@@ -516,6 +516,15 @@ private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSectio
 }
 
 
+
+@Composable
+private fun EPTacticalLegendItem(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Text(label, color = EPMuted, fontSize = 9.sp)
+    }
+}
+
 @Composable
 private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
     val formations = listOf("4-3-3", "4-2-3-1", "4-4-2", "3-5-2")
@@ -578,10 +587,10 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
                     drawLine(movement, Offset(w*.5f,h*.72f), Offset(w*.35f,h*.42f), 3.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f,7f)))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    PitchLegendItem(own, "فريقك")
-                    PitchLegendItem(enemy, "الخصم")
-                    PitchLegendItem(pass, "تمرير")
-                    PitchLegendItem(movement, "تحرك")
+                    EPTacticalLegendItem(own, "فريقك")
+                    EPTacticalLegendItem(enemy, "الخصم")
+                    EPTacticalLegendItem(pass, "تمرير")
+                    EPTacticalLegendItem(movement, "تحرك")
                 }
             }
         }
