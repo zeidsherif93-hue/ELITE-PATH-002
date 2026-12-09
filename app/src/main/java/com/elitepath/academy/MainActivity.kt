@@ -229,8 +229,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
             }
                 AcademyGuideBubble(screen, prefs, guideReopenToken)
             }
-            SystemNavigationBar(screen) { screenName = it.name }
-        }
+            }
         if (showWelcomeTour) {
             val tourTitles = listOf("مرحبًا بك في ELITE PATH", "ابدأ بملف اللاعب", "تعلّم ثم طبّق", "تابع تطورك")
             val tourBodies = listOf(
@@ -1215,9 +1214,16 @@ internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("أدوات الأكاديمية", color = Gold, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                Text(screen.title, color = Muted, fontSize = 10.sp)
+                Text("الأكاديمية  /  ${screen.title}", color = Muted, fontSize = 10.sp)
             }
-            TextButton(onClick = { guideReopenToken++ }) { Text("دليل القسم", color = NeonMint, fontSize = 10.sp) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (screen != AcademyScreen.HOME) {
+                    TextButton(onClick = { screenName = AcademyScreen.HOME.name }) {
+                        Text("كل الأدوات", color = Gold, fontSize = 10.sp)
+                    }
+                }
+                TextButton(onClick = { guideReopenToken++ }) { Text("دليل", color = NeonMint, fontSize = 10.sp) }
+            }
         }
         Box(Modifier.weight(1f)) {
             when (screen) {
@@ -1261,15 +1267,9 @@ private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.Sh
     var visible by rememberSaveable(section.name) { mutableStateOf(false) }
     var lastHandledReopenToken by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(section.name, reopenToken) {
-        val key = "section_guide_seen_${section.name}"
         if (reopenToken > lastHandledReopenToken) {
             visible = section != AcademyScreen.HOME
             lastHandledReopenToken = reopenToken
-        } else if (section != AcademyScreen.HOME && !prefs.getBoolean(key, false)) {
-            visible = true
-            prefs.edit().putBoolean(key, true).apply()
-        } else {
-            visible = false
         }
     }
     val guide = when (section) {
