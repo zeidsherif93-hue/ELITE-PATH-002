@@ -53,4 +53,12 @@ generate_clip "cutback_cross" "LOW CROSS AND CUTBACK" 180 520 1030 420 180 520 6
 generate_clip "defend_to_attack" "DEFEND - WIN - PLAY FORWARD" 930 500 250 250 250 250 580 420 940 250
 generate_clip "attack_to_defend" "ATTACK - LOSS - RECOVER" 180 220 880 470 880 470 620 360 280 520
 
-echo "Generated $(find "$OUT" -maxdepth 1 -name '*.mp4' | wc -l) offline football learning clips in $OUT"
+count="$(find "$OUT" -maxdepth 1 -name '*.mp4' | wc -l)"
+if [[ "$count" -ne 18 ]]; then
+  echo "Expected 18 offline learning clips, found $count" >&2
+  exit 1
+fi
+for clip in "$OUT"/*.mp4; do
+  ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 "$clip" >/dev/null
+done
+echo "Verified $count playable offline football learning MP4 clips in $OUT"
