@@ -1072,7 +1072,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
     var tacticalQuery by rememberSaveable { mutableStateOf("") }
     var tacticalReview by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_review", "") ?: "") }
     var savedNotice by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
+    var showExtraVisual by rememberSaveable { mutableStateOf(false) }
     val own = Color(0xFF35D6A0)
     val enemy = Color(0xFFFF7184)
     val pass = Color(0xFFFFD166)
