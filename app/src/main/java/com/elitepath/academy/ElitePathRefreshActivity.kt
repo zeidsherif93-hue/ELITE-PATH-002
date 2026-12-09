@@ -594,7 +594,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                listOf(EPSection.HOME, EPSection.TRAINING, EPSection.TACTICAL, EPSection.POSITIONS, EPSection.PROFILE).forEach { item ->
+                listOf(EPSection.HOME, EPSection.HEALTH, EPSection.TRAINING, EPSection.SKILLS, EPSection.TACTICAL).forEach { item ->
                     val active = section == item
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
@@ -604,7 +604,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.TACTICAL -> "▦"; EPSection.POSITIONS -> "◎"; else -> "◉" },
+                            when(item) { EPSection.HOME -> "⌂"; EPSection.HEALTH -> "◇"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "◎"; else -> "▦" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp
                         )
                         Text(epLocalized(item.title, language), color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
@@ -614,7 +614,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.HEALTH, EPSection.SKILLS, EPSection.ACADEMY, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.ACADEMY)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -622,7 +622,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.HEALTH, EPSection.SKILLS, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
+                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.ACADEMY).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
