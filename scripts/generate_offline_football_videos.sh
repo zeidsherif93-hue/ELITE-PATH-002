@@ -8,6 +8,17 @@ if [[ ! -f "$FONT" ]]; then
   FONT="/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
 fi
 
+download_commons_clip() {
+  local id="$1" filename="$2"
+  local source="/tmp/elite_path_${id}.webm"
+  curl -fL --retry 3 --retry-delay 2 -A "ELITE-PATH offline academy build" \
+    "https://commons.wikimedia.org/wiki/Special:FilePath/${filename}" -o "$source"
+  ffmpeg -hide_banner -loglevel error -y -i "$source" \
+    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
+    -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k \
+    -movflags +faststart "$OUT/${id}.mp4"
+}
+
 generate_clip() {
   local id="$1" title="$2" start_x="$3" start_y="$4" end_x="$5" end_y="$6"
   local p1x="$7" p1y="$8" p2x="$9" p2y="${10}" p3x="${11}" p3y="${12}"
@@ -53,9 +64,15 @@ generate_clip "cutback_cross" "LOW CROSS AND CUTBACK" 180 520 1030 420 180 520 6
 generate_clip "defend_to_attack" "DEFEND - WIN - PLAY FORWARD" 930 500 250 250 250 250 580 420 940 250
 generate_clip "attack_to_defend" "ATTACK - LOSS - RECOVER" 180 220 880 470 880 470 620 360 280 520
 
+# Additional real-world training footage from Wikimedia Commons (CC BY-SA).
+download_commons_clip "real_training_01" "Football_training.webm"
+download_commons_clip "real_training_02" "Football_training_video.webm"
+download_commons_clip "real_training_03" "This_is_soccer.webm"
+download_commons_clip "real_training_04" "Girls_football_training.webm"
+
 count="$(find "$OUT" -maxdepth 1 -name '*.mp4' | wc -l)"
-if [[ "$count" -ne 18 ]]; then
-  echo "Expected 18 offline learning clips, found $count" >&2
+if [[ "$count" -ne 22 ]]; then
+  echo "Expected 22 offline learning clips, found $count" >&2
   exit 1
 fi
 for clip in "$OUT"/*.mp4; do
