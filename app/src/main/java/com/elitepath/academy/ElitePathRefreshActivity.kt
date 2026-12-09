@@ -1620,11 +1620,70 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
 }
 
 @Composable
+private fun EPHealthGeometryMetric(
+    title: String,
+    value: String,
+    detail: String,
+    accent: Color,
+    shapeKind: Int,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit
+) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101C22)),
+        shape = RoundedCornerShape(19.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .32f))
+    ) {
+        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Canvas(Modifier.size(42.dp)) {
+                val center = Offset(size.width/2, size.height/2)
+                val radius = size.minDimension*.38f
+                when(shapeKind % 3) {
+                    0 -> drawCircle(Brush.sweepGradient(listOf(accent, EPGold, accent)), radius, center)
+                    1 -> {
+                        val path = Path().apply {
+                            moveTo(center.x, center.y-radius)
+                            lineTo(center.x+radius, center.y)
+                            lineTo(center.x, center.y+radius)
+                            lineTo(center.x-radius, center.y)
+                            close()
+                        }
+                        drawPath(path, Brush.linearGradient(listOf(accent, EPGold)))
+                    }
+                    else -> {
+                        val path = Path()
+                        for(i in 0..5) {
+                            val angle = Math.PI/3*i-Math.PI/2
+                            val point=Offset(center.x+(kotlin.math.cos(angle)*radius).toFloat(),center.y+(kotlin.math.sin(angle)*radius).toFloat())
+                            if(i==0) path.moveTo(point.x,point.y) else path.lineTo(point.x,point.y)
+                        }
+                        path.close()
+                        drawPath(path, Brush.linearGradient(listOf(accent, EPGold)))
+                    }
+                }
+                drawCircle(Color.White.copy(alpha=.7f), 2.2.dp.toPx(), center)
+            }
+            Text(title, color = EPMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(detail, color = accent, fontSize = 8.sp, lineHeight = 12.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = onMinus, modifier = Modifier.weight(1f), contentPadding = PaddingValues(0.dp)) { Text("−", color = EPGold) }
+                Button(onClick = onPlus, modifier = Modifier.weight(1f), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) { Text("+", color = EPText) }
+            }
+        }
+    }
+}
+
+@Composable
 private fun EPHealth(prefs: android.content.SharedPreferences, language: String) {
     val dayKey = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
     var waterDay by rememberSaveable { mutableStateOf(prefs.getString("ep_water_day", "") ?: "") }
     var cups by rememberSaveable { mutableIntStateOf(if (waterDay == dayKey) prefs.getInt("ep_water_cups", 0) else 0) }
     var goal by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)) }
+    var sleepHours by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_sleep_hours", 8).coerceIn(0, 14)) }
+    var energyLevel by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_energy_level", 3).coerceIn(1, 5)) }
+    var recoveryLevel by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_recovery_level", 3).coerceIn(1, 5)) }
     LaunchedEffect(dayKey) {
         if (waterDay != dayKey) {
             waterDay = dayKey
@@ -1637,6 +1696,26 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
             Text(epLocalized("نظامك الصحي", language), color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
             Text(epLocalized("عادات يومية تساعدك على التدريب والتعافي بشكل متوازن.", language), color = EPMuted, fontSize = 11.sp)
         }
+        Text("PLAYER WELLNESS MATRIX", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+        Text("مؤشراتك اليومية", color = EPGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.Top) {
+            Box(Modifier.weight(1f)) {
+                EPHealthGeometryMetric("النوم", "$sleepHours ساعة", "سجّل مدة نومك", Color(0xFF8B9CFF), 0,
+                    { sleepHours=(sleepHours-1).coerceAtLeast(0); prefs.edit().putInt("ep_sleep_hours",sleepHours).apply() },
+                    { sleepHours=(sleepHours+1).coerceAtMost(14); prefs.edit().putInt("ep_sleep_hours",sleepHours).apply() })
+            }
+            Box(Modifier.weight(1f)) {
+                EPHealthGeometryMetric("طاقة اليوم", "$energyLevel / 5", "تقييمك الشخصي", Color(0xFFFFC857), 1,
+                    { energyLevel=(energyLevel-1).coerceAtLeast(1); prefs.edit().putInt("ep_energy_level",energyLevel).apply() },
+                    { energyLevel=(energyLevel+1).coerceAtMost(5); prefs.edit().putInt("ep_energy_level",energyLevel).apply() })
+            }
+            Box(Modifier.weight(1f)) {
+                EPHealthGeometryMetric("التعافي", "$recoveryLevel / 5", "كيف تشعر اليوم؟", Color(0xFF35D6A0), 2,
+                    { recoveryLevel=(recoveryLevel-1).coerceAtLeast(1); prefs.edit().putInt("ep_recovery_level",recoveryLevel).apply() },
+                    { recoveryLevel=(recoveryLevel+1).coerceAtMost(5); prefs.edit().putInt("ep_recovery_level",recoveryLevel).apply() })
+            }
+        }
+        Text("هذه مؤشرات متابعة ذاتية وليست قياسات طبية أو درجات أداء؛ استخدمها لملاحظة احتياجات الراحة فقط.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .35f))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(epLocalized("متابعة شرب المياه", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
