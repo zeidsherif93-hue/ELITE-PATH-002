@@ -1958,6 +1958,115 @@ private val epFootballSkills=listOf(
  EPFootballSkill("الضربات الرأسية الآمنة","الهوائيات","الدفاع، المهاجم","التوقيت والتمركز الهوائي","تعلم الأساسيات مع مدرب مؤهل فقط؛ لا تكرر ضربات الرأس ولا تتدرب عليها منفردًا.")
 )
 @Composable
+private fun EPFootballSkillVisual(skill: EPFootballSkill) {
+    val motion = rememberInfiniteTransition(label = "skill-visual-${skill.name}")
+    val phase by motion.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "skill-ball-motion"
+    )
+    val mode = when {
+        skill.name.contains("تمرير قصير") -> 0
+        skill.name.contains("طويل") || skill.name.contains("عرضيات") -> 1
+        skill.name.contains("لمسة") || skill.name.contains("استلام") -> 2
+        skill.name.contains("مراوغة") -> 3
+        skill.name.contains("تسديد") -> 4
+        skill.name.contains("دفاع") || skill.name.contains("اعتراض") -> 5
+        skill.name.contains("مسح") -> 6
+        skill.name.contains("تحرك") -> 7
+        else -> 8
+    }
+    Canvas(Modifier.fillMaxWidth().height(174.dp).clip(RoundedCornerShape(16.dp))) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF176044), Color(0xFF082B22))))
+        val line = Color.White.copy(alpha = .42f)
+        drawRoundRect(line, Offset(7.dp.toPx(), 7.dp.toPx()), androidx.compose.ui.geometry.Size(w - 14.dp.toPx(), h - 14.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(9.dp.toPx()), style = Stroke(1.dp.toPx()))
+        drawLine(line, Offset(w / 2, 7.dp.toPx()), Offset(w / 2, h - 7.dp.toPx()), 1.dp.toPx())
+        drawCircle(line, h * .15f, Offset(w / 2, h / 2), style = Stroke(1.dp.toPx()))
+        val green = Color(0xFF35D6A0)
+        val red = Color(0xFFFF7184)
+        val gold = Color(0xFFFFD166)
+        val home: List<Offset>
+        val away: List<Offset>
+        val route: List<Offset>
+        when (mode) {
+            0 -> {
+                home = listOf(Offset(.22f,.60f), Offset(.48f,.48f), Offset(.76f,.62f))
+                away = listOf(Offset(.40f,.25f), Offset(.68f,.28f))
+                route = listOf(home[0], home[1], home[2])
+            }
+            1 -> {
+                home = listOf(Offset(.12f,.72f), Offset(.40f,.55f), Offset(.68f,.38f), Offset(.88f,.22f))
+                away = listOf(Offset(.38f,.28f), Offset(.63f,.22f))
+                route = listOf(home[0], home[1], home[2], home[3])
+            }
+            2 -> {
+                home = listOf(Offset(.26f,.55f), Offset(.52f,.48f), Offset(.78f,.52f))
+                away = listOf(Offset(.50f,.24f), Offset(.73f,.27f))
+                route = listOf(home[0], home[1], home[2])
+            }
+            3 -> {
+                home = listOf(Offset(.18f,.70f), Offset(.50f,.48f), Offset(.82f,.70f))
+                away = listOf(Offset(.35f,.32f), Offset(.65f,.30f), Offset(.50f,.72f))
+                route = listOf(home[0], Offset(.36f,.53f), Offset(.58f,.38f), home[2])
+            }
+            4 -> {
+                home = listOf(Offset(.18f,.72f), Offset(.48f,.58f), Offset(.70f,.38f))
+                away = listOf(Offset(.55f,.25f), Offset(.78f,.23f))
+                route = listOf(home[0], home[1], Offset(.88f,.12f))
+            }
+            5 -> {
+                home = listOf(Offset(.18f,.58f), Offset(.38f,.68f), Offset(.60f,.61f))
+                away = listOf(Offset(.78f,.43f), Offset(.90f,.52f), Offset(.70f,.23f))
+                route = listOf(away[0], Offset(.62f,.49f), home[2])
+            }
+            6 -> {
+                home = listOf(Offset(.20f,.68f), Offset(.50f,.52f), Offset(.80f,.68f))
+                away = listOf(Offset(.34f,.28f), Offset(.66f,.28f))
+                route = listOf(home[1], Offset(.36f,.34f), Offset(.64f,.34f))
+            }
+            7 -> {
+                home = listOf(Offset(.16f,.68f), Offset(.42f,.54f), Offset(.60f,.48f), Offset(.84f,.30f))
+                away = listOf(Offset(.32f,.27f), Offset(.60f,.25f))
+                route = listOf(home[1], Offset(.53f,.30f), home[3])
+            }
+            else -> {
+                home = listOf(Offset(.20f,.65f), Offset(.45f,.50f), Offset(.72f,.34f))
+                away = listOf(Offset(.42f,.24f), Offset(.66f,.22f))
+                route = listOf(home[0], home[1], home[2])
+            }
+        }
+        for (i in 0 until route.size - 1) {
+            drawLine(gold.copy(alpha = .9f), Offset(route[i].x*w, route[i].y*h), Offset(route[i+1].x*w, route[i+1].y*h), 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())))
+        }
+        home.forEach { p ->
+            val c = Offset(p.x*w, p.y*h)
+            drawCircle(Color(0xFF06271E), 12.dp.toPx(), c)
+            drawCircle(green, 9.dp.toPx(), c)
+            drawCircle(Color.White.copy(alpha = .85f), 2.dp.toPx(), c)
+        }
+        away.forEach { p ->
+            val c = Offset(p.x*w, p.y*h)
+            drawCircle(Color(0xFF421A25), 12.dp.toPx(), c)
+            drawCircle(red, 9.dp.toPx(), c)
+        }
+        val seg = (phase * (route.size - 1)).toInt().coerceIn(0, route.size - 2)
+        val local = (phase * (route.size - 1) - seg).coerceIn(0f, 1f)
+        val a = route[seg]
+        val b = route[seg + 1]
+        val ball = Offset((a.x + (b.x-a.x)*local)*w, (a.y + (b.y-a.y)*local)*h)
+        drawCircle(Color.White, 6.dp.toPx(), ball)
+        drawCircle(Color(0xFF111820), 6.dp.toPx(), ball, style = Stroke(1.dp.toPx()))
+        if (mode == 6) {
+            drawCircle(gold.copy(alpha = .7f), 22.dp.toPx(), Offset(home[1].x*w, home[1].y*h), style = Stroke(2.dp.toPx()))
+            drawLine(gold.copy(alpha = .55f), Offset(home[1].x*w, home[1].y*h), Offset(.25f*w,.18f*h), 1.5.dp.toPx())
+            drawLine(gold.copy(alpha = .55f), Offset(home[1].x*w, home[1].y*h), Offset(.76f*w,.18f*h), 1.5.dp.toPx())
+        }
+    }
+}
+
+@Composable
 private fun EPFootballSkills(language:String) {
  val categories=listOf("الكل","التمرير","الاستلام والتحكم","المراوغة","التسديد","الدفاع والتمركز","الوعي والتحرك","الهوائيات")
  var category by rememberSaveable { mutableStateOf("الكل") }
@@ -1972,7 +2081,7 @@ private fun EPFootballSkills(language:String) {
     Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
      Text(skill.name,color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
      Text(skill.category+" • "+skill.positions,color=EPGreen,fontSize=10.sp)
-     if(selected==skill.name){Text(skill.focus,color=EPGold,fontSize=11.sp);Text(skill.practice,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)}
+     if(selected==skill.name){ EPFootballSkillVisual(skill); Text(skill.focus,color=EPGold,fontSize=11.sp);Text(skill.practice,color=EPMuted,fontSize=11.sp,lineHeight=18.sp) }
     }
    }
   }
