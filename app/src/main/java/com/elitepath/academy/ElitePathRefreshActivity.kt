@@ -20,6 +20,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -82,7 +85,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("باقي أدوات الأكاديمية"), SETTINGS("الإعدادات")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("أدوات الأكاديمية"), SETTINGS("الإعدادات")
 }
 
 private data class EPExercise(
@@ -373,7 +376,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 }
             }
             Box(Modifier.weight(1f)) {
-                AnimatedContent(targetState = section, label = "section-transition") { activeSection ->
+                AnimatedContent(targetState = section, transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(170)) }, label = "section-transition") { activeSection ->
                     when (activeSection) {
                         EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
                         EPSection.HEALTH -> EPHealth(prefs, language)
