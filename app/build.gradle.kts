@@ -19,8 +19,8 @@ android {
         applicationId = "com.aistudio.elitepath.qtzvkm"
         minSdk = 24
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.8.0"
+        versionCode = 10
+        versionName = "0.9.0"
     }
     signingConfigs {
         if (hasReleaseSigning) {
@@ -37,6 +37,9 @@ android {
             isMinifyEnabled = false
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                // Produces an installable release artifact for testing when a private release key is not configured.
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
