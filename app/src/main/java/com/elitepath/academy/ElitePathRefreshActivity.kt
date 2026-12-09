@@ -2480,7 +2480,8 @@ private val epOfflineVideoClips = listOf(
     EPVideoClip("real_training_01","تدريب كرة قدم ميداني","تدريب ميداني","لقطات تدريب ميداني حقيقية من مكتبة ويكيميديا.", "Anasskoko • CC BY-SA 4.0 • تم تحويل الملف إلى MP4."),
     EPVideoClip("real_training_02","تدريب كرة قدم بأسلوب Stop Motion","تدريب ميداني","عرض تدريبي قصير بأسلوب إيقاف الحركة.", "Norsensus Mediaforum • CC BY-SA 2.0 • تم تحويل الملف إلى MP4."),
     EPVideoClip("real_training_03","مشاهد من كرة القدم","تدريب ميداني","لقطات كرة قدم حقيقية متنوعة.", "Evworo • CC BY-SA 3.0 • تم تحويل الملف إلى MP4."),
-    EPVideoClip("real_training_04","تدريب كرة القدم الجماعي","تدريب ميداني","لقطات تدريب جماعي داخل الملعب.", "Evworo • CC BY-SA 3.0 • تم تحويل الملف إلى MP4.")
+    EPVideoClip("real_training_04","تدريب كرة القدم الجماعي","تدريب ميداني","لقطات تدريب جماعي داخل الملعب.", "Evworo • CC BY-SA 3.0 • تم تحويل الملف إلى MP4."),
+    EPVideoClip("offside_explainer","شرح قاعدة التسلل","قوانين اللعبة","شرح مرئي مبسط لقاعدة التسلل؛ التعليق الأصلي باللغة الإنجليزية.", "simpleshow foundation • CC BY 3.0 • تم تحويل الملف إلى MP4.")
 )
 
 @Composable
@@ -2488,7 +2489,7 @@ private fun EPVideoLibrary(language:String) {
     val context = LocalContext.current
     var selectedId by rememberSaveable { mutableStateOf(epOfflineVideoClips.first().id) }
     var category by rememberSaveable { mutableStateOf("الكل") }
-    val categories = listOf("الكل","التمرير","الاستلام والتحكم","المراوغة","التسديد","الدفاع","الظهير","الارتكاز","الضغط","الجناح","التحولات","تدريب ميداني")
+    val categories = listOf("الكل","التمرير","الاستلام والتحكم","المراوغة","التسديد","الدفاع","الظهير","الارتكاز","الضغط","الجناح","التحولات","تدريب ميداني","قوانين اللعبة")
     val visible = epOfflineVideoClips.filter { category == "الكل" || it.category.contains(category) || (category == "الدفاع" && it.category == "الدفاع") }
     val selected = epOfflineVideoClips.firstOrNull { it.id == selectedId } ?: epOfflineVideoClips.first()
     val videoFile = remember(selectedId) {
@@ -2507,7 +2508,7 @@ private fun EPVideoLibrary(language:String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text("ELITE PATH • OFFLINE VIDEO ACADEMY", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.3.sp)
         Text(epLocalized("مكتبة الفيديوهات التعليمية", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
-        Text("22 مقطعًا محفوظًا داخل التطبيق: رسوم تكتيكية أصلية ولقطات تدريب ميداني مرخصة. تعمل دون الحاجة إلى الإنترنت.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Text("23 مقطعًا محفوظًا داخل التطبيق: رسوم تكتيكية أصلية، ولقطات تدريب ميداني، وشرح مرئي مرخص لقانون التسلل. تعمل دون الحاجة إلى الإنترنت.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF081A17)), shape=RoundedCornerShape(20.dp), border=androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.32f))) {
             Column(Modifier.padding(10.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
                 Text(selected.title, color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
@@ -2560,7 +2561,7 @@ private fun EPVideoLibrary(language:String) {
                 }
             }
         }
-        Text("تضم المكتبة رسومًا تكتيكية متحركة ولقطات ميدانية حقيقية مرخصة. ملفات اللقطات الميدانية محوّلة إلى MP4 للاستخدام دون إنترنت. تراخيص Creative Commons: https://creativecommons.org/licenses/by-sa/4.0/ • https://creativecommons.org/licenses/by-sa/3.0/ • https://creativecommons.org/licenses/by-sa/2.0/", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+        Text("تضم المكتبة رسومًا تكتيكية متحركة ولقطات ميدانية حقيقية مرخصة. ملفات اللقطات الميدانية محوّلة إلى MP4 للاستخدام دون إنترنت. تراخيص Creative Commons: https://creativecommons.org/licenses/by-sa/4.0/ • https://creativecommons.org/licenses/by-sa/3.0/ • https://creativecommons.org/licenses/by-sa/2.0/ • https://creativecommons.org/licenses/by/3.0/", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
     }
 }
 
