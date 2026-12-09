@@ -68,7 +68,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), ACADEMY("باقي أدوات الأكاديمية"), SETTINGS("الإعدادات")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("باقي أدوات الأكاديمية"), SETTINGS("الإعدادات")
 }
 
 private data class EPExercise(
@@ -242,6 +242,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
+    EPSection.TACTICAL -> "أنشئ تشكيلتك وجرب أسلوبك في محاكاة تكتيكية تعليمية؛ النتائج ليست تحليلًا لمباراة حقيقية."
     EPSection.SETTINGS -> "يمكنك اختيار لغة الواجهة. بعض المحتوى التعليمي التفصيلي ما زال متاحًا بالعربية فقط في هذا الإصدار."
 }
 
@@ -299,6 +300,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
                         EPSection.SKILLS -> EPSkills()
                         EPSection.POSITIONS -> EPPositions()
+                        EPSection.TACTICAL -> EPTacticalLab(prefs)
                         EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, prefs, { enabled ->
                             soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
                         }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
@@ -309,13 +311,13 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
                 .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).horizontalScroll(rememberScrollState()).padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                listOf(EPSection.HOME, EPSection.HEALTH, EPSection.PROFILE, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
+                listOf(EPSection.HOME, EPSection.HEALTH, EPSection.PROFILE, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.TACTICAL, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
                     val active = section == item
                     Column(Modifier.width(76.dp).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
                         .clickable { if (soundsEnabled) rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(when(item) { EPSection.HOME -> "⌂"; EPSection.HEALTH -> "＋"; EPSection.PROFILE -> "◉"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; EPSection.ACADEMY -> "⚽"; else -> "⚙" },
+                        Text(when(item) { EPSection.HOME -> "⌂"; EPSection.HEALTH -> "＋"; EPSection.PROFILE -> "◉"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; EPSection.TACTICAL -> "▦"; EPSection.ACADEMY -> "⚽"; else -> "⚙" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp)
                         Text(epLocalized(item.title, language), color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal)
                     }
@@ -510,6 +512,113 @@ private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSectio
         EPFeatureCard("باقي أدوات الأكاديمية", "كل أقسام النسخة السابقة أصبحت مدمجة هنا: الملف، المحاكي، التكتيك، التقييم، التقارير والإنجازات.", "⚽", EPGold) { navigate(EPSection.ACADEMY) }
         EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
         Text("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+    }
+}
+
+
+@Composable
+private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
+    val formations = listOf("4-3-3", "4-2-3-1", "4-4-2", "3-5-2")
+    val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
+    var formation by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_formation", "4-3-3") ?: "4-3-3") }
+    var style by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_style", "استحواذ") ?: "استحواذ") }
+    var selectedPlayer by rememberSaveable { mutableIntStateOf(6) }
+    var shift by rememberSaveable { mutableIntStateOf(0) }
+    var report by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_report", "") ?: "") }
+    var matches by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_tactical_trials", 0)) }
+    val own = Color(0xFF35D6A0)
+    val enemy = Color(0xFFFF7184)
+    val pass = Color(0xFFFFD166)
+    val movement = Color(0xFF65B7FF)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Text("TACTICAL LAB", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Text("المعمل التكتيكي", color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text("كوّن فريقك، اختر أسلوب اللعب، وراجع قراراتك في محاكاة تعليمية مبسطة وليست مباراة فعلية.", color = EPMuted, fontSize = 11.sp, lineHeight = 18.sp)
+        Text("التشكيل", color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            formations.forEach { item -> FilterChip(selected = formation == item, onClick = { formation = item; shift = 0 }, label = { Text(item) }) }
+        }
+        Text("أسلوب اللعب", color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            styles.forEach { item -> FilterChip(selected = style == item, onClick = { style = item }, label = { Text(item) }) }
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0B3027)), shape = RoundedCornerShape(20.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, own.copy(alpha = .55f))) {
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("ملعب الخطط", color = EPText, fontWeight = FontWeight.Black)
+                    Text(formation, color = EPGold, fontWeight = FontWeight.Black)
+                }
+                Canvas(Modifier.fillMaxWidth().height(330.dp).clip(RoundedCornerShape(13.dp))) {
+                    val w = size.width
+                    val h = size.height
+                    drawRect(Color(0xFF14523D))
+                    for (i in 1..5) drawRect(Color(0xFF176047).copy(alpha = .5f), Offset(0f, h * (i - 1) / 5f), androidx.compose.ui.geometry.Size(w, h / 5f))
+                    val line = Color.White.copy(alpha = .65f)
+                    drawRect(line, Offset(8f, 8f), androidx.compose.ui.geometry.Size(w - 16f, h - 16f), style = Stroke(2.dp.toPx()))
+                    drawLine(line, Offset(8f, h / 2), Offset(w - 8f, h / 2), 2.dp.toPx())
+                    drawCircle(line, h * .10f, Offset(w / 2, h / 2), style = Stroke(2.dp.toPx()))
+                    drawRect(line, Offset(w * .25f, 8f), androidx.compose.ui.geometry.Size(w * .5f, h * .13f), style = Stroke(2.dp.toPx()))
+                    drawRect(line, Offset(w * .25f, h * .87f), androidx.compose.ui.geometry.Size(w * .5f, h * .13f), style = Stroke(2.dp.toPx()))
+                    val points = when (formation) {
+                        "4-2-3-1" -> listOf(.50f to .92f,.18f to .77f,.39f to .79f,.61f to .79f,.82f to .77f,.39f to .62f,.61f to .62f,.22f to .43f,.50f to .40f,.78f to .43f,.50f to .18f)
+                        "4-4-2" -> listOf(.50f to .92f,.18f to .76f,.39f to .78f,.61f to .78f,.82f to .76f,.18f to .53f,.39f to .53f,.61f to .53f,.82f to .53f,.37f to .29f,.63f to .29f)
+                        "3-5-2" -> listOf(.50f to .92f,.28f to .77f,.50f to .79f,.72f to .77f,.12f to .55f,.31f to .57f,.50f to .55f,.69f to .57f,.88f to .55f,.39f to .30f,.61f to .30f)
+                        else -> listOf(.50f to .92f,.18f to .76f,.39f to .78f,.61f to .78f,.82f to .76f,.28f to .55f,.50f to .57f,.72f to .55f,.18f to .30f,.50f to .27f,.82f to .30f)
+                    }
+                    points.forEachIndexed { i, p ->
+                        val x = (p.first + if (i == selectedPlayer) shift * .025f else 0f).coerceIn(.08f,.92f) * w
+                        val y = p.second * h
+                        drawCircle(own, 12.dp.toPx(), Offset(x,y))
+                        drawCircle(Color.White, 12.dp.toPx(), Offset(x,y), style = Stroke(1.2.dp.toPx()))
+                    }
+                    val foes = listOf(.5f to .08f,.18f to .22f,.39f to .20f,.61f to .20f,.82f to .22f,.25f to .39f,.5f to .38f,.75f to .39f,.18f to .62f,.5f to .64f,.82f to .62f)
+                    foes.forEach { p -> drawCircle(enemy, 9.dp.toPx(), Offset(p.first*w,p.second*h)) }
+                    drawLine(pass, Offset(w*.5f,h*.72f), Offset(w*.72f,h*.55f), 3.dp.toPx())
+                    drawLine(movement, Offset(w*.5f,h*.72f), Offset(w*.35f,h*.42f), 3.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f,7f)))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    PitchLegendItem(own, "فريقك")
+                    PitchLegendItem(enemy, "الخصم")
+                    PitchLegendItem(pass, "تمرير")
+                    PitchLegendItem(movement, "تحرك")
+                }
+            }
+        }
+        Text("تحريك اللاعب المحدد: رقم " + (selectedPlayer + 1), color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer - 1).coerceAtLeast(0); shift = 0 }, modifier = Modifier.weight(1f)) { Text("السابق") }
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer + 1).coerceAtMost(10); shift = 0 }, modifier = Modifier.weight(1f)) { Text("التالي") }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { shift = (shift - 1).coerceAtLeast(-5) }, modifier = Modifier.weight(1f)) { Text("يسارًا") }
+            OutlinedButton(onClick = { shift = (shift + 1).coerceAtMost(5) }, modifier = Modifier.weight(1f)) { Text("يمينًا") }
+        }
+        Button(onClick = {
+            prefs.edit().putString("ep_tactical_formation", formation).putString("ep_tactical_style", style)
+                .putInt("ep_tactical_shift_" + selectedPlayer, shift).apply()
+            val score = (when (formation) { "4-3-3" -> 86; "4-2-3-1" -> 88; "4-4-2" -> 82; else -> 84 }) +
+                (when (style) { "استحواذ" -> 2; "ضغط عالٍ" -> -2; "مرتدات" -> 1; else -> 0 })
+            report = "تقييم المحاكاة: " + score + "/100\\n• " +
+                (if (style == "ضغط عالٍ") "راقب المساحة خلف خط الضغط." else "حافظ على المسافات بين الخطوط.") +
+                "\\n• جرّب تدوير اللعب عند إغلاق العمق.\\n• راجع تمركز لاعب الارتكاز قبل بدء الهجمة."
+            matches += 1
+            prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
+            Text("حفظ الخطة وتشغيل محاكاة الخصم")
+        }
+        if (report.isNotBlank()) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("تقرير المدرب التكتيكي", color = EPGold, fontWeight = FontWeight.Black)
+                    Text(report, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
+                    Text("محاولاتك المسجلة: " + matches, color = EPGreen, fontSize = 10.sp)
+                    Text("تقييم قواعدي تعليمي مبسط، وليس تحليلًا حقيقيًا لمستواك أو لفيديو مباراة.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                }
+            }
+        }
+        Text("تحليل فيديو المباريات", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text("رفع التسجيل وتحليل اللقطات واستخراج مقاطع مخصصة يحتاج إلى خدمة تحليل فيديو فعلية؛ هذه الخاصية غير مفعّلة هنا، لذلك لا نعرض المحاكاة على أنها تحليل لتسجيلك.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
     }
 }
 
