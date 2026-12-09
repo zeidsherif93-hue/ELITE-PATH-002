@@ -275,8 +275,7 @@ private fun epLocalized(ar: String, lang: String): String {
         "ابحث عن فيديو تعليمي للمهارة ↗" to listOf("Find a skill tutorial ↗", "Rechercher un tutoriel ↗", "Buscar tutorial ↗", "Tutorial suchen ↗", "Pesquisar tutorial ↗"),
         "مكتبة المهارات حسب المركز" to listOf("Skills by Position", "Compétences par poste", "Habilidades por posición", "Fähigkeiten nach Position", "Habilidades por posição"),
         "مدرسة المراكز" to listOf("Position Academy", "École des postes", "Escuela de posiciones", "Positionsschule", "Escola de posições"),
-        "تم" to listOf("Done", "Terminé", "Hecho", "Fertig", "Concluído")
-
+        "تم" to listOf("Done", "Terminé", "Hecho", "Fertig", "Concluído"),
         "حارس المرمى" to listOf("Goalkeeper", "Gardien", "Portero", "Torwart", "Guarda-redes"),
         "قلب الدفاع" to listOf("Center Back", "Défenseur central", "Defensa central", "Innenverteidiger", "Defesa central"),
         "الظهير" to listOf("Full Back", "Latéral", "Lateral", "Außenverteidiger", "Lateral"),
