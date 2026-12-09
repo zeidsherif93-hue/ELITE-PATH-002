@@ -968,10 +968,6 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                         drawCircle(Color(0xFF07523E), 15.dp.toPx(), center + Offset(0f,2.dp.toPx()))
                         drawCircle(own, 13.dp.toPx(), center)
                         drawCircle(Color.White.copy(alpha=.95f), 13.dp.toPx(), center, style=Stroke(1.2.dp.toPx()))
-                        drawContext.canvas.nativeCanvas.drawText(
-                            "${index+1}", center.x, center.y+4.dp.toPx(),
-                            android.graphics.Paint().apply { color = android.graphics.Color.rgb(4,20,15); textSize = 10.dp.toPx(); textAlign = android.graphics.Paint.Align.CENTER; isFakeBoldText = true }
-                        )
                     }
                     val selected = playerPositions[selectedPlayer]
                     drawLine(
