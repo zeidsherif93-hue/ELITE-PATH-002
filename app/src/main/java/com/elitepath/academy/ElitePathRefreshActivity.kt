@@ -401,18 +401,75 @@ private fun EPExerciseMotion(name:String) {
                 val floor=size.height*.82f
                 drawLine(Color(0xFF38534B),Offset(size.width*.1f,floor),Offset(size.width*.9f,floor),2.dp.toPx())
                 val x=size.width*.5f
-                val bob=phase*13.dp.toPx()
-                val head=Offset(x,size.height*.22f+bob)
-                drawCircle(EPGold,15.dp.toPx(),head)
-                val shoulder=Offset(x,size.height*.39f+bob)
-                val hip=Offset(x,size.height*.61f+bob)
-                drawLine(EPGreen,shoulder,hip,7.dp.toPx())
-                val arm=Offset(x+(phase-.5f)*65.dp.toPx(),size.height*.49f+bob)
-                drawLine(EPText,shoulder,arm,5.dp.toPx())
-                drawLine(EPText,shoulder,Offset(x-35.dp.toPx(),size.height*.52f+bob),5.dp.toPx())
-                drawLine(EPText,hip,Offset(x-28.dp.toPx(),floor),6.dp.toPx())
-                drawLine(EPText,hip,Offset(x+28.dp.toPx(),floor),6.dp.toPx())
-                drawCircle(EPGreen.copy(alpha=.14f),size.minDimension*.32f,Offset(x,size.height*.52f),style=Stroke(2.dp.toPx()))
+                val n=name.lowercase()
+                val unit=size.minDimension
+                val line=6.dp.toPx()
+                val bob=phase*10.dp.toPx()
+                val floor=size.height*.82f
+                val floorPose=n.contains("push") || n.contains("bird") || n.contains("dead")
+                val head=if(floorPose) Offset(x-unit*.18f,size.height*.43f) else Offset(x,size.height*.22f+bob)
+                val shoulder=if(floorPose) Offset(x-unit*.03f,size.height*.49f) else Offset(x,size.height*.39f+bob)
+                val hip=if(floorPose) Offset(x+unit*.18f,size.height*.54f) else Offset(x,size.height*.61f+bob)
+                drawCircle(EPGold,unit*.045f,head)
+                drawLine(EPGreen,shoulder,hip,line)
+                drawCircle(EPGreen.copy(alpha=.14f),unit*.34f,Offset(x,size.height*.5f),style=Stroke(2.dp.toPx()))
+                when {
+                    n.contains("squat") -> {
+                        val knee=floor-unit*(.10f+.13f*phase)
+                        drawLine(EPText,hip,Offset(x-unit*.15f,knee),line)
+                        drawLine(EPText,Offset(x-unit*.15f,knee),Offset(x-unit*.18f,floor),line)
+                        drawLine(EPText,hip,Offset(x+unit*.15f,knee),line)
+                        drawLine(EPText,Offset(x+unit*.15f,knee),Offset(x+unit*.18f,floor),line)
+                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.48f),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.48f),line)
+                    }
+                    n.contains("lunge") -> {
+                        drawLine(EPText,hip,Offset(x-unit*.18f,floor-unit*.12f),line)
+                        drawLine(EPText,Offset(x-unit*.18f,floor-unit*.12f),Offset(x-unit*.24f,floor),line)
+                        drawLine(EPText,hip,Offset(x+unit*.18f,floor-unit*.22f),line)
+                        drawLine(EPText,Offset(x+unit*.18f,floor-unit*.22f),Offset(x+unit*.28f,floor),line)
+                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.5f),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.5f),line)
+                    }
+                    n.contains("bridge") -> {
+                        val lift=phase*unit*.12f
+                        drawLine(EPText,hip,Offset(x-unit*.15f,floor-unit*.12f-lift),line)
+                        drawLine(EPText,Offset(x-unit*.15f,floor-unit*.12f-lift),Offset(x-unit*.24f,floor),line)
+                        drawLine(EPText,hip,Offset(x+unit*.15f,floor-unit*.12f-lift),line)
+                        drawLine(EPText,Offset(x+unit*.15f,floor-unit*.12f-lift),Offset(x+unit*.24f,floor),line)
+                    }
+                    n.contains("bird") -> {
+                        drawLine(EPText,shoulder,Offset(x-unit*.27f,size.height*.5f),line)
+                        drawLine(EPText,hip,Offset(x+unit*.32f,size.height*.53f),line)
+                        drawLine(EPText,hip,Offset(x-unit*.23f,size.height*.67f),line)
+                    }
+                    n.contains("dead") -> {
+                        drawLine(EPText,shoulder,Offset(x-unit*.18f,size.height*.38f),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.18f,size.height*.38f),line)
+                        drawLine(EPText,hip,Offset(x-unit*.10f,size.height*.70f),line)
+                        drawLine(EPText,hip,Offset(x+unit*.10f,size.height*.70f),line)
+                    }
+                    n.contains("push") -> {
+                        drawLine(EPText,shoulder,Offset(x-unit*.13f,size.height*.67f),line)
+                        drawLine(EPText,Offset(x-unit*.13f,size.height*.67f),Offset(x-unit*.25f,floor),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.13f,size.height*.67f),line)
+                        drawLine(EPText,Offset(x+unit*.13f,size.height*.67f),Offset(x+unit*.25f,floor),line)
+                        drawLine(EPText,hip,Offset(x+unit*.36f,size.height*.56f),line)
+                    }
+                    n.contains("اتزان") -> {
+                        drawLine(EPText,shoulder,Offset(x-unit*.20f,size.height*.48f),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.20f,size.height*.48f),line)
+                        drawLine(EPText,hip,Offset(x-unit*.18f,floor),line)
+                        drawLine(EPText,hip,Offset(x+unit*.22f,floor-unit*.23f*phase),line)
+                    }
+                    else -> {
+                        val heel=floor-unit*.09f*phase
+                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.5f-bob),line)
+                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.5f+bob),line)
+                        drawLine(EPText,hip,Offset(x-unit*.14f,heel),line)
+                        drawLine(EPText,hip,Offset(x+unit*.14f,heel),line)
+                    }
+                }
             }
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text("ANIMATED MOVEMENT GUIDE",color=EPGreen,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
