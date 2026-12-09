@@ -1332,18 +1332,35 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
         )
         val normalizedQuery = tacticalQuery.trim().lowercase()
         val lessonTitle = when {
-            normalizedQuery.contains("حارس") || normalizedQuery.contains("مرمى") -> "الخروج بالكرة كحارس مرمى"
-            normalizedQuery.contains("مدافع") || normalizedQuery.contains("ظهير") || normalizedQuery.contains("واحد ضد واحد") -> "الدفاع المواجه وإغلاق المسار"
-            normalizedQuery.contains("وسط") || normalizedQuery.contains("ارتكاز") -> "الاستلام وحماية الكرة كلاعب وسط"
+            normalizedQuery.contains("حارس") || normalizedQuery.contains("مرمى") -> "بناء اللعب والخروج بالكرة كحارس"
+            normalizedQuery.contains("ظهير") || normalizedQuery.contains("fullback") -> "توقيت تقدم الظهير والتغطية خلفه"
+            normalizedQuery.contains("ارتكاز") || normalizedQuery.contains("رقم 6") || normalizedQuery.contains("#6") -> "دور لاعب الارتكاز في حماية العمق"
+            normalizedQuery.contains("قلب الدفاع") || normalizedQuery.contains("مدافع") -> "تنظيم خط الدفاع والتغطية"
+            normalizedQuery.contains("جناح") || normalizedQuery.contains("winger") -> "عزل الجناح واحد ضد واحد والتحرك القطري"
+            normalizedQuery.contains("مهاجم") || normalizedQuery.contains("striker") -> "توقيت تحرك المهاجم داخل منطقة الجزاء"
+            normalizedQuery.contains("عرضية") || normalizedQuery.contains("cross") -> "اختيار توقيت ونوع العرضية"
+            normalizedQuery.contains("تسلل") || normalizedQuery.contains("offside") -> "قراءة خط التسلل وتوقيت الانطلاق"
+            normalizedQuery.contains("تحول") || normalizedQuery.contains("مرتدة") -> "التحول السريع بين الدفاع والهجوم"
+            normalizedQuery.contains("ضغط") -> "إشارات الضغط الجماعي وإغلاق زوايا التمرير"
+            normalizedQuery.contains("استحواذ") || normalizedQuery.contains("بناء اللعب") -> "بناء اللعب وصناعة مثلثات التمرير"
+            normalizedQuery.contains("وسط") -> "الاستلام وحماية الكرة كلاعب وسط"
             normalizedQuery.contains("حافظ") || normalizedQuery.contains("حماية") || normalizedQuery.contains("استلام") || normalizedQuery.contains("كرة") -> "حماية الكرة قبل وأثناء الاستلام"
             normalizedQuery.contains("مسح") -> "المسح البصري والاستلام المفتوح"
             normalizedQuery.contains("تمرير") || normalizedQuery.contains("باص") -> "التمرير تحت الضغط"
-            normalizedQuery.contains("ضغط") -> "الخروج من الضغط وصناعة زاوية دعم"
             else -> "المبدأ التكتيكي: اقرأ المساحة قبل القرار"
         }
         val lessonSteps = when {
             lessonTitle.contains("حارس") -> listOf("افحص مواقع زملائك قبل وصول الكرة.", "افتح جسمك نحو الجهة التي تريد اللعب إليها.", "اختر تمريرة قصيرة آمنة إذا كان الخصم يغلق المسار الطويل.")
-            lessonTitle.contains("الدفاع") -> listOf("اقترب بخطوات متزنة ولا تندفع.", "وجّه المهاجم بعيدًا عن العمق.", "انتظر اللمسة الثقيلة وتأكد من وجود تغطية خلفك.")
+            lessonTitle.contains("الظهير") -> listOf("راقب موقع الجناح ولا تتقدم في اللحظة نفسها معه إلى المساحة ذاتها.", "تحرك على الطرف أو إلى نصف المساحة حسب مكان الكرة.", "اتفق مع قلب الدفاع أو لاعب الارتكاز على من يغطي المساحة خلفك.")
+            lessonTitle.contains("الارتكاز") -> listOf("تمركز أمام قلبي الدفاع وابقَ قابلًا للتمرير.", "راقب المساحة خلف خط الوسط قبل التحرك نحو الكرة.", "بعد الاستلام العب للأمام إذا كان المسار آمنًا، وإلا أعد تدوير اللعب.")
+            lessonTitle.contains("خط الدفاع") -> listOf("تحرك كوحدة مع زملائك وحافظ على مسافات قابلة للتغطية.", "راقب المهاجم والكرة معًا ولا تنجذب خارج مركزك بلا تغطية.", "تواصل مع الظهير والارتكاز عند تقدم أحدهما.")
+            lessonTitle.contains("الجناح") -> listOf("افحص وضع المدافع والمساحة خلفه قبل استلام الكرة.", "غيّر السرعة أو الاتجاه لكسب مساحة بدل المراوغة بلا هدف.", "اختر بين التقدم للخط أو الدخول للعمق حسب تمركز الظهير والمهاجم.")
+            lessonTitle.contains("المهاجم") -> listOf("راقب كتف المدافع وحدد المساحة بينه وبين زميله.", "غيّر توقيت انطلاقك ولا تقف على خط واحد مع المدافعين.", "تحرك نحو القائم القريب أو البعيد بحسب اتجاه الكرة ومكان زملائك.")
+            lessonTitle.contains("العرضية") -> listOf("ارفع رأسك قبل إرسال الكرة وحدد حركة زملائك.", "اختر عرضية أرضية أو مرتفعة وفق المساحة ومواقع المدافعين.", "لا ترسل الكرة لمجرد وجودك على الطرف؛ احتفظ بها إذا لم يوجد خيار واضح.")
+            lessonTitle.contains("التسلل") -> listOf("راقب آخر مدافع لحظة لعب زميلك للكرة.", "ابدأ الانطلاق بعد قراءة توقيت التمريرة لا قبلها.", "إذا لم تتضح المساحة، ابقَ متاحًا للتمرير القصير بدل المخاطرة.")
+            lessonTitle.contains("التحول") -> listOf("بعد استرجاع الكرة انظر للأمام أولًا قبل اتخاذ القرار.", "استغل المساحة المفتوحة بتمريرة آمنة أو حمل الكرة عند توفرها.", "عند فقد الكرة ارجع للعمق وأغلق أخطر مسار تمرير.")
+            lessonTitle.contains("الضغط") -> listOf("ابدأ الضغط عند لمسة سيئة أو تمريرة بطيئة أو استلام المنافس وظهره للملعب.", "أغلق زاوية التمرير القريبة بجسمك ولا تندفع وحدك.", "تحرك زملاؤك معك لتقليل الخيارات خلف حامل الكرة.")
+            lessonTitle.contains("بناء اللعب") -> listOf("اصنع مثلث دعم حول حامل الكرة.", "بدّل جهة اللعب عندما يتركز ضغط المنافس في طرف واحد.", "حافظ على لاعب دعم خلف الكرة لتأمين الاستحواذ.")
             lessonTitle.contains("كلاعب وسط") -> listOf("افحص كتفك قبل وصول الكرة لتعرف مكان المنافس.", "استقبل بجسم جانبي وبالقدم البعيدة عن الضغط.", "احمِ الكرة بجسمك دون دفع، ثم استدر إلى المساحة أو مرر للخيار الآمن.")
             lessonTitle.contains("حماية") -> listOf("امسح كتفك قبل الاستلام لتعرف مكان الضغط.", "استقبل بالقدم البعيدة واجعل جسمك بين المنافس والكرة.", "استخدم لمسة قصيرة إلى المساحة أو مرر للخيار الآمن.")
             lessonTitle.contains("المسح") -> listOf("انظر حولك قبل وصول الكرة ومرة أخرى أثناء تحركها.", "استقبل بجسم جانبي لتظهر لك خيارات أمامية وخلفية.", "اتخذ القرار قبل اللمسة الأولى متى أمكن.")
@@ -1376,7 +1393,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48)),
                     shape = RoundedCornerShape(13.dp)
                 ) { Text(if (showExtraVisual) "إخفاء المشهد الإضافي" else "اعرض مشهدًا تكتيكيًا إضافيًا", color = EPText, fontWeight = FontWeight.Bold) }
-                Text("التوصية هنا ناتجة عن قواعد تكتيكية محلية داخل التطبيق، وليست تحليلًا آليًا لفيديو مباراة أو اتصالًا بنموذج ذكاء اصطناعي.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                Text("مساعد تكتيكي محلي يعمل بمحرك قواعد خبير يختار التوجيهات وفق المركز والموقف. لا يحلل فيديو مباراة تلقائيًا ولا يحتاج إلى اتصال خارجي.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
             }
         }
         Divider(color = Color(0xFF29443E))
