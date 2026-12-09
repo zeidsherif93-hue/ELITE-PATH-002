@@ -85,7 +85,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), SETTINGS("الإعدادات")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), MANAGER("الإدارة والتقارير"), SETTINGS("الإعدادات")
 }
 
 private data class EPExercise(
@@ -593,6 +593,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
     EPSection.TACTICAL -> "حرّك اللاعبين على الملعب، وجرّب شكل الفريق ومسارات التمرير والتحولات. المحاكاة تعليمية وليست تحليلًا آليًا لمباراة حقيقية."
+    EPSection.MANAGER -> "سجّل جلساتك وراجع تقرير تطورك الفني والبدني والتكتيكي بمرور الوقت."
     EPSection.SETTINGS -> "خصص مظهر الأكاديمية، وأدر تذكيرات التدريب والإشعارات."
 }
 
@@ -662,6 +663,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.SKILLS -> EPFootballSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
+                        EPSection.MANAGER -> EPManagerReports(prefs, language)
                         EPSection.SETTINGS -> EPSettings(prefs, themeMode, soundsEnabled,
                             onThemeChange = { themeMode = it; prefs.edit().putString("ep_theme_mode", it).apply() },
                             onSoundsChange = { soundsEnabled = it; prefs.edit().putBoolean("ep_sounds", it).apply() })
@@ -696,7 +698,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -704,7 +706,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.SETTINGS).forEach { item ->
+                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
@@ -2063,6 +2065,72 @@ private fun EPFootballSkillVisual(skill: EPFootballSkill) {
             drawLine(gold.copy(alpha = .55f), Offset(home[1].x*w, home[1].y*h), Offset(.25f*w,.18f*h), 1.5.dp.toPx())
             drawLine(gold.copy(alpha = .55f), Offset(home[1].x*w, home[1].y*h), Offset(.76f*w,.18f*h), 1.5.dp.toPx())
         }
+    }
+}
+
+@Composable
+private fun EPManagerReports(prefs: android.content.SharedPreferences, language: String) {
+    val dimensions = listOf(
+        "التمرير" to "ep_eval_passing",
+        "الاستلام والتحكم" to "ep_eval_control",
+        "الدفاع والتمركز" to "ep_eval_defending",
+        "الوعي التكتيكي" to "ep_eval_tactics",
+        "التحرك بدون كرة" to "ep_eval_movement",
+        "اللياقة والتعافي" to "ep_eval_fitness"
+    )
+    val values = remember {
+        mutableStateListOf<Float>().apply {
+            dimensions.forEach { (_, key) -> add(prefs.getInt(key, 5).coerceIn(1, 10).toFloat()) }
+        }
+    }
+    var sessionTitle by rememberSaveable { mutableStateOf(prefs.getString("ep_manager_last_session", "") ?: "") }
+    var sessionNotes by rememberSaveable { mutableStateOf(prefs.getString("ep_manager_notes", "") ?: "") }
+    var saved by rememberSaveable { mutableStateOf(false) }
+    val average = values.average().toFloat()
+    val date = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date())
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("إدارة اللاعب والتقارير", color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text("PLAYER DEVELOPMENT • سجل الأداء ومراجعة التقدم", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF10251F)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.35f))) {
+            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("تقرير الأداء الحالي", color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                Text(String.format(java.util.Locale.US, "%.1f / 10", average), color = EPText, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                Text("متوسط تقديري لمراجعتك الذاتية، وليس حكمًا احترافيًا أو تشخيصًا لقدرتك.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color(0xFF263B36))) {
+                    Box(Modifier.fillMaxWidth((average / 10f).coerceIn(0f,1f)).fillMaxHeight().background(Brush.horizontalGradient(listOf(EPGreen, EPGold))))
+                }
+            }
+        }
+        Text("مراجعة الجوانب الفنية", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        dimensions.forEachIndexed { index, item ->
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(15.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(item.first, color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(values[index].toInt().toString() + "/10", color = EPGold, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                    }
+                    Slider(value = values[index], onValueChange = { values[index] = it; saved = false }, valueRange = 1f..10f, steps = 8, colors = SliderDefaults.colors(thumbColor = EPGold, activeTrackColor = EPGreen))
+                }
+            }
+        }
+        Text("سجل آخر جلسة تدريب", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(value = sessionTitle, onValueChange = { sessionTitle = it; saved = false }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نوع الجلسة أو هدفها") })
+        OutlinedTextField(value = sessionNotes, onValueChange = { sessionNotes = it; saved = false }, modifier = Modifier.fillMaxWidth(), minLines = 3, label = { Text("ملاحظاتك: ما الذي تحسن؟ وما الذي يحتاج مراجعة؟") })
+        Button(onClick = {
+            val edit = prefs.edit()
+            dimensions.forEachIndexed { index, item -> edit.putInt(item.second, values[index].toInt()) }
+            edit.putString("ep_manager_last_session", sessionTitle.trim())
+            edit.putString("ep_manager_notes", sessionNotes.trim())
+            edit.putString("ep_manager_report_date", date)
+            edit.apply()
+            saved = true
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
+            Text("حفظ التقرير على الجهاز", color = EPText, fontWeight = FontWeight.Bold)
+        }
+        if (saved) Text("تم حفظ تقريرك بتاريخ $date", color = EPGreen, fontSize = 11.sp)
+        val previousDate = prefs.getString("ep_manager_report_date", "") ?: ""
+        if (!saved && previousDate.isNotBlank()) Text("آخر تقرير محفوظ: $previousDate", color = EPMuted, fontSize = 10.sp)
+        Text("استخدم التقييم لملاحظة التغير مع الوقت، واطلب ملاحظات مدربك عند توفره. لا تقارن درجاتك بلاعبين آخرين ولا تجعل الرقم هدفًا بحد ذاته.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
     }
 }
 
