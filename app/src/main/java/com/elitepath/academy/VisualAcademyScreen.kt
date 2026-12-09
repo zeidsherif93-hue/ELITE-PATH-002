@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -242,6 +243,21 @@ private fun AnimatedTacticalPitch(lesson: Int) {
             drawRect(line, Offset(w * .84f, h * .27f), Size(w * .16f, h * .46f), style = Stroke(width = 1.1.dp.toPx()))
             drawRect(line.copy(alpha = .4f), Offset(0f, h * .39f), Size(w * .055f, h * .22f), style = Stroke(width = 1.dp.toPx()))
             drawRect(line.copy(alpha = .4f), Offset(w * .945f, h * .39f), Size(w * .055f, h * .22f), style = Stroke(width = 1.dp.toPx()))
+            val avatarScale = (w / 360f).coerceIn(.72f, 1.15f)
+            fun humanPlayer(p: Offset, shirt: Color, opacity: Float = 1f) {
+                val skin = Color(0xFFB97854).copy(alpha = opacity)
+                val shorts = Color(0xFF17212A).copy(alpha = opacity)
+                drawCircle(skin, 5.2f * avatarScale, Offset(p.x, p.y - 15f * avatarScale))
+                drawCircle(Color(0xFF241B18).copy(alpha = opacity), 5.2f * avatarScale, Offset(p.x, p.y - 17f * avatarScale))
+                drawRoundRect(shirt.copy(alpha = opacity), Offset(p.x - 6f * avatarScale, p.y - 9f * avatarScale),
+                    Size(12f * avatarScale, 15f * avatarScale), CornerRadius(4f * avatarScale))
+                drawLine(skin, Offset(p.x - 5f * avatarScale, p.y - 7f * avatarScale), Offset(p.x - 10f * avatarScale, p.y + 3f * avatarScale), 3f * avatarScale)
+                drawLine(skin, Offset(p.x + 5f * avatarScale, p.y - 7f * avatarScale), Offset(p.x + 10f * avatarScale, p.y + 3f * avatarScale), 3f * avatarScale)
+                drawLine(shorts, Offset(p.x - 3f * avatarScale, p.y + 5f * avatarScale), Offset(p.x - 5f * avatarScale, p.y + 17f * avatarScale), 3.5f * avatarScale)
+                drawLine(shorts, Offset(p.x + 3f * avatarScale, p.y + 5f * avatarScale), Offset(p.x + 5f * avatarScale, p.y + 17f * avatarScale), 3.5f * avatarScale)
+                drawLine(Color.Black.copy(alpha = opacity), Offset(p.x - 5f * avatarScale, p.y + 17f * avatarScale), Offset(p.x - 10f * avatarScale, p.y + 18f * avatarScale), 3f * avatarScale)
+                drawLine(Color.Black.copy(alpha = opacity), Offset(p.x + 5f * avatarScale, p.y + 17f * avatarScale), Offset(p.x + 10f * avatarScale, p.y + 18f * avatarScale), 3f * avatarScale)
+            }
             val start = Offset(w * .31f, h * .56f)
             val moving = when (lesson) {
                 0 -> Offset(w * (.46f + phase * .14f), h * (.52f - phase * .13f))
@@ -262,12 +278,14 @@ private fun AnimatedTacticalPitch(lesson: Int) {
             }
             drawPath(route, LabGold.copy(alpha = .95f), style = Stroke(width = 2.6.dp.toPx()))
             drawLine(LabBlue.copy(alpha = .75f), Offset(w * .68f, h * .24f), target, 1.5.dp.toPx())
-            listOf(Offset(w * .68f, h * .24f), Offset(w * .57f, h * .74f)).forEach { drawCircle(LabBlue, 8.dp.toPx(), it) }
-            listOf(Offset(w * .53f, h * .39f), Offset(w * .79f, h * .63f)).forEach { drawCircle(LabRed, 8.dp.toPx(), it) }
-            drawCircle(LabMint.copy(alpha = .18f), 17.dp.toPx(), start)
-            drawCircle(LabMint, 8.dp.toPx(), start)
-            drawCircle(LabMint.copy(alpha = .2f), 20.dp.toPx(), moving)
-            drawCircle(LabMint, 8.dp.toPx(), moving)
+            humanPlayer(Offset(w * .68f, h * .24f), LabBlue, .95f)
+            humanPlayer(Offset(w * .57f, h * .74f), LabBlue, .95f)
+            humanPlayer(Offset(w * .53f, h * .39f), LabRed, .95f)
+            humanPlayer(Offset(w * .79f, h * .63f), LabRed, .95f)
+            drawCircle(LabMint.copy(alpha = .14f), 20.dp.toPx(), start)
+            humanPlayer(start, LabMint, .38f)
+            drawCircle(LabMint.copy(alpha = .18f), 22.dp.toPx(), moving)
+            humanPlayer(moving, LabMint, 1f)
             drawCircle(Color.White, 4.dp.toPx(), Offset(w * (.35f + phase * .29f), h * (.55f - phase * .13f)))
         }
         Row(Modifier.align(Alignment.TopStart).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
