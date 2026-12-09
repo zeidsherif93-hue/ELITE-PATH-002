@@ -1023,6 +1023,44 @@ private fun EPTacticalLegendItem(color: Color, label: String) {
 }
 
 @Composable
+private fun EPTacticalSearchVisual(title: String) {
+    val motion = rememberInfiniteTransition(label = "tactical-search-motion")
+    val phase by motion.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "ball-path"
+    )
+    Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(15.dp))) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF176044), Color(0xFF0B342A))))
+        val line = Color.White.copy(alpha = .55f)
+        drawRoundRect(line, Offset(7.dp.toPx(),7.dp.toPx()), androidx.compose.ui.geometry.Size(w-14.dp.toPx(),h-14.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()), style = Stroke(1.2.dp.toPx()))
+        drawLine(line, Offset(w/2,7.dp.toPx()), Offset(w/2,h-7.dp.toPx()), 1.dp.toPx())
+        drawCircle(line, h*.19f, Offset(w/2,h/2), style = Stroke(1.dp.toPx()))
+        val home = listOf(Offset(.18f,.72f),Offset(.34f,.58f),Offset(.49f,.68f),Offset(.66f,.48f),Offset(.82f,.34f))
+        val away = listOf(Offset(.25f,.28f),Offset(.44f,.36f),Offset(.60f,.25f),Offset(.76f,.62f))
+        home.forEachIndexed { i,p ->
+            val center=Offset(p.x*w,p.y*h)
+            drawCircle(Color(0xFF08271E),12.dp.toPx(),center)
+            drawCircle(Color(0xFF35D6A0),9.dp.toPx(),center)
+            drawCircle(Color.White.copy(alpha=.8f),2.dp.toPx(),center)
+        }
+        away.forEach { p ->
+            val center=Offset(p.x*w,p.y*h)
+            drawCircle(Color(0xFF4B1826),12.dp.toPx(),center)
+            drawCircle(Color(0xFFFF7184),9.dp.toPx(),center)
+        }
+        val start=Offset(w*.34f,h*.58f)
+        val finish=Offset(w*.66f,h*.48f)
+        drawLine(Color(0xFFFFD166).copy(alpha=.8f),start,finish,2.dp.toPx(),pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(),5.dp.toPx())))
+        val ball=Offset(start.x+(finish.x-start.x)*phase,start.y+(finish.y-start.y)*phase)
+        drawCircle(Color.White,5.dp.toPx(),ball)
+        drawCircle(Color(0xFF101619),5.dp.toPx(),ball,style=Stroke(1.dp.toPx()))
+    }
+}
+
+@Composable
 internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
     val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
     val scenarios = listOf("ضغط عالٍ", "كتلة دفاعية منخفضة", "تحول هجومي سريع")
@@ -1036,8 +1074,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
     var selectedPlayer by rememberSaveable { mutableIntStateOf(6) }
     var report by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_report", "") ?: "") }
     var matches by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_tactical_trials", 0)) }
-    var scenario by rememberSaveable { mutableIntStateOf(0) }
-    var response by rememberSaveable { mutableStateOf("تمرير سريع") }
+    var tacticalQuery by rememberSaveable { mutableStateOf("") }
     var videoBusy by rememberSaveable { mutableStateOf(false) }
     var videoReport by rememberSaveable { mutableStateOf("") }
     var savedNotice by rememberSaveable { mutableStateOf(false) }
@@ -1222,64 +1259,71 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                 FilterChip(selected = style == item, onClick = { style = item; prefs.edit().putString("ep_tactical_style", item).apply() }, label = { Text(epLocalized(item, language)) })
             }
         }
-        Text(epLocalized("موقف المباراة", language), color = EPGold, fontWeight = FontWeight.Bold)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(epLocalized(label, language)) }) }
-        }
-        Text(epLocalized("قرارك في هذا الموقف", language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            responses.forEach { option ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (response == option) Color(0xFF173B30) else EPPanel)
-                        .clickable { response = option }.padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(selected = response == option, onClick = { response = option })
-                    Text(epLocalized(option, language), color = EPText, fontSize = 11.sp)
-                }
-            }
-        }
-        Button(
-            onClick = {
-                prefs.edit().putString("ep_tactical_style", style).apply()
-                val fit = when (scenario) {
-                    0 -> when (response) { "تمرير سريع" -> 24; "تغيير جهة اللعب" -> 21; "تمريرة بينية" -> 12; "احتفاظ بالكرة" -> 4; else -> 10 }
-                    1 -> when (response) { "تغيير جهة اللعب" -> 25; "تمريرة بينية" -> 22; "تمرير سريع" -> 17; "احتفاظ بالكرة" -> 8; else -> 5 }
-                    else -> when (response) { "تراجع وتغطية" -> 25; "تمرير سريع" -> 18; "تغيير جهة اللعب" -> 14; "تمريرة بينية" -> 8; else -> 4 }
-                }
-                val styleFit = when (style) {
-                    "استحواذ" -> if (scenario == 1) 18 else 13
-                    "ضغط عالٍ" -> if (scenario == 0) 19 else 9
-                    "مرتدات" -> if (scenario == 2) 19 else 12
-                    else -> 15
-                }
-                val score = (45 + fit + styleFit).coerceIn(35, 96)
-                val advice = when {
-                    score >= 85 -> "قرار مناسب للموقف. حافظ على دعم اللاعب صاحب الكرة وخيار التمرير الآمن."
-                    score >= 70 -> "قرار جيد، لكن راقب المساحة خلف خطك قبل تنفيذ الحركة."
-                    else -> "راجع قراءة الموقف: لا تختَر الحل قبل ملاحظة ضغط الخصم والمساحة المتاحة."
-                }
-                val opponent = when (scenario) {
-                    0 -> "الخصم يغلق العمق ويضغط على أول استلام."
-                    1 -> "الخصم يحافظ على تكتله ويترك الطرف للمراقبة."
-                    else -> "الخصم يحاول استغلال المساحة خلف الكرة."
-                }
-                report = "الموقف: " + scenarios[scenario] + "\nأسلوب اللعب: " + style + "\nقرارك: " + response + "\nالنتيجة: " + score + "/100\n" + advice + "\nرد فعل الخصم: " + opponent +
-                    "\nتذكير: هذه نتيجة محاكاة قواعدية تعليمية وليست مباراة فعلية أو تحليلًا آليًا لمستواك."
-                matches += 1
-                prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
-            },
+        Text("TACTICAL SCENARIO SEARCH", color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+        Text("ابحث عن الموقف الذي تريد تعلّمه", color = EPText, fontSize = 17.sp, fontWeight = FontWeight.Black)
+        Text("اكتب مثلًا: كيف أحافظ على الكرة عند الاستلام؟ أو كيف يدافع الظهير واحد ضد واحد؟", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        OutlinedTextField(
+            value = tacticalQuery,
+            onValueChange = { tacticalQuery = it },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))
-        ) { Text(epLocalized("حلّل قرارك واحفظ التقرير", language)) }
-        if (report.isNotBlank()) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(epLocalized("تقرير المدرب التكتيكي", language), color = EPGold, fontWeight = FontWeight.Black)
-                    Text(report, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
-                    Text(epLocalized("محاولاتك المسجلة: ", language) + matches, color = EPGreen, fontSize = 10.sp)
-                    Text(epLocalized("التقييم قواعدي تعليمي مبسط؛ لا يحاكي حركة مباراة كاملة ولا يقيس مستواك الحقيقي.", language), color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+            singleLine = true,
+            placeholder = { Text("اكتب الموقف أو المهارة التكتيكية…", color = EPMuted) },
+            leadingIcon = { Text("⌕", color = EPGold, fontSize = 22.sp) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = EPGreen,
+                unfocusedBorderColor = Color(0xFF365148),
+                focusedTextColor = EPText,
+                unfocusedTextColor = EPText,
+                cursorColor = EPGold
+            )
+        )
+        val normalizedQuery = tacticalQuery.trim().lowercase()
+        val lessonTitle = when {
+            normalizedQuery.contains("حارس") || normalizedQuery.contains("مرمى") -> "الخروج بالكرة كحارس مرمى"
+            normalizedQuery.contains("مدافع") || normalizedQuery.contains("ظهير") || normalizedQuery.contains("واحد ضد واحد") -> "الدفاع المواجه وإغلاق المسار"
+            normalizedQuery.contains("حافظ") || normalizedQuery.contains("حماية") || normalizedQuery.contains("استلام") || normalizedQuery.contains("كرة") -> "حماية الكرة قبل وأثناء الاستلام"
+            normalizedQuery.contains("وسط") || normalizedQuery.contains("ارتكاز") || normalizedQuery.contains("مسح") -> "المسح البصري والاستلام المفتوح"
+            normalizedQuery.contains("تمرير") || normalizedQuery.contains("باص") -> "التمرير تحت الضغط"
+            normalizedQuery.contains("ضغط") -> "الخروج من الضغط وصناعة زاوية دعم"
+            else -> "المبدأ التكتيكي: اقرأ المساحة قبل القرار"
+        }
+        val lessonSteps = when {
+            lessonTitle.contains("حارس") -> listOf("افحص مواقع زملائك قبل وصول الكرة.", "افتح جسمك نحو الجهة التي تريد اللعب إليها.", "اختر تمريرة قصيرة آمنة إذا كان الخصم يغلق المسار الطويل.")
+            lessonTitle.contains("الدفاع") -> listOf("اقترب بخطوات متزنة ولا تندفع.", "وجّه المهاجم بعيدًا عن العمق.", "انتظر اللمسة الثقيلة وتأكد من وجود تغطية خلفك.")
+            lessonTitle.contains("حماية") -> listOf("امسح كتفك قبل الاستلام لتعرف مكان الضغط.", "استقبل بالقدم البعيدة واجعل جسمك بين المنافس والكرة.", "استخدم لمسة قصيرة إلى المساحة أو مرر للخيار الآمن.")
+            lessonTitle.contains("المسح") -> listOf("انظر حولك قبل وصول الكرة ومرة أخرى أثناء تحركها.", "استقبل بجسم جانبي لتظهر لك خيارات أمامية وخلفية.", "اتخذ القرار قبل اللمسة الأولى متى أمكن.")
+            lessonTitle.contains("التمرير") -> listOf("افحص المساحة وخط التمرير قبل الاستلام.", "ثبّت قدم الارتكاز ووجّه جسمك نحو الهدف.", "اختر وزن تمريرة يناسب سرعة زميلك والمسافة.")
+            else -> listOf("ارفع رأسك وحدد موقع الكرة والزملاء والمنافسين.", "ابحث عن مساحة حرة خارج ظل ضغط الخصم.", "اختر أبسط حل يحافظ على استحواذ فريقك.")
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D1D23)),
+            shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha=.38f))) {
+            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("ANIMATED TACTICAL BREAKDOWN", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("VISUAL", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black)
                 }
+                Text(lessonTitle, color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                EPTacticalSearchVisual(lessonTitle)
+                lessonSteps.forEachIndexed { index, step ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                        Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF1C5C48)), contentAlignment = Alignment.Center) {
+                            Text("${index+1}", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        }
+                        Text(step, color = EPText, fontSize = 10.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+                    }
+                }
+                Button(
+                    onClick = {
+                        val search = Uri.encode("football coaching ${tacticalQuery.ifBlank { lessonTitle }} tactical animation tutorial")
+                        context.startActivity(Intent(context, ExerciseDemoActivity::class.java)
+                            .putExtra("exercise_title", lessonTitle)
+                            .putExtra("exercise_url", "https://www.youtube.com/results?search_query=$search"))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48)),
+                    shape = RoundedCornerShape(13.dp)
+                ) { Text("شاهد فيديوهات شرح للموقف ↗", color = EPText, fontWeight = FontWeight.Bold) }
+                Text("المشهد المتحرك داخل التطبيق رسم تكتيكي توضيحي، والفيديوهات تُعرض من نتائج YouTube؛ لا يُنشأ فيديو ذكاء اصطناعي مخصص تلقائيًا من دون خدمة توليد خارجية.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
             }
         }
         Divider(color = Color(0xFF29443E))
@@ -1333,13 +1377,13 @@ private fun EPTraining(language: String) {
     val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(epLocalized("مكتبة القوة والحركة", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
-        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له عرض حركة ثلاثي الأبعاد خاص به، مع الجرعة وطريقة الأداء.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له شرح أداء ورابط عرض مرئي مناسب، مع العضلات المستهدفة وطريقة التنفيذ.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
             border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
             Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text("45 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
-                Text(epLocalized("9 مجموعات عضلية • 5 تمارين لكل مجموعة", language), color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
-                Text(epLocalized("العروض ثلاثية الأبعاد تفتح داخل التطبيق، ويمكن تدوير النموذج ومشاهدة الحركة من زوايا مختلفة.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+                Text("180 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
+                Text(epLocalized("9 مجموعات عضلية • 20 تمرينًا لكل مجموعة", language), color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                Text(epLocalized("تختلف طريقة عرض الحركة حسب المصدر؛ روابط الفيديو التعليمية تحتاج اتصالًا بالإنترنت.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
             }
         }
         EPTrainingGroups.chunked(3).forEach { row ->
@@ -1383,9 +1427,9 @@ private fun EPTraining(language: String) {
                             .putExtra("exercise_url",selected.demoUrl))
                     }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
                         shape=RoundedCornerShape(14.dp)) {
-                        Text(epLocalized("شاهد الحركة ثلاثية الأبعاد ↗", language), color=EPText, fontWeight=FontWeight.Black)
+                        Text(epLocalized("شاهد عرض الحركة ↗", language), color=EPText, fontWeight=FontWeight.Black)
                     }
-                    Text(epLocalized("العرض الخارجي يوفّر نموذجًا بشريًا متحركًا مع اختيار Man وزوايا أمامية وجانبية وخلفية. يحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                    Text(epLocalized("يفتح رابط العرض المرئي داخل التطبيق عند توفره، وقد يحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
                 }
             }
         }
@@ -1421,7 +1465,7 @@ private fun EPSkills(language: String) {
     val skill=skills[selected.coerceIn(0,skills.lastIndex)]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
         Text(epLocalized("مكتبة المهارات حسب المركز", language),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text(epLocalized("اختر مركزك؛ ستجد 10 مهارات عملية وروابط بحث عن لقطات فيديو تعليمية لكل مهارة.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        Text(epLocalized("اختر مركزك؛ ستجد 20 مهارة عملية وروابط فيديو تعليمية لكل مهارة.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
         EPPositionNames.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                 row.forEach { p -> EPChip(epLocalized(p, language),p==position) { position=p; selected=0 } }
@@ -1430,7 +1474,7 @@ private fun EPSkills(language: String) {
         Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
             border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.3f))) {
             Column(Modifier.padding(15.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Text("SKILL ${selected+1} / 10",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+                Text("SKILL ${selected+1} / 20",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
                 Text(skill.name,color=EPText,fontSize=17.sp,fontWeight=FontWeight.Black)
                 Text(skill.purpose,color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 Text(skill.cue,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
