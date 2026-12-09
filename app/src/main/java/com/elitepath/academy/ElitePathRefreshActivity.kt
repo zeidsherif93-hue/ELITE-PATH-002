@@ -88,7 +88,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 }
 
 private enum class EPSection(val title: String) {
-    HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"), VIDEO("مكتبة الفيديوهات"),
+    HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"), VIDEO("مكتبة الفيديوهات"), PLAN("خطة التطوير"),
     POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), MANAGER("الإدارة والتقارير"), SETTINGS("الإعدادات")
 }
 
