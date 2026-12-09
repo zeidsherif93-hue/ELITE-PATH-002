@@ -1484,7 +1484,7 @@ private fun EPPositions(language: String) {
                     }
                 }
                 Text("عدد المهارات المتاحة لهذا المركز: ${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                Text(epLocalized("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.", language),color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
+                Text(epLocalized("افتح «مهارات المراكز» لاختيار أي مهارة من العشرين، وقراءة هدفها وطريقة تنفيذها.", language),color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
             }
         }
     }
