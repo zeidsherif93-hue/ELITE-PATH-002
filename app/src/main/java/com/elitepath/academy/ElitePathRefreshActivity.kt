@@ -339,20 +339,43 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     }
     Surface(Modifier.fillMaxSize(), color = EPBlack) {
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07110F), EPBlack)))) {
-            Row(Modifier.fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(20.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF17352D), EPPanel, Color(0xFF211D11))))
-                .padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest), null, Modifier.size(48.dp), contentScale = ContentScale.Fit)
-                    Spacer(Modifier.width(9.dp))
-                    Column {
-                        Text("ELITE PATH", color = EPGold, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
-                        Text("PERFORMANCE ACADEMY", color = EPGreen, fontSize = 8.sp, letterSpacing = 1.sp)
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
+                    .shadow(18.dp, RoundedCornerShape(25.dp), ambientColor = EPGreen.copy(alpha = .16f), spotColor = EPGold.copy(alpha = .12f))
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF173B31), Color(0xFF0B171D), Color(0xFF211B10))))
+                    .border(1.dp, EPGold.copy(alpha = .28f), RoundedCornerShape(25.dp))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
+                            .background(Brush.radialGradient(listOf(Color(0xFF244F40), Color(0xFF0A1519))))
+                            .border(1.dp, EPGreen.copy(alpha = .45f), RoundedCornerShape(17.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painterResource(R.drawable.elite_path_crest), null,
+                            Modifier.size(51.dp), contentScale = ContentScale.Fit
+                        )
                     }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(epLocalized(section.title, language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    TextButton(onClick = { manualIntro = true }) { Text("؟", color = EPGold, fontWeight = FontWeight.Black) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("ELITE PATH", color = EPGold, fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 16.sp)
+                        Text("PERFORMANCE  /  PLAYER SYSTEM", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                        Text(epLocalized(section.title, language), color = EPText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Box(
+                        Modifier.size(42.dp).clip(CircleShape)
+                            .background(Color(0xFF142A27))
+                            .border(1.dp, EPGold.copy(alpha = .55f), CircleShape)
+                            .clickable { manualIntro = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("?", color = EPGold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    }
                 }
             }
             Box(Modifier.weight(1f)) {
@@ -531,56 +554,173 @@ private fun EPOpening() {
 }
 
 @Composable
+@Composable
 private fun EPHome(prefs: android.content.SharedPreferences, language: String, navigate: (EPSection)->Unit) {
     val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
     val waterCups = if ((prefs.getString("ep_water_day", "") ?: "") == today) prefs.getInt("ep_water_cups", 0) else 0
     val waterGoal = prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF101B24), Color(0xFF342A16))))) {
+    val heroTransition = rememberInfiniteTransition(label = "elite-home-hero")
+    val heroGlow by heroTransition.animateFloat(
+        initialValue = .16f, targetValue = .31f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "hero-glow"
+    )
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Large in-app hero artwork: an original stylized football athlete with stadium geometry.
+        Box(
+            Modifier.fillMaxWidth().height(286.dp).clip(RoundedCornerShape(30.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF0B1720), Color(0xFF332816))))
+                .border(1.dp, EPGold.copy(alpha = .35f), RoundedCornerShape(30.dp))
+        ) {
             Canvas(Modifier.fillMaxSize()) {
-                val center=Offset(size.width*.78f,size.height*.48f)
-                drawCircle(EPGold.copy(alpha=.12f),size.minDimension*.55f,center)
-                drawCircle(EPGreen.copy(alpha=.4f),size.minDimension*.39f,center,style=Stroke(2.dp.toPx()))
-                drawLine(Color.White.copy(alpha=.22f),Offset(size.width*.57f,0f),Offset(size.width*.57f,size.height),1.dp.toPx())
+                val w = size.width
+                val h = size.height
+                val cx = w * .77f
+                val unit = w * .43f
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF102B26), Color(0xFF08141B), Color(0xFF11100D))))
+                drawCircle(EPGreen.copy(alpha = heroGlow), w * .43f, Offset(cx, h * .47f))
+                drawCircle(EPGold.copy(alpha = .14f), w * .34f, Offset(cx, h * .47f), style = Stroke(2.dp.toPx()))
+                drawCircle(EPGreen.copy(alpha = .20f), w * .28f, Offset(cx, h * .47f), style = Stroke(1.dp.toPx()))
+                for (i in 0..7) {
+                    val x = w * (.53f + i * .065f)
+                    drawLine(Color.White.copy(alpha = .045f), Offset(x, 0f), Offset(x, h), 1.dp.toPx())
+                }
+                drawLine(EPGreen.copy(alpha = .22f), Offset(w * .48f, h * .82f), Offset(w * .98f, h * .82f), 2.dp.toPx())
+                drawArc(EPGold.copy(alpha = .20f), 180f, 180f, false,
+                    Offset(w * .57f, h * .70f), androidx.compose.ui.geometry.Size(w * .40f, h * .30f),
+                    style = Stroke(2.dp.toPx()))
+                // Athlete silhouette, built from smooth vector strokes.
+                val head = Offset(cx, h * .245f)
+                drawCircle(Color(0xFFC98D68), unit * .075f, head)
+                drawPath(Path().apply {
+                    moveTo(cx - unit * .075f, head.y - unit * .015f)
+                    cubicTo(cx - unit * .08f, head.y - unit * .12f, cx + unit * .08f, head.y - unit * .13f, cx + unit * .085f, head.y - unit * .01f)
+                    lineTo(cx + unit * .045f, head.y - unit * .045f)
+                    cubicTo(cx, head.y - unit * .075f, cx - unit * .035f, head.y - unit * .06f, cx - unit * .075f, head.y - unit * .015f)
+                    close()
+                }, Color(0xFF101619))
+                val shoulder = Offset(cx, h * .40f)
+                val hip = Offset(cx - unit * .015f, h * .62f)
+                drawLine(Color(0xFFB97C5B), Offset(cx - unit * .07f, h * .40f), Offset(cx - unit * .17f, h * .57f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFB97C5B), Offset(cx + unit * .07f, h * .40f), Offset(cx + unit * .18f, h * .52f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawPath(Path().apply {
+                    moveTo(cx - unit * .085f, h * .37f)
+                    lineTo(cx + unit * .085f, h * .37f)
+                    lineTo(cx + unit * .105f, h * .60f)
+                    lineTo(cx - unit * .09f, h * .60f)
+                    close()
+                }, Brush.linearGradient(listOf(Color(0xFF2C8B68), Color(0xFF124332))))
+                drawLine(Color(0xFF172126), hip, Offset(cx - unit * .13f, h * .83f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFF172126), hip, Offset(cx + unit * .12f, h * .82f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFE5E8E6), Offset(cx - unit * .13f, h * .83f), Offset(cx - unit * .19f, h * .85f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(Color(0xFFE5E8E6), Offset(cx + unit * .12f, h * .82f), Offset(cx + unit * .20f, h * .84f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
+                val ball = Offset(w * .94f, h * .82f)
+                drawCircle(Color(0xFFF1F0E8), unit * .045f, ball)
+                drawCircle(EPBlack.copy(alpha = .85f), unit * .045f, ball, style = Stroke(1.dp.toPx()))
+                drawCircle(EPGold.copy(alpha = .24f), unit * .085f, ball, style = Stroke(2.dp.toPx()))
             }
-            Column(Modifier.align(Alignment.CenterStart).padding(20.dp)) {
-                Text("PLAYER DEVELOPMENT HUB", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
-                Text(epLocalized("طوّر لعبك\nبالتدريب والتطبيق", language), color=EPText, fontSize=24.sp, fontWeight=FontWeight.Black, lineHeight=31.sp)
-                Text(epLocalized("خطوات واضحة. حركة مرئية. تطور متوازن.", language), color=EPMuted, fontSize=10.sp)
+            Column(
+                Modifier.align(Alignment.CenterStart).fillMaxWidth(.61f).padding(start = 18.dp, top = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("ELITE PATH  /  HEALTH & PERFORMANCE", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                Text(
+                    epLocalized("صحتك أساس\nأداؤك يتطور", language),
+                    color = EPText, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black
+                )
+                Text(epLocalized("نظام متوازن للاعب: حركة، تغذية، ماء وتعافٍ.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Button(
+                    onClick = { navigate(EPSection.HEALTH) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B654B)),
+                    shape = RoundedCornerShape(13.dp),
+                    contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
+                ) {
+                    Text(epLocalized("افتح النظام الصحي  ↗", language), color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(13.dp).clip(RoundedCornerShape(50))
+                    .background(Color(0x99050D10)).border(1.dp, EPGold.copy(alpha = .45f), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text("PLAYER  /  01", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
         }
-        Card(Modifier.fillMaxWidth().clickable { navigate(EPSection.HEALTH) }, colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .4f))) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+        // The home page is now a health/performance dashboard, not a duplicate menu.
+        Card(
+            Modifier.fillMaxWidth().clickable { navigate(EPSection.HEALTH) },
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0C201B)),
+            shape = RoundedCornerShape(25.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .38f))
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("DAILY WELLNESS", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                    Text("＋", color = EPGold, fontSize = 20.sp)
-                }
-                Text(epLocalized("نظامك الصحي اليوم", language), color = EPText, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Text("$waterCups / $waterGoal", color = EPGold, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                        Text(epLocalized("أكواب مياه مسجلة اليوم", language), color = EPMuted, fontSize = 10.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("DAILY WELLNESS SYSTEM", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.3.sp)
+                        Text(epLocalized("لوحة النظام الصحي", language), color = EPText, fontSize = 18.sp, fontWeight = FontWeight.Black)
                     }
-                    Text(epLocalized("تغذية • تدريب • تعافٍ", language), color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color(0xFF225D47), Color(0xFF142A27)))).border(1.dp, EPGold.copy(alpha = .4f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                        Text("✦", color = EPGold, fontSize = 22.sp)
+                    }
                 }
-                LinearProgressIndicator(progress = { (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = EPGreen, trackColor = Color(0xFF263A35))
-                Text(epLocalized("افتح لوحة النظام الصحي لمتابعة عاداتك وخطتك الأسبوعية ←", language), color = EPText, fontSize = 10.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(epLocalized("متابعة المياه اليوم", language), color = EPMuted, fontSize = 10.sp)
+                        Text("$waterCups / $waterGoal", color = EPGold, fontSize = 29.sp, fontWeight = FontWeight.Black)
+                        Text(epLocalized("أكواب مسجلة — عدّل هدف التذكير من النظام الصحي", language), color = EPMuted, fontSize = 9.sp)
+                    }
+                    Canvas(Modifier.size(76.dp)) {
+                        val stroke = 8.dp.toPx()
+                        drawArc(Color(0xFF29453D), -90f, 360f, false, style = Stroke(stroke))
+                        drawArc(Brush.sweepGradient(listOf(EPGreen, EPGold, EPGreen)), -90f,
+                            360f * (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f), false,
+                            style = Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                        drawCircle(EPGreen.copy(alpha = .12f), size.minDimension * .30f)
+                    }
+                }
+                LinearProgressIndicator(
+                    progress = { (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = EPGreen, trackColor = Color(0xFF263A35)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple("◇", epLocalized("تغذية", language), epLocalized("وجبات متنوعة", language)) to Color(0xFF225B46),
+                        Triple("✦", epLocalized("حركة", language), epLocalized("تدرّج آمن", language)) to Color(0xFF263D56),
+                        Triple("◉", epLocalized("تعافٍ", language), epLocalized("راحة ونوم", language)) to Color(0xFF4A3821)
+                    ).forEach { (item, tone) ->
+                        Column(
+                            Modifier.weight(1f).height(82.dp).clip(RoundedCornerShape(17.dp))
+                                .background(Brush.linearGradient(listOf(tone, Color(0xFF101A20))))
+                                .border(1.dp, tone.copy(alpha = .65f), RoundedCornerShape(17.dp)).padding(10.dp),
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(item.first, color = EPGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(item.second, color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(item.third, color = EPMuted, fontSize = 8.sp)
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(epLocalized("افتح التفاصيل والخطة الأسبوعية", language), color = EPMuted, fontSize = 10.sp)
+                    Text("←", color = EPGold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                }
             }
         }
-        Text(epLocalized("مسارات الأكاديمية", language), color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
-        EPFeatureCard("النظام الصحي", "متابعة شرب المياه وعادات يومية وإرشادات تغذية وتدريب متوازن.", "＋", EPGreen) { navigate(EPSection.HEALTH) }
-        EPFeatureCard("ملفي الشخصي", "بياناتك الرياضية الأساسية قابلة للتعديل والحفظ من داخل التطبيق.", "◉", EPGold) { navigate(EPSection.PROFILE) }
-        EPFeatureCard("القوة البدنية", "برنامج جسم كامل برسوم حركة متحركة وتعليمات آمنة.", "✦", EPGreen) { navigate(EPSection.TRAINING) }
-        EPFeatureCard("مهارات كل مركز", "10 مهارات لكل مركز مع روابط بحث للوصول إلى فيديوهات تعليمية.", "⚡", EPGold) { navigate(EPSection.SKILLS) }
-        EPFeatureCard("مدرسة المراكز", "افهم دور كل مركز ومسؤولياته في الملعب.", "◎", Color(0xFF69B9FF)) { navigate(EPSection.POSITIONS) }
-        EPFeatureCard("باقي أدوات الأكاديمية", "كل أقسام النسخة السابقة أصبحت مدمجة هنا: الملف، المحاكي، التكتيك، التقييم، التقارير والإنجازات.", "⚽", EPGold) { navigate(EPSection.ACADEMY) }
-        EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
-        Text(epLocalized("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+        Text(
+            epLocalized("التوازن أهم من الضغط على نفسك: وزّع التدريب والراحة، وتناول وجبات متنوعة، واشرب حسب العطش والظروف.", language),
+            color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+        )
     }
 }
-
-
 
 
 private data class EPVideoPoseSummary(
