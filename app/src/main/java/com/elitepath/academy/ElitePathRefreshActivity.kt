@@ -517,6 +517,79 @@ private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSectio
 
 
 
+
+private data class EPVideoPoseSummary(
+    val sampledFrames: Int,
+    val detectedFrames: Int,
+    val averageFormScore: Int,
+    val feedback: List<String>
+)
+
+private suspend fun analyzePlayerVideoPose(context: Context, uri: Uri): EPVideoPoseSummary = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    val detector = PoseDetection.getClient(PoseDetectorOptions.Builder()
+        .setDetectorMode(PoseDetectorOptions.SINGLE_IMAGE_MODE).build())
+    try {
+        retriever.setDataSource(context, uri)
+        val durationMs = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L)
+            .coerceIn(1_000L, 60_000L)
+        val timestamps = (0L..durationMs step 2_000L).toList().take(30)
+        var detected = 0
+        var totalScore = 0
+        var shoulderBalance = 0.0
+        var hipBalance = 0.0
+        var trunkAlignment = 0.0
+        timestamps.forEach { ms ->
+            val bitmap = retriever.getFrameAtTime(ms * 1_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            if (bitmap != null) {
+                try {
+                    val pose = suspendCancellableCoroutine<com.google.mlkit.vision.pose.Pose> { continuation ->
+                        detector.process(InputImage.fromBitmap(bitmap, 0))
+                            .addOnSuccessListener { result -> if (continuation.isActive) continuation.resume(result) }
+                            .addOnFailureListener { error -> if (continuation.isActive) continuation.resumeWithException(error) }
+                    }
+                    val ls = pose.getPoseLandmark(PoseLandmark.LEFT_SHOULDER)
+                    val rs = pose.getPoseLandmark(PoseLandmark.RIGHT_SHOULDER)
+                    val lh = pose.getPoseLandmark(PoseLandmark.LEFT_HIP)
+                    val rh = pose.getPoseLandmark(PoseLandmark.RIGHT_HIP)
+                    if (ls != null && rs != null && lh != null && rh != null) {
+                        detected++
+                        val sd = kotlin.math.abs(ls.position.y - rs.position.y) / bitmap.height.toFloat()
+                        val hd = kotlin.math.abs(lh.position.y - rh.position.y) / bitmap.height.toFloat()
+                        val sx = (ls.position.x + rs.position.x) / 2f
+                        val hx = (lh.position.x + rh.position.x) / 2f
+                        val td = kotlin.math.abs(sx - hx) / bitmap.width.toFloat()
+                        shoulderBalance += sd
+                        hipBalance += hd
+                        trunkAlignment += td
+                        totalScore += (100 - (sd * 180 + hd * 180 + td * 120)).toInt().coerceIn(0, 100)
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+        }
+        val score = if (detected == 0) 0 else totalScore / detected
+        val notes = if (detected == 0) {
+            listOf("لم يتم رصد وضعية جسم واضحة في العينات.", "جرّب فيديو يظهر لاعبًا واحدًا كامل الجسم مع إضاءة جيدة.")
+        } else {
+            val sa = shoulderBalance / detected
+            val ha = hipBalance / detected
+            val ta = trunkAlignment / detected
+            buildList {
+                add(if (sa < .035) "مستوى الكتفين بدا متقاربًا في العينات المرصودة." else "راجع اتزان الكتفين؛ زاوية التصوير قد تؤثر على النتيجة.")
+                add(if (ha < .04) "مستوى الحوض بدا متقاربًا نسبيًا." else "لاحظ ثبات الحوض أثناء الحركة، مع مراعاة اختلاف زاوية الكاميرا.")
+                add(if (ta < .06) "محاذاة الجذع بدت مستقرة نسبيًا." else "ظهر ميل في الجذع ببعض العينات؛ قد يكون جزءًا طبيعيًا من الحركة.")
+                add("تم رصد وضعية واضحة في $detected من أصل \${timestamps.size} عينة.")
+            }
+        }
+        EPVideoPoseSummary(timestamps.size, detected, score, notes)
+    } finally {
+        detector.close()
+        retriever.release()
+    }
+}
+
 @Composable
 private fun EPTacticalLegendItem(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
