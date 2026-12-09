@@ -273,33 +273,47 @@ private fun SystemNavigationBar(current: AcademyScreen, onNavigate: (AcademyScre
         Triple(AcademyScreen.REPORTS, "▥", "الأداء"),
         Triple(AcademyScreen.PROFILE, "◉", "ملفي")
     )
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .background(Color(0xFF101B1E), RoundedCornerShape(22.dp))
-            .padding(horizontal = 5.dp, vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 7.dp)
+            .shadow(18.dp, RoundedCornerShape(25.dp), ambientColor = NeonMint.copy(alpha = 0.16f), spotColor = Gold.copy(alpha = 0.12f)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF09131B)),
+        shape = RoundedCornerShape(25.dp),
+        border = BorderStroke(1.dp, Color(0xFF34504D).copy(alpha = 0.72f))
     ) {
-        items.forEach { (destination, glyph, label) ->
-            val selected = current == destination
-            Column(
-                modifier = Modifier.weight(1f).clickable {
-                    onNavigate(destination)
-                }.background(
-                    if (selected) Color(0xFF24382F) else Color.Transparent,
-                    RoundedCornerShape(15.dp)
-                ).padding(vertical = 7.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Text(glyph, color = if (selected) Gold else Muted, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(label, color = if (selected) NeonMint else Muted, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-                if (selected) Box(Modifier.width(17.dp).height(2.dp).background(Gold, RoundedCornerShape(2.dp)))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { (destination, glyph, label) ->
+                val selected = current == destination
+                Column(
+                    modifier = Modifier.weight(1f).clickable { onNavigate(destination) }
+                        .background(
+                            if (selected) Brush.verticalGradient(listOf(Color(0xFF31564A), Color(0xFF172C2B)))
+                            else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+                            RoundedCornerShape(18.dp)
+                        )
+                        .border(if (selected) BorderStroke(1.dp, Gold.copy(alpha = 0.38f)) else BorderStroke(1.dp, Color.Transparent), RoundedCornerShape(18.dp))
+                        .padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(
+                        Modifier.size(31.dp)
+                            .background(if (selected) Color(0xFF10231F) else Color.Transparent, RoundedCornerShape(11.dp))
+                            .then(if (selected) Modifier.border(1.dp, NeonMint.copy(alpha = 0.28f), RoundedCornerShape(11.dp)) else Modifier),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(glyph, color = if (selected) Gold else Muted, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    }
+                    Text(label, color = if (selected) NeonMint else Muted, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium)
+                    if (selected) Box(Modifier.width(17.dp).height(2.dp).background(Brush.horizontalGradient(listOf(NeonMint, Gold)), RoundedCornerShape(3.dp)))
+                }
             }
         }
     }
 }
-
 @Composable
 private fun OpeningScreen() {
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF03070A)) {
