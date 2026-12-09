@@ -1,6 +1,6 @@
 package com.elitepath.academy
 
-// ELITE PATH 2.1.0 — local appearance and reminder preferences
+// ELITE PATH 2.4.0 — full academy interface refinement
 
 import android.content.Context
 import android.content.Intent
@@ -592,7 +592,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
-    EPSection.TACTICAL -> "أنشئ تشكيلتك وجرب أسلوبك في محاكاة تكتيكية تعليمية؛ النتائج ليست تحليلًا لمباراة حقيقية."
+    EPSection.TACTICAL -> "حرّك اللاعبين على الملعب، وجرّب شكل الفريق ومسارات التمرير والتحولات. المحاكاة تعليمية وليست تحليلًا آليًا لمباراة حقيقية."
     EPSection.SETTINGS -> "خصص مظهر الأكاديمية، وأدر تذكيرات التدريب والإشعارات."
 }
 
@@ -754,7 +754,7 @@ private fun EPAtmosphereBackground() {
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF07130F), Color(0xFF081219), Color(0xFF030709))))
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF06110E), Color(0xFF07141A), Color(0xFF020608))))
         drawCircle(EPGreen.copy(alpha = glow), w * .62f, Offset(w * .82f, h * .22f))
         drawCircle(EPGold.copy(alpha = .055f + glow * .22f), w * .36f, Offset(w * .12f, h * .66f))
         val beam = Color.White.copy(alpha = .045f)
@@ -768,7 +768,7 @@ private fun EPAtmosphereBackground() {
             close()
         }
         drawPath(pitch, Brush.verticalGradient(listOf(Color(0xFF0E3528).copy(alpha = .34f), Color(0xFF061711).copy(alpha = .10f))))
-        val line = Color(0xFFB7E6D1).copy(alpha = .11f)
+        val line = Color(0xFFB7E6D1).copy(alpha = .14f)
         drawLine(line, Offset(w * .08f, h * .80f), Offset(w * .92f, h * .80f), 1.dp.toPx())
         drawLine(line, Offset(w * .50f, h * .80f), Offset(w * .50f, h * 1.08f), 1.dp.toPx())
         drawCircle(line, w * .11f, Offset(w * .50f, h * .94f), style = Stroke(1.dp.toPx()))
@@ -815,9 +815,9 @@ private fun EPOpening() {
                 Box(Modifier.fillMaxWidth((.35f+sweep*.65f).coerceIn(.1f,1f)).height(3.dp).background(Brush.horizontalGradient(listOf(EPGreen,EPGold))))
             }
             Spacer(Modifier.height(12.dp))
-            Text("نجهّز ملعبك للتطور",color=EPText,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+            Text("YOUR NEXT LEVEL STARTS HERE",color=EPText,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
             Spacer(Modifier.weight(1f))
-            Text("TRAIN • UNDERSTAND • PERFORM",color=EPMuted,fontSize=8.sp,letterSpacing=1.4.sp)
+            Text("TRAIN • READ THE GAME • PERFORM",color=EPMuted,fontSize=8.sp,letterSpacing=1.4.sp)
         }
     }
 }
@@ -840,9 +840,9 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
     ) {
         // Cinematic stadium-and-pitch hero artwork.
         Box(
-            Modifier.fillMaxWidth().height(304.dp).clip(RoundedCornerShape(30.dp))
+            Modifier.fillMaxWidth().height(326.dp).clip(RoundedCornerShape(30.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF0B1720), Color(0xFF332816))))
-                .border(1.dp, EPGold.copy(alpha = .35f), RoundedCornerShape(30.dp))
+                .border(1.2.dp, EPGold.copy(alpha = .48f), RoundedCornerShape(30.dp))
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val w=size.width; val h=size.height; val cx=w*.79f
@@ -873,7 +873,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                     epLocalized("طوّر لعبك\nخطوة بخطوة", language),
                     color = EPText, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black
                 )
-                Text(epLocalized("تعلّم المهارات، افهم المراكز، وطبّق قراراتك داخل الملعب.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Text(epLocalized("تدريب كروي، مهارات حسب المركز، ومحاكاة تكتيكية بملعب تفاعلي.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
                 Button(
                     onClick = { navigate(EPSection.TACTICAL) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B654B)),
@@ -888,7 +888,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                     .background(Color(0x99050D10)).border(1.dp, EPGold.copy(alpha = .45f), RoundedCornerShape(50))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
-                Text("PLAYER DEVELOPMENT", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text("ELITE PERFORMANCE", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
         }
 
