@@ -608,10 +608,33 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
     var shift by rememberSaveable { mutableIntStateOf(0) }
     var report by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_report", "") ?: "") }
     var matches by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_tactical_trials", 0)) }
+    var scenario by rememberSaveable { mutableIntStateOf(0) }
+    var response by rememberSaveable { mutableStateOf("تمرير سريع") }
+    var videoBusy by rememberSaveable { mutableStateOf(false) }
+    var videoReport by rememberSaveable { mutableStateOf("") }
+    var selectedVideoUri by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> selectedVideoUri = uri }
     val own = Color(0xFF35D6A0)
     val enemy = Color(0xFFFF7184)
     val pass = Color(0xFFFFD166)
     val movement = Color(0xFF65B7FF)
+    LaunchedEffect(selectedVideoUri) {
+        val uri = selectedVideoUri
+        if (uri != null) {
+            videoBusy = true
+            videoReport = ""
+            videoReport = try {
+                val result = analyzePlayerVideoPose(context, uri)
+                "تم فحص ${result.sampledFrames} عينة، ورُصدت وضعية واضحة في ${result.detectedFrames} عينة. مؤشر اتزان تقريبي: ${result.averageFormScore}/100\\n" + result.feedback.joinToString("\\n• ", prefix = "• ")
+            } catch (error: Exception) {
+                "تعذر تحليل الفيديو: ${error.localizedMessage ?: "صيغة الملف غير مدعومة"}. جرّب ملف MP4 قصيرًا."
+            }
+            videoBusy = false
+        }
+    }
+    val scenarios = listOf("ضغط عالٍ", "كتلة دفاعية منخفضة", "تحول هجومي سريع")
+    val responses = listOf("تمرير سريع", "تغيير جهة اللعب", "تمريرة بينية", "احتفاظ بالكرة", "تراجع وتغطية")
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text("TACTICAL LAB", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
         Text("المعمل التكتيكي", color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
