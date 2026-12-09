@@ -722,8 +722,25 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
                 }
             }
         }
-        Text("تحليل فيديو المباريات", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
-        Text("رفع التسجيل وتحليل اللقطات واستخراج مقاطع مخصصة يحتاج إلى خدمة تحليل فيديو فعلية؛ هذه الخاصية غير مفعّلة هنا، لذلك لا نعرض المحاكاة على أنها تحليل لتسجيلك.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Divider(color = Color(0xFF29443E))
+        Text("مراجعة فيديو الحركة بالذكاء الاصطناعي", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text("اختر فيديو قصيرًا لك أثناء التدريب. يعمل نموذج ML Kit على الجهاز لرصد وضعية شخص واحد في عينات من الفيديو، ثم يعرض ملاحظات تقريبية عن اتزان الكتفين والحوض ومحاذاة الجذع. لا يحدد اللاعبين أو الكرة أو صحة القرار التكتيكي.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Button(onClick = { videoPicker.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF173B30))) {
+            Text("اختيار فيديو من الجهاز")
+        }
+        if (videoBusy) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = EPGreen)
+            Text("جارٍ تحليل عينات الفيديو على الجهاز…", color = EPGreen, fontSize = 10.sp)
+        }
+        if (videoReport.isNotBlank()) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("تقرير تحليل الحركة", color = EPGold, fontWeight = FontWeight.Black)
+                    Text(videoReport, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
+                    Text("المؤشر تقريبي ويتأثر بزاوية التصوير والإضاءة ووضوح الجسم. ليس تشخيصًا طبيًا ولا تقييمًا كاملًا للأداء الكروي.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                }
+            }
+        }
     }
 }
 
