@@ -579,7 +579,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     val rootView = LocalView.current
     var splash by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
-    var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
+    var language by rememberSaveable { mutableStateOf("ar") }
     var soundsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_sounds", true)) }
     var manualIntro by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(2300); splash = false }
@@ -957,6 +957,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
     var style by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_style", "استحواذ") ?: "استحواذ") }
     var selectedPlayer by rememberSaveable { mutableIntStateOf(6) }
     var tacticalQuery by rememberSaveable { mutableStateOf("") }
+    var tacticalReview by rememberSaveable { mutableStateOf("") }
     var savedNotice by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val own = Color(0xFF35D6A0)
@@ -1110,6 +1111,30 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                     ) { Text(epLocalized("إعادة الترتيب الافتراضي", language), fontSize = 9.sp) }
                     Button(onClick = { persistPositions() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C684E))) {
                         Text(epLocalized("حفظ ترتيب فريقي", language), fontSize = 10.sp)
+                    }
+                }
+                Button(
+                    onClick = {
+                        var closePairs = 0
+                        for (i in playerPositions.indices) for (j in i + 1 until playerPositions.size) {
+                            val dx = playerPositions[i].x - playerPositions[j].x
+                            val dy = playerPositions[i].y - playerPositions[j].y
+                            if (kotlin.math.sqrt(dx*dx + dy*dy) < .085f) closePairs++
+                        }
+                        val horizontalSpread = playerPositions.maxOf { it.x } - playerPositions.minOf { it.x }
+                        tacticalReview = when {
+                            closePairs >= 4 -> "هناك تجمعات قريبة بين عدة لاعبين. وسّع المسافات واصنع زوايا تمرير أوضح."
+                            horizontalSpread < .52f -> "الفريق ضيق عرضيًا. جرّب توسيع موقعي الجناحين مع إبقاء تغطية الظهيرين."
+                            else -> "التوزيع يمنح عرضًا جيدًا. راجع المسافات بين الخطوط واترك دائمًا خيار تمرير قريبًا لحامل الكرة."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF244B3D))
+                ) { Text("مراجعة توزيع فريقي", color = EPText, fontWeight = FontWeight.Bold) }
+                if (tacticalReview.isNotBlank()) {
+                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D1D23)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.25f)), shape = RoundedCornerShape(14.dp)) {
+                        Text(tacticalReview, Modifier.padding(12.dp), color = EPText, fontSize = 10.sp, lineHeight = 17.sp)
                     }
                 }
                 if (savedNotice) Text(epLocalized("تم حفظ ترتيب اللاعبين على هذا الجهاز.", language), color = own, fontSize = 10.sp)
