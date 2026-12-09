@@ -467,22 +467,66 @@ private fun EPSkills() {
 @Composable
 private fun EPPositions() {
     var selected by rememberSaveable { mutableStateOf(EPPositionNames[0]) }
-    val descriptions=mapOf(
-        "حارس المرمى" to "حماية المرمى، تنظيم خط الدفاع، بدء اللعب، والتواصل مع زملائك.",
-        "قلب الدفاع" to "حماية العمق، قراءة التمريرات، التغطية، وبناء اللعب من الخلف.",
-        "الظهير" to "حماية الطرف، دعم الجناح، التداخل، والعودة لتأمين المساحة.",
-        "وسط الملعب" to "ربط الخطوط، المسح البصري، التحكم في الإيقاع، والتغطية.",
-        "الجناح" to "توسيع الملعب، المواجهات الفردية، صناعة الفرص، والتحرك للعمق.",
-        "المهاجم" to "تثبيت المدافعين، التحرك خلف الخط، الربط، وإنهاء الفرص."
+    val profiles = mapOf(
+        "حارس المرمى" to listOf(
+            "الدور الأساسي" to "حماية المرمى ومنع التسديدات، مع تنظيم المدافعين والتواصل معهم.",
+            "في الحالة الدفاعية" to "اختيار زاوية الوقوف، قراءة التسديدة، التعامل مع العرضيات، وتغطية المساحة خلف خط الدفاع.",
+            "في بناء اللعب" to "استلام الكرة بهدوء، اختيار تمريرة آمنة، وتغيير جهة اللعب عندما يكون الخيار واضحًا.",
+            "أهم الصفات" to "سرعة رد الفعل، التركيز، التوقيت، التواصل، والقرار الهادئ."
+        ),
+        "قلب الدفاع" to listOf(
+            "الدور الأساسي" to "حماية المنطقة أمام المرمى، قيادة خط الدفاع، ومنع المهاجم من استلام الكرة بأريحية.",
+            "في الحالة الدفاعية" to "تغطية العمق، قراءة التمريرات البينية، مراقبة تحركات المهاجم، والتعامل الآمن مع الكرات الهوائية.",
+            "في بناء اللعب" to "التمرير القصير والقطري، الاستلام بجسم مفتوح، وتجاوز خط الضغط عندما تكون المساحة آمنة.",
+            "أهم الصفات" to "التمركز، التوقع، التواصل، الهدوء، والقدرة على اتخاذ قرار سريع."
+        ),
+        "الظهير" to listOf(
+            "الدور الأساسي" to "حماية الطرف ومساندة الجناح، مع توفير عرض هجومي دون ترك المساحة خلفه.",
+            "في الحالة الدفاعية" to "الدفاع واحد ضد واحد، إغلاق خط العرضية، العودة للعمق، وتغطية قلب الدفاع عند الحاجة.",
+            "في الحالة الهجومية" to "التداخل الخارجي والداخلي، العرضيات الأرضية، التمرير للخلف، ودعم الخروج بالكرة.",
+            "أهم الصفات" to "التحمل الحركي، التوقيت، السرعة في التحول، والوعي بالمساحة."
+        ),
+        "وسط الملعب" to listOf(
+            "الدور الأساسي" to "ربط الدفاع بالهجوم، التحكم في إيقاع اللعب، وتوفير زوايا تمرير مستمرة.",
+            "في الحالة الدفاعية" to "غلق مسارات التمرير، التغطية أمام الدفاع، الضغط العكسي، ومساندة زملاء الوسط.",
+            "في الحالة الهجومية" to "المسح البصري قبل الاستلام، اللعب من لمسة، التمرير العمودي، وتغيير اتجاه اللعب.",
+            "أهم الصفات" to "الرؤية، التوازن، التحكم، دقة التمرير، والقدرة على قراءة اللعب."
+        ),
+        "الجناح" to listOf(
+            "الدور الأساسي" to "توسيع الملعب، مواجهة الظهير، وخلق فرص للمهاجمين ولاعبي الوسط.",
+            "في الحالة الهجومية" to "المراوغة واحد ضد واحد، الانطلاق على الخط أو للعمق، العرضية، والتمرير للخلف.",
+            "في الحالة الدفاعية" to "مساندة الظهير، إغلاق خط التمرير للطرف، والضغط بزاوية تمنع التمرير السهل.",
+            "أهم الصفات" to "التحكم بالكرة، تغيير السرعة، اتخاذ القرار، والتحرك دون كرة."
+        ),
+        "المهاجم" to listOf(
+            "الدور الأساسي" to "تهديد المرمى، خلق المساحات، وربط اللعب مع زملائه في الثلث الهجومي.",
+            "في التحرك" to "الانطلاق على كتف المدافع، التحرك القطري، تغيير الاتجاه، والهروب من الرقابة.",
+            "في إنهاء الهجمة" to "اللمسة الأولى، التسديد المتزن، التعامل مع العرضيات، والاختيار بين التسديد والتمرير.",
+            "أهم الصفات" to "التوقيت، الهدوء، التحرك الذكي، التعاون، والإنهاء الدقيق."
+        )
     )
+    val skills = EPSkillsByPosition[selected] ?: emptyList()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("مدرسة المراكز",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        EPPositionNames.forEach { p -> EPChip(p,p==selected) { selected=p } }
-        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=EPPanel),shape=RoundedCornerShape(20.dp)) {
-            Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Text(selected,color=EPGold,fontSize=18.sp,fontWeight=FontWeight.Black)
-                Text(descriptions[selected] ?: "",color=EPText,fontSize=13.sp,lineHeight=22.sp)
-                Text("افتح تبويب «مهارات المراكز» لمشاهدة قائمة المهارات العشر والبحث عن فيديو توضيحي لكل واحدة.",color=EPGreen,fontSize=10.sp,lineHeight=17.sp)
+        Text("اختار مركزك لعرض دوره الهجومي والدفاعي ومسؤولياته داخل الملعب.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        EPPositionNames.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                row.forEach { p -> Box(Modifier.weight(1f)) { EPChip(p,p==selected) { selected=p } } }
+            }
+        }
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),shape=RoundedCornerShape(20.dp),
+            border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.3f))) {
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("POSITION PROFILE",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp)
+                Text(selected,color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+                profiles[selected].orEmpty().forEach { (heading,body) ->
+                    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(heading,color=EPGreen,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(body,color=EPText,fontSize=11.sp,lineHeight=18.sp)
+                    }
+                }
+                Text("عدد المهارات المتاحة لهذا المركز: \${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.",color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
             }
         }
     }
