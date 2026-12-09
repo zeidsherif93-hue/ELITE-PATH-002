@@ -980,7 +980,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
     var style by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_style", "استحواذ") ?: "استحواذ") }
     var selectedPlayer by rememberSaveable { mutableIntStateOf(6) }
     var tacticalQuery by rememberSaveable { mutableStateOf("") }
-    var tacticalReview by rememberSaveable { mutableStateOf("") }
+    var tacticalReview by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_review", "") ?: "") }
     var savedNotice by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val own = Color(0xFF35D6A0)
@@ -1150,6 +1150,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                             horizontalSpread < .52f -> "الفريق ضيق عرضيًا. جرّب توسيع موقعي الجناحين مع إبقاء تغطية الظهيرين."
                             else -> "التوزيع يمنح عرضًا جيدًا. راجع المسافات بين الخطوط واترك دائمًا خيار تمرير قريبًا لحامل الكرة."
                         }
+                        prefs.edit().putString("ep_tactical_review", tacticalReview).apply()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF244B3D))
