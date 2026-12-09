@@ -75,7 +75,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("أدوات الأكاديمية"), SETTINGS("الإعدادات")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("أدوات الأكاديمية")
 }
 
 private data class EPExercise(
@@ -564,15 +564,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
     EPSection.TACTICAL -> "أنشئ تشكيلتك وجرب أسلوبك في محاكاة تكتيكية تعليمية؛ النتائج ليست تحليلًا لمباراة حقيقية."
-    EPSection.SETTINGS -> "يمكنك اختيار لغة الواجهة. بعض المحتوى التعليمي التفصيلي ما زال متاحًا بالعربية فقط في هذا الإصدار."
 }
-
-private data class EPLanguage(val flag: String, val name: String, val code: String)
-private val EPLanguages = listOf(
-    EPLanguage("🇪🇬", "العربية", "ar"), EPLanguage("🇬🇧", "English", "en"),
-    EPLanguage("🇫🇷", "Français", "fr"), EPLanguage("🇪🇸", "Español", "es"),
-    EPLanguage("🇩🇪", "Deutsch", "de"), EPLanguage("🇵🇹", "Português", "pt")
-)
 
 @Composable
 private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
@@ -637,10 +629,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.SKILLS -> EPSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
-                        EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, prefs, { enabled ->
-                            soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
-                        }, { selected = EPSection.PROFILE.name }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
-                    }
+                                    }
                 }
             }
             if (section != EPSection.ACADEMY) Row(
@@ -1673,34 +1662,4 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
     }
 }
 
-@Composable
-private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.content.SharedPreferences,onSoundsChange:(Boolean)->Unit,onOpenProfile:()->Unit,onSelect:(String)->Unit) {
-    val view = LocalView.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text(epLocalized("اللغة والإعدادات", current),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text(epLocalized("اختر لغة الواجهة المفضلة. يتم حفظ اختيارك على الجهاز.", current),color=EPMuted,fontSize=11.sp)
-        EPLanguages.forEach { lang ->
-            Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onSelect(lang.code) },colors=CardDefaults.cardColors(containerColor=if(current==lang.code) Color(0xFF173B30) else EPPanel),
-                border=androidx.compose.foundation.BorderStroke(1.dp,if(current==lang.code) EPGreen else Color(0xFF25363D)),shape=RoundedCornerShape(16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(lang.flag,fontSize=23.sp); Spacer(Modifier.width(12.dp))
-                    Text(lang.name,color=EPText,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-                    Text(if(current==lang.code) "✓" else "○",color=EPGreen,fontSize=18.sp)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f)) { Text(epLocalized("أصوات النقر والتنقل", current),color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text(epLocalized("تشغيل أو كتم صوت الضغط داخل التطبيق.", current),color=EPMuted,fontSize=10.sp) }
-            Switch(checked=soundsEnabled,onCheckedChange=onSoundsChange)
-        }
-        Text(epLocalized("اختيار اللغة يغيّر أسماء الأقسام وبعض عناصر الواجهة. المحتوى التدريبي التفصيلي والمهارات ما زال بالعربية؛ لذلك لا نعرض هذا الاختيار على أنه ترجمة كاملة.", current),color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
-        Divider(color = Color(0xFF2B3B42))
-        Text(epLocalized("الملف الشخصي والخصوصية", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text(epLocalized("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
-        OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text(epLocalized("فتح وتعديل الملف الشخصي", current)) }
-        Text(epLocalized("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
-        Text(epLocalized("حول التطبيق", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text(epLocalized("ELITE PATH • Performance Academy\nالإصدار 1.4.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
-        Text(epLocalized("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", current), color = EPMuted, fontSize = 10.sp)
-    }
-}
+
