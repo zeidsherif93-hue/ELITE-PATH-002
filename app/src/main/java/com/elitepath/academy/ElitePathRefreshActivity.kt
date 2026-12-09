@@ -444,7 +444,7 @@ private fun EPTraining() {
                 if(row.size<3) repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Text("تمارين \${group}", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
+        Text("تمارين ${group}", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
         exercises.forEach { ex ->
             Card(Modifier.fillMaxWidth().clickable { chosenName=ex.name },
                 colors=CardDefaults.cardColors(containerColor=if(chosenName==ex.name) Color(0xFF17372F) else EPPanel),
@@ -466,13 +466,13 @@ private fun EPTraining() {
                 Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("EXERCISE DETAILS", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
                     Text(selected.name, color=EPText, fontSize=18.sp, fontWeight=FontWeight.Black)
-                    Text("العضلات المستهدفة: \${selected.target}", color=EPGold, fontSize=11.sp, fontWeight=FontWeight.Bold)
+                    Text("العضلات المستهدفة: ${selected.target}", color=EPGold, fontSize=11.sp, fontWeight=FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         EPInfoPill("الجرعة",selected.dose,Modifier.weight(1f))
                         EPInfoPill("الراحة",selected.rest,Modifier.weight(1f))
                     }
-                    Text("الأدوات: \${selected.equipment}", color=EPMuted, fontSize=10.sp)
-                    Text("طريقة الأداء: \${selected.cue}", color=EPText, fontSize=11.sp, lineHeight=19.sp)
+                    Text("الأدوات: ${selected.equipment}", color=EPMuted, fontSize=10.sp)
+                    Text("طريقة الأداء: ${selected.cue}", color=EPText, fontSize=11.sp, lineHeight=19.sp)
                     Button(onClick={
                         context.startActivity(Intent(context,ExerciseDemoActivity::class.java)
                             .putExtra("exercise_title",selected.name)
@@ -613,7 +613,7 @@ private fun EPPositions() {
                         Text(body,color=EPText,fontSize=11.sp,lineHeight=18.sp)
                     }
                 }
-                Text("عدد المهارات المتاحة لهذا المركز: \${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text("عدد المهارات المتاحة لهذا المركز: ${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 Text("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.",color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
             }
         }
@@ -636,6 +636,6 @@ private fun EPLanguageScreen(current:String,onSelect:(String)->Unit) {
                 }
             }
         }
-        Text("ملاحظة: هذا الإصدار يحفظ اختيار اللغة؛ ترجمة جميع الشاشات والمحتوى تحتاج استكمال ملفات الترجمة لكل لغة.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+        Text("يغيّر الاختيار أسماء الأقسام الرئيسية وبعض عناصر التنقل. تفاصيل التمارين والمهارات والشرح التفصيلي ما زالت بالعربية في هذا الإصدار.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
     }
 }
