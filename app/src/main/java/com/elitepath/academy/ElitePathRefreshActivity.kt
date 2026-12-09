@@ -624,14 +624,14 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
+                        Modifier.size(70.dp).clip(RoundedCornerShape(19.dp))
                             .background(Brush.radialGradient(listOf(Color(0xFF244F40), Color(0xFF0A1519))))
                             .border(1.dp, EPGreen.copy(alpha = .45f), RoundedCornerShape(17.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         androidx.compose.foundation.Image(
                             painterResource(R.drawable.elite_path_crest), null,
-                            Modifier.size(51.dp), contentScale = ContentScale.Fit
+                            Modifier.fillMaxSize().padding(2.dp), contentScale = ContentScale.Crop
                         )
                     }
                     Spacer(Modifier.width(12.dp))
@@ -652,6 +652,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 }
             }
             Box(Modifier.weight(1f)) {
+                EPAtmosphereBackground()
                 AnimatedContent(targetState = section, transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(170)) }, label = "section-transition") { activeSection ->
                     when (activeSection) {
                         EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
@@ -737,6 +738,44 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
 }
 
 @Composable
+private fun EPAtmosphereBackground() {
+    val motion = rememberInfiniteTransition(label = "academy-atmosphere")
+    val glow by motion.animateFloat(
+        initialValue = .10f, targetValue = .24f,
+        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "ambient-glow"
+    )
+    val sweep by motion.animateFloat(
+        initialValue = -.15f, targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(tween(7200, easing = FastOutSlowInEasing), RepeatMode.Restart),
+        label = "ambient-sweep"
+    )
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF07130F), Color(0xFF081219), Color(0xFF030709))))
+        drawCircle(EPGreen.copy(alpha = glow), w * .62f, Offset(w * .82f, h * .22f))
+        drawCircle(EPGold.copy(alpha = .055f + glow * .22f), w * .36f, Offset(w * .12f, h * .66f))
+        val beam = Color.White.copy(alpha = .045f)
+        drawLine(beam, Offset(w * .04f, 0f), Offset(w * .42f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(beam, Offset(w * .96f, 0f), Offset(w * .58f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
+        val pitch = Path().apply {
+            moveTo(w * .08f, h * .80f)
+            lineTo(w * .92f, h * .80f)
+            lineTo(w * 1.18f, h * 1.08f)
+            lineTo(w * -.18f, h * 1.08f)
+            close()
+        }
+        drawPath(pitch, Brush.verticalGradient(listOf(Color(0xFF0E3528).copy(alpha = .34f), Color(0xFF061711).copy(alpha = .10f))))
+        val line = Color(0xFFB7E6D1).copy(alpha = .11f)
+        drawLine(line, Offset(w * .08f, h * .80f), Offset(w * .92f, h * .80f), 1.dp.toPx())
+        drawLine(line, Offset(w * .50f, h * .80f), Offset(w * .50f, h * 1.08f), 1.dp.toPx())
+        drawCircle(line, w * .11f, Offset(w * .50f, h * .94f), style = Stroke(1.dp.toPx()))
+        drawLine(EPGold.copy(alpha = .12f), Offset(w * sweep, h * .12f), Offset(w * (sweep - .20f), h * .72f), 2.dp.toPx())
+    }
+}
+
+@Composable
 private fun EPOpening() {
     val t=rememberInfiniteTransition(label="cinematic-opening")
     val pulse by t.animateFloat(.16f,.34f,infiniteRepeatable(tween(1700,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="stadium-pulse")
@@ -764,9 +803,11 @@ private fun EPOpening() {
         }
         Column(Modifier.fillMaxSize().padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Spacer(Modifier.weight(1f))
-            androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(88.dp),contentScale=ContentScale.Fit)
+            Box(Modifier.size(166.dp).background(Brush.radialGradient(listOf(EPGold.copy(alpha = pulse), EPGreen.copy(alpha = pulse * .45f), Color.Transparent))), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(154.dp),contentScale=ContentScale.Crop)
+            }
             Spacer(Modifier.height(22.dp))
-            Text("ELITE PATH",color=EPGold,fontSize=30.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
+            Text("ELITE PATH",color=EPGold,fontSize=34.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
             Text("THE PLAYER DEVELOPMENT SYSTEM",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp)
             Spacer(Modifier.height(22.dp))
             Box(Modifier.fillMaxWidth(.62f).height(3.dp).clip(CircleShape).background(Color(0xFF263B36))) {
@@ -798,7 +839,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
     ) {
         // Cinematic stadium-and-pitch hero artwork.
         Box(
-            Modifier.fillMaxWidth().height(286.dp).clip(RoundedCornerShape(30.dp))
+            Modifier.fillMaxWidth().height(304.dp).clip(RoundedCornerShape(30.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF0B1720), Color(0xFF332816))))
                 .border(1.dp, EPGold.copy(alpha = .35f), RoundedCornerShape(30.dp))
         ) {
