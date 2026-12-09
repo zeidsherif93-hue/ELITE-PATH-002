@@ -63,7 +63,7 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
             ellipsize = android.text.TextUtils.TruncateAt.END
         })
         titleStack.addView(TextView(this).apply {
-            text = "ELITE PATH  •  3D MOVEMENT STUDIO"
+            text = "ELITE PATH  •  MOVEMENT VIDEO LIBRARY"
             textSize = 8f
             letterSpacing = .08f
             setTextColor(AndroidColor.rgb(32, 217, 154))
@@ -72,7 +72,7 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
         header.addView(titleStack, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
         val liveTag = TextView(this).apply {
-            text = "LIVE"
+            text = "VIDEO"
             textSize = 9f
             letterSpacing = .08f
             setTextColor(AndroidColor.rgb(255, 210, 115))
@@ -120,7 +120,7 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, finishedUrl: String?) {
                     super.onPageFinished(view, finishedUrl)
-                    // Apply a restrained dark studio skin without altering the provider's 3D canvas.
+                    // Apply a restrained dark viewing skin to the selected learning source.
                     view?.evaluateJavascript(
                         "(function(){try{var s=document.createElement('style');s.textContent='html,body{background:#071013!important;color:#edf5f1!important;margin:0!important;}button,select{border-radius:10px!important;}::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#28745a;border-radius:8px}';document.head.appendChild(s);}catch(e){}return true;})();",
                         null
@@ -159,7 +159,7 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
             setBackgroundColor(AndroidColor.rgb(10, 22, 25))
         }
         val footerText = TextView(this).apply {
-            text = "حرّك النموذج وشاهد الأداء من أكثر من زاوية"
+            text = "شاهد شرح الحركة وراجع طريقة الأداء خطوة بخطوة"
             textSize = 10f
             setTextColor(AndroidColor.rgb(190, 207, 201))
             maxLines = 2
