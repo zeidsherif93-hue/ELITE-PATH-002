@@ -1289,7 +1289,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
             }
         }
         Divider(color = Color(0xFF29443E))
-
+    }
 }
 
 @Composable
