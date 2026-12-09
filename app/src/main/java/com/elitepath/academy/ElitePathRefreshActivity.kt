@@ -1338,7 +1338,7 @@ private fun EPTraining(language: String) {
             }
         }
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF211B12)), shape=RoundedCornerShape(16.dp)) {
-            Text(epLocalized("مهم: الخمس تمارين في كل مجموعة هي اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.", language),
+            Text(epLocalized("مهم: التمارين في كل مجموعة مكتبة اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.", language),
                 Modifier.padding(13.dp), color=Color(0xFFFFE1A3), fontSize=10.sp, lineHeight=17.sp)
         }
     }
