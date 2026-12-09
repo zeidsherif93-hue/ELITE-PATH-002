@@ -518,70 +518,70 @@ private val EPSkillsByPosition = mapOf(
 
 private fun epLocalized(ar: String, lang: String): String {
     val translations = mapOf(
-        "الرئيسية" to listOf("Home", "Accueil", "Inicio", "Startseite", "Início"),
-        "النظام الصحي" to listOf("Wellness", "Bien-être", "Bienestar", "Wohlbefinden", "Bem-estar"),
-        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "Mein Profil", "Meu perfil"),
-        "الإعدادات" to listOf("Settings", "Paramètres", "Ajustes", "Einstellungen", "Definições"),
-        "القوة البدنية" to listOf("Strength", "Condition physique", "Fuerza", "Kraft", "Força"),
-        "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "Positionsskills", "Habilidades por posição"),
-        "المراكز" to listOf("Positions", "Postes", "Posiciones", "Positionen", "Posições"),
-        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições"),
-        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "Akademie-Tools", "Ferramentas"),
-        "المعمل التكتيكي" to listOf("Tactical Lab", "Laboratoire tactique", "Laboratorio táctico", "Taktiklabor", "Laboratório tático"),
-        "ملعب الخطط" to listOf("Tactical Pitch", "Terrain tactique", "Campo táctico", "Taktikfeld", "Campo tático"),
-        "التشكيل" to listOf("Formation", "Formation", "Formación", "Formation", "Formação"),
-        "أسلوب اللعب" to listOf("Playing Style", "Style de jeu", "Estilo de juego", "Spielstil", "Estilo de jogo"),
-        "ضغط عالٍ" to listOf("High Press", "Pressing haut", "Presión alta", "Hohes Pressing", "Pressão alta"),
-        "استحواذ" to listOf("Possession", "Possession", "Posesión", "Ballbesitz", "Posse"),
-        "مرتدات" to listOf("Counterattacks", "Contres", "Contraataques", "Konter", "Contra-ataques"),
-        "دفاع متوازن" to listOf("Balanced Defense", "Défense équilibrée", "Defensa equilibrada", "Ausgewogene Abwehr", "Defesa equilibrada"),
-        "كتلة دفاعية منخفضة" to listOf("Low Block", "Bloc bas", "Bloque bajo", "Tiefer Block", "Bloco baixo"),
-        "تحول هجومي سريع" to listOf("Fast Transition", "Transition rapide", "Transición rápida", "Schneller Umschaltmoment", "Transição rápida"),
-        "موقف المباراة: " to listOf("Match Scenario: ", "Situation de match : ", "Escenario: ", "Spielsituation: ", "Cenário: "),
-        "قرارك في هذا الموقف" to listOf("Your Decision", "Votre décision", "Tu decisión", "Deine Entscheidung", "Sua decisão"),
-        "تمرير سريع" to listOf("Quick Pass", "Passe rapide", "Pase rápido", "Schneller Pass", "Passe rápido"),
-        "تغيير جهة اللعب" to listOf("Switch Play", "Renverser le jeu", "Cambiar el juego", "Seite verlagern", "Virar o jogo"),
-        "تمريرة بينية" to listOf("Through Ball", "Passe en profondeur", "Pase filtrado", "Steilpass", "Passe em profundidade"),
-        "احتفاظ بالكرة" to listOf("Keep Possession", "Conserver le ballon", "Conservar el balón", "Ball halten", "Manter a posse"),
-        "تراجع وتغطية" to listOf("Drop and Cover", "Reculer et couvrir", "Replegar y cubrir", "Zurückfallen und absichern", "Recuar e cobrir"),
-        "مراجعة فيديو الحركة بالذكاء الاصطناعي" to listOf("AI Movement Video Review", "Analyse vidéo du mouvement par IA", "Revisión de movimiento con IA", "KI-Bewegungsvideoanalyse", "Revisão de movimento por IA"),
-        "اختيار فيديو من الجهاز" to listOf("Choose a video", "Choisir une vidéo", "Elegir un vídeo", "Video auswählen", "Escolher vídeo"),
-        "تقرير تحليل الحركة" to listOf("Movement Analysis Report", "Rapport d’analyse du mouvement", "Informe de análisis del movimiento", "Bewegungsanalysebericht", "Relatório de análise do movimento"),
-        "نظامك الصحي" to listOf("Your Wellness", "Votre bien-être", "Tu bienestar", "Dein Wohlbefinden", "Seu bem-estar"),
-        "متابعة شرب المياه" to listOf("Water Tracker", "Suivi de l’eau", "Registro de agua", "Wasser-Tracker", "Registo de água"),
-        "أكواب مسجلة اليوم" to listOf("Cups logged today", "Verres enregistrés aujourd’hui", "Vasos registrados hoy", "Heute erfasste Gläser", "Copos registados hoje"),
-        "هدف التذكير" to listOf("Daily reminder goal", "Objectif quotidien", "Meta diaria", "Tagesziel", "Meta diária"),
-        "روتين كرة القدم واللياقة" to listOf("Football & Fitness Routine", "Routine football et forme", "Rutina de fútbol y forma física", "Fußball- und Fitnessroutine", "Rotina de futebol e condição física"),
-        "التغذية المتوازنة" to listOf("Balanced Nutrition", "Alimentation équilibrée", "Nutrición equilibrada", "Ausgewogene Ernährung", "Nutrição equilibrada"),
-        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "Mein Profil", "Meu perfil"),
-        "الاسم" to listOf("Name", "Nom", "Nombre", "Name", "Nome"),
-        "مركز اللعب" to listOf("Playing Position", "Poste", "Posición", "Spielposition", "Posição"),
-        "القدم المفضلة" to listOf("Preferred Foot", "Pied préféré", "Pie preferido", "Bevorzugter Fuß", "Pé preferido"),
-        "حفظ التعديلات" to listOf("Save Changes", "Enregistrer", "Guardar cambios", "Änderungen speichern", "Guardar alterações"),
-        "ابحث عن فيديو تعليمي للمهارة ↗" to listOf("Find a skill tutorial ↗", "Rechercher un tutoriel ↗", "Buscar tutorial ↗", "Tutorial suchen ↗", "Pesquisar tutorial ↗"),
-        "مكتبة المهارات حسب المركز" to listOf("Skills by Position", "Compétences par poste", "Habilidades por posición", "Fähigkeiten nach Position", "Habilidades por posição"),
-        "مدرسة المراكز" to listOf("Position Academy", "École des postes", "Escuela de posiciones", "Positionsschule", "Escola de posições"),
-        "تم" to listOf("Done", "Terminé", "Hecho", "Fertig", "Concluído"),
-        "حارس المرمى" to listOf("Goalkeeper", "Gardien", "Portero", "Torwart", "Guarda-redes"),
-        "قلب الدفاع" to listOf("Center Back", "Défenseur central", "Defensa central", "Innenverteidiger", "Defesa central"),
-        "الظهير" to listOf("Full Back", "Latéral", "Lateral", "Außenverteidiger", "Lateral"),
-        "وسط الملعب" to listOf("Midfielder", "Milieu", "Centrocampista", "Mittelfeldspieler", "Médio"),
-        "الجناح" to listOf("Winger", "Ailier", "Extremo", "Flügelspieler", "Extremo"),
-        "المهاجم" to listOf("Striker", "Attaquant", "Delantero", "Stürmer", "Avançado"),
-        "الصدر" to listOf("Chest", "Pectoraux", "Pecho", "Brust", "Peito"),
-        "الظهر" to listOf("Back", "Dos", "Espalda", "Rücken", "Costas"),
-        "الأكتاف" to listOf("Shoulders", "Épaules", "Hombros", "Schultern", "Ombros"),
-        "البايسبس" to listOf("Biceps", "Biceps", "Bíceps", "Bizeps", "Bíceps"),
-        "الترايسبس" to listOf("Triceps", "Triceps", "Tríceps", "Trizeps", "Tríceps"),
-        "الرجلان" to listOf("Legs", "Jambes", "Piernas", "Beine", "Pernas"),
-        "الأرداف والخلفية" to listOf("Glutes & Hamstrings", "Fessiers et ischio-jambiers", "Glúteos e isquiotibiales", "Gesäß & hintere Oberschenkel", "Glúteos e posteriores"),
-        "البطن والجذع" to listOf("Core", "Abdominaux et tronc", "Abdomen y core", "Bauch und Rumpf", "Abdómen e core"),
-        "السمانة والتحمل" to listOf("Calves & Endurance", "Mollets et endurance", "Gemelos y resistencia", "Waden und Ausdauer", "Gémeos e resistência"),
-        "اليمنى" to listOf("Right", "Droite", "Derecha", "Rechts", "Direita"),
-        "اليسرى" to listOf("Left", "Gauche", "Izquierda", "Links", "Esquerda"),
-        "كلتاهما" to listOf("Both", "Les deux", "Ambos", "Beide", "Ambos")
+        "الرئيسية" to listOf("Home", "Accueil", "Inicio", "首页", "主页"),
+        "النظام الصحي" to listOf("Wellness", "Bien-être", "Bienestar", "健康管理", "健康管理"),
+        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "我的球员档案", "プロフィール"),
+        "الإعدادات" to listOf("Settings", "Paramètres", "Ajustes", "设置", "設定"),
+        "القوة البدنية" to listOf("Strength", "Condition physique", "Fuerza", "体能训练", "フィジカルトレーニング"),
+        "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "位置技能", "ポジション別スキル"),
+        "المراكز" to listOf("Positions", "Postes", "Posiciones", "场上位置", "ポジション"),
+        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "语言与设置", "言語と設定"),
+        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "学院工具", "アカデミーツール"),
+        "المعمل التكتيكي" to listOf("Tactical Lab", "Laboratoire tactique", "Laboratorio táctico", "战术实验室", "戦術ラボ"),
+        "ملعب الخطط" to listOf("Tactical Pitch", "Terrain tactique", "Campo táctico", "战术球场", "戦術ボード"),
+        "التشكيل" to listOf("Formation", "Formation", "Formación", "阵型", "フォーメーション"),
+        "أسلوب اللعب" to listOf("Playing Style", "Style de jeu", "Estilo de juego", "比赛风格", "プレースタイル"),
+        "ضغط عالٍ" to listOf("High Press", "Pressing haut", "Presión alta", "高位逼抢", "ハイプレス"),
+        "استحواذ" to listOf("Possession", "Possession", "Posesión", "控球", "ポゼッション"),
+        "مرتدات" to listOf("Counterattacks", "Contres", "Contraataques", "快速反击", "カウンター"),
+        "دفاع متوازن" to listOf("Balanced Defense", "Défense équilibrée", "Defensa equilibrada", "均衡防守", "バランス重視の守備"),
+        "كتلة دفاعية منخفضة" to listOf("Low Block", "Bloc bas", "Bloque bajo", "低位防守", "ローブロック"),
+        "تحول هجومي سريع" to listOf("Fast Transition", "Transition rapide", "Transición rápida", "快速攻防转换", "素早い攻撃への切り替え"),
+        "موقف المباراة: " to listOf("Match Scenario: ", "Situation de match : ", "Escenario: ", "比赛情境：", "試合状況："),
+        "قرارك في هذا الموقف" to listOf("Your Decision", "Votre décision", "Tu decisión", "你的决策", "この場面での判断"),
+        "تمرير سريع" to listOf("Quick Pass", "Passe rapide", "Pase rápido", "快速传球", "素早いパス"),
+        "تغيير جهة اللعب" to listOf("Switch Play", "Renverser le jeu", "Cambiar el juego", "转移进攻方向", "サイドチェンジ"),
+        "تمريرة بينية" to listOf("Through Ball", "Passe en profondeur", "Pase filtrado", "直塞球", "スルーパス"),
+        "احتفاظ بالكرة" to listOf("Keep Possession", "Conserver le ballon", "Conservar el balón", "控球保持", "ボールキープ"),
+        "تراجع وتغطية" to listOf("Drop and Cover", "Reculer et couvrir", "Replegar y cubrir", "回撤补位", "下がってカバー"),
+        "مراجعة فيديو الحركة بالذكاء الاصطناعي" to listOf("AI Movement Video Review", "Analyse vidéo du mouvement par IA", "Revisión de movimiento con IA", "AI动作视频分析", "AI動作ビデオ分析"),
+        "اختيار فيديو من الجهاز" to listOf("Choose a video", "Choisir une vidéo", "Elegir un vídeo", "从设备选择视频", "端末から動画を選択"),
+        "تقرير تحليل الحركة" to listOf("Movement Analysis Report", "Rapport d’analyse du mouvement", "Informe de análisis del movimiento", "动作分析报告", "動作分析レポート"),
+        "نظامك الصحي" to listOf("Your Wellness", "Votre bien-être", "Tu bienestar", "健康管理", "ウェルネス"),
+        "متابعة شرب المياه" to listOf("Water Tracker", "Suivi de l’eau", "Registro de agua", "饮水记录", "水分補給トラッカー"),
+        "أكواب مسجلة اليوم" to listOf("Cups logged today", "Verres enregistrés aujourd’hui", "Vasos registrados hoy", "今日记录的杯数", "今日の記録カップ数"),
+        "هدف التذكير" to listOf("Daily reminder goal", "Objectif quotidien", "Meta diaria", "提醒目标", "リマインダー目標"),
+        "روتين كرة القدم واللياقة" to listOf("Football & Fitness Routine", "Routine football et forme", "Rutina de fútbol y forma física", "足球与体能计划", "サッカーとフィットネス"),
+        "التغذية المتوازنة" to listOf("Balanced Nutrition", "Alimentation équilibrée", "Nutrición equilibrada", "均衡营养", "バランスのよい栄養"),
+        "ملفي الشخصي" to listOf("My Profile", "Mon profil", "Mi perfil", "我的球员档案", "プロフィール"),
+        "الاسم" to listOf("Name", "Nom", "Nombre", "姓名", "名前"),
+        "مركز اللعب" to listOf("Playing Position", "Poste", "Posición", "场上位置", "ポジション"),
+        "القدم المفضلة" to listOf("Preferred Foot", "Pied préféré", "Pie preferido", "惯用脚", "利き足"),
+        "حفظ التعديلات" to listOf("Save Changes", "Enregistrer", "Guardar cambios", "保存更改", "変更を保存"),
+        "ابحث عن فيديو تعليمي للمهارة ↗" to listOf("Find a skill tutorial ↗", "Rechercher un tutoriel ↗", "Buscar tutorial ↗", "查找技能教学视频 ↗", "スキル解説動画を探す ↗"),
+        "مكتبة المهارات حسب المركز" to listOf("Skills by Position", "Compétences par poste", "Habilidades por posición", "位置技能库", "ポジション別スキルライブラリ"),
+        "مدرسة المراكز" to listOf("Position Academy", "École des postes", "Escuela de posiciones", "位置学院", "ポジションアカデミー"),
+        "تم" to listOf("Done", "Terminé", "Hecho", "完成", "完了"),
+        "حارس المرمى" to listOf("Goalkeeper", "Gardien", "Portero", "守门员", "ゴールキーパー"),
+        "قلب الدفاع" to listOf("Center Back", "Défenseur central", "Defensa central", "中后卫", "センターバック"),
+        "الظهير" to listOf("Full Back", "Latéral", "Lateral", "边后卫", "サイドバック"),
+        "وسط الملعب" to listOf("Midfielder", "Milieu", "Centrocampista", "中场", "ミッドフィールダー"),
+        "الجناح" to listOf("Winger", "Ailier", "Extremo", "边锋", "ウイング"),
+        "المهاجم" to listOf("Striker", "Attaquant", "Delantero", "前锋", "ストライカー"),
+        "الصدر" to listOf("Chest", "Pectoraux", "Pecho", "胸部", "胸"),
+        "الظهر" to listOf("Back", "Dos", "Espalda", "背部", "背中"),
+        "الأكتاف" to listOf("Shoulders", "Épaules", "Hombros", "肩部", "肩"),
+        "البايسبس" to listOf("Biceps", "Biceps", "Bíceps", "肱二头肌", "上腕二頭筋"),
+        "الترايسبس" to listOf("Triceps", "Triceps", "Tríceps", "肱三头肌", "上腕三頭筋"),
+        "الرجلان" to listOf("Legs", "Jambes", "Piernas", "腿部", "脚"),
+        "الأرداف والخلفية" to listOf("Glutes & Hamstrings", "Fessiers et ischio-jambiers", "Glúteos e isquiotibiales", "臀部与腘绳肌", "臀部とハムストリング"),
+        "البطن والجذع" to listOf("Core", "Abdominaux et tronc", "Abdomen y core", "核心肌群", "体幹"),
+        "السمانة والتحمل" to listOf("Calves & Endurance", "Mollets et endurance", "Gemelos y resistencia", "小腿与耐力", "ふくらはぎと持久力"),
+        "اليمنى" to listOf("Right", "Droite", "Derecha", "右脚", "右"),
+        "اليسرى" to listOf("Left", "Gauche", "Izquierda", "左脚", "左"),
+        "كلتاهما" to listOf("Both", "Les deux", "Ambos", "双脚", "両足"),
     )
-    val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "de" -> 3; "pt" -> 4; else -> -1 }
+    val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "zh" -> 3; "ja" -> 4; else -> -1 }
     return if(index < 0) ar else translations[ar]?.get(index) ?: ar
 }
 
@@ -602,7 +602,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     val rootView = LocalView.current
     var splash by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
-    var language by rememberSaveable { mutableStateOf("ar") }
+    var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
     var soundsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_sounds", true)) }
     var themeMode by rememberSaveable { mutableStateOf(prefs.getString("ep_theme_mode", "system") ?: "system") }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
@@ -664,9 +664,10 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                         EPSection.MANAGER -> EPManagerReports(prefs, language)
-                        EPSection.SETTINGS -> EPSettings(prefs, themeMode, soundsEnabled,
+                        EPSection.SETTINGS -> EPSettings(prefs, themeMode, soundsEnabled, language,
                             onThemeChange = { themeMode = it; prefs.edit().putString("ep_theme_mode", it).apply() },
-                            onSoundsChange = { soundsEnabled = it; prefs.edit().putBoolean("ep_sounds", it).apply() })
+                            onSoundsChange = { soundsEnabled = it; prefs.edit().putBoolean("ep_sounds", it).apply() },
+                            onLanguageChange = { language = it; prefs.edit().putString("ep_language", it).apply() })
                                     }
                 }
             }
@@ -1828,8 +1829,10 @@ private fun EPSettings(
     prefs: android.content.SharedPreferences,
     themeMode: String,
     soundsEnabled: Boolean,
+    language: String,
     onThemeChange: (String) -> Unit,
-    onSoundsChange: (Boolean) -> Unit
+    onSoundsChange: (Boolean) -> Unit,
+    onLanguageChange: (String) -> Unit
 ) {
     val context = LocalContext.current
     var remindersEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_training_reminders", false)) }
@@ -1849,6 +1852,33 @@ private fun EPSettings(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("ACADEMY CONTROL", color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
         Text("الإعدادات والتخصيص", color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha=.28f))) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("لغة الأكاديمية", color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("اختر لغة الواجهة؛ يتم حفظ اختيارك على هذا الجهاز.", color = EPMuted, fontSize = 10.sp)
+                listOf(
+                    Triple("ar", "🇪🇬  العربية", "Arabic"),
+                    Triple("en", "🇬🇧  English", "English"),
+                    Triple("es", "🇪🇸  Español", "Spanish"),
+                    Triple("fr", "🇫🇷  Français", "French"),
+                    Triple("zh", "🇨🇳  中文", "Chinese"),
+                    Triple("ja", "🇯🇵  日本語", "Japanese")
+                ).forEach { item ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .clickable { onLanguageChange(item.first) }
+                            .background(if (language == item.first) Color(0xFF1B4438) else Color.Transparent)
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = language == item.first, onClick = { onLanguageChange(item.first) },
+                            colors = RadioButtonDefaults.colors(selectedColor = EPGold, unselectedColor = EPMuted))
+                        Text(item.second, color = EPText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        if (language == item.first) Text("✓", color = EPGreen, fontWeight = FontWeight.Black)
+                    }
+                }
+            }
+        }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.28f))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("مظهر الأكاديمية", color = EPText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
