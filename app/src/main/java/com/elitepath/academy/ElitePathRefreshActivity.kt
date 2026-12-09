@@ -678,7 +678,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 }
             }
             Box(Modifier.weight(1f)) {
-                EPAtmosphereBackground()
+                // Static section surface: removed the persistent animated pitch/atmosphere scene per request.
                 AnimatedContent(targetState = section, transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(170)) }, label = "section-transition") { activeSection ->
                     when (activeSection) {
                         EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
