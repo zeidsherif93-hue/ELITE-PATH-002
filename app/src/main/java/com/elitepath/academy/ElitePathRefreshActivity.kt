@@ -311,7 +311,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 listOf(EPSection.HOME, EPSection.HEALTH, EPSection.PROFILE, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
                     val active = section == item
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                    Column(Modifier.width(76.dp).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
                         .clickable { if (soundsEnabled) rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
