@@ -1,201 +1,178 @@
 package com.elitepath.academy
 
-import android.graphics.Color as AndroidColor
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
+import kotlin.math.min
 
+/**
+ * Fully local visual demo. This screen deliberately does not load a website,
+ * YouTube search, remote iframe, or any other external media.
+ */
 class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
-    private lateinit var exerciseWebView: WebView
-    private lateinit var progress: ProgressBar
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val title = intent.getStringExtra("exercise_title") ?: "عرض التمرين ثلاثي الأبعاد"
-        val url = intent.getStringExtra("exercise_url")
-            ?: "https://binarydecimal.com/tools/exercise-library"
-
-        window.statusBarColor = AndroidColor.rgb(4, 9, 12)
-        window.navigationBarColor = AndroidColor.rgb(4, 9, 12)
+        val title = intent.getStringExtra("exercise_title") ?: "محاكاة حركة كروية"
+        window.statusBarColor = Color.rgb(4, 9, 12)
+        window.navigationBarColor = Color.rgb(4, 9, 12)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(AndroidColor.rgb(4, 9, 12))
-        }
-
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), dp(11), dp(13), dp(11))
-            setBackgroundColor(AndroidColor.rgb(12, 29, 27))
+            setPadding(dp(16), dp(18), dp(16), dp(16))
+            setBackgroundColor(Color.rgb(4, 9, 12))
         }
         val back = TextView(this).apply {
-            text = "‹"
-            textSize = 34f
-            setTextColor(AndroidColor.rgb(255, 200, 87))
-            gravity = Gravity.CENTER
-            setPadding(0, 0, dp(9), 0)
+            text = "‹   رجوع إلى الأكاديمية"
+            textSize = 15f
+            setTextColor(Color.rgb(255, 200, 87))
+            setPadding(0, dp(4), 0, dp(16))
             setOnClickListener { finish() }
         }
-        header.addView(back, LinearLayout.LayoutParams(dp(42), LinearLayout.LayoutParams.WRAP_CONTENT))
-
-        val titleStack = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        titleStack.addView(TextView(this).apply {
+        root.addView(back)
+        root.addView(TextView(this).apply {
             text = title
-            textSize = 15f
-            setTextColor(AndroidColor.WHITE)
+            textSize = 21f
+            setTextColor(Color.WHITE)
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
         })
-        titleStack.addView(TextView(this).apply {
-            text = "ELITE PATH  •  MOVEMENT VIDEO LIBRARY"
-            textSize = 8f
-            letterSpacing = .08f
-            setTextColor(AndroidColor.rgb(32, 217, 154))
-            setPadding(0, dp(4), 0, 0)
-        })
-        header.addView(titleStack, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-
-        val liveTag = TextView(this).apply {
-            text = "VIDEO"
+        root.addView(TextView(this).apply {
+            text = "ELITE PATH  •  OFFLINE MOVEMENT LAB"
             textSize = 9f
-            letterSpacing = .08f
-            setTextColor(AndroidColor.rgb(255, 210, 115))
-            setPadding(dp(10), dp(7), dp(10), dp(7))
-            setBackgroundColor(AndroidColor.rgb(31, 59, 47))
-        }
-        header.addView(liveTag)
-        root.addView(header, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            letterSpacing = .12f
+            setTextColor(Color.rgb(32, 217, 154))
+            setPadding(0, dp(6), 0, dp(14))
+        })
+        root.addView(OfflineFootballDemoView(this, title), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(270)
         ))
-
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
-            progressTintList = android.content.res.ColorStateList.valueOf(AndroidColor.rgb(32, 217, 154))
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(AndroidColor.rgb(32, 48, 45))
-        }
-        root.addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3)))
-
-        val viewerFrame = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(7), dp(7), dp(7), dp(7))
-            setBackgroundColor(AndroidColor.rgb(4, 9, 12))
-        }
-        exerciseWebView = WebView(this).apply {
-            setBackgroundColor(AndroidColor.rgb(7, 16, 19))
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.loadsImagesAutomatically = true
-            settings.useWideViewPort = true
-            settings.loadWithOverviewMode = true
-            settings.javaScriptCanOpenWindowsAutomatically = true
-            settings.mediaPlaybackRequiresUserGesture = true
-            settings.builtInZoomControls = true
-            settings.displayZoomControls = false
-            isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            webChromeClient = object : WebChromeClient() {
-                override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    this@ExerciseDemoActivity.progress.progress = newProgress
-                    this@ExerciseDemoActivity.progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
-                }
-            }
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, finishedUrl: String?) {
-                    super.onPageFinished(view, finishedUrl)
-                    // Apply a restrained dark viewing skin to the selected learning source.
-                    view?.evaluateJavascript(
-                        "(function(){try{var s=document.createElement('style');s.textContent='html,body{background:#071013!important;color:#edf5f1!important;margin:0!important;}button,select{border-radius:10px!important;}::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#28745a;border-radius:8px}';document.head.appendChild(s);}catch(e){}return true;})();",
-                        null
-                    )
-                    view?.postDelayed({
-                        view?.evaluateJavascript(
-                            "(function(){var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return (x.innerText||'').trim().toLowerCase()==='man';});if(b)b.click();return !!b;})();",
-                            null
-                        )
-                    }, 650)
-                }
-
-                override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                    super.onReceivedError(view, request, error)
-                    if (request?.isForMainFrame == true) {
-                        android.widget.Toast.makeText(
-                            this@ExerciseDemoActivity,
-                            "تعذر تحميل العرض. تأكد من اتصال الإنترنت ثم أعد المحاولة.",
-                            android.widget.Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
-        }
-        viewerFrame.addView(exerciseWebView, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-        root.addView(viewerFrame, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-
-        val footer = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(15), dp(10), dp(15), dp(10))
-            setBackgroundColor(AndroidColor.rgb(10, 22, 25))
-        }
-        val footerText = TextView(this).apply {
-            text = "شاهد شرح الحركة وراجع طريقة الأداء خطوة بخطوة"
-            textSize = 10f
-            setTextColor(AndroidColor.rgb(190, 207, 201))
-            maxLines = 2
-        }
-        footer.addView(footerText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        val reload = TextView(this).apply {
-            text = "إعادة التحميل"
-            textSize = 10f
-            setTextColor(AndroidColor.rgb(255, 200, 87))
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            setOnClickListener { exerciseWebView.reload() }
-        }
-        footer.addView(reload)
-        root.addView(footer, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ))
-
+        root.addView(TextView(this).apply {
+            text = "محاكاة مرئية أصلية تعمل من داخل التطبيق دون إنترنت. راقب مسار اللاعب والكرة، ثم طبّق الفكرة تدريجيًا في مساحة آمنة ومع زميل أو مدرب."
+            textSize = 13f
+            setTextColor(Color.rgb(194, 210, 204))
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(16), 0, dp(12))
+        })
+        root.addView(TextView(this).apply {
+            text = "ملاحظة: هذا رسم تكتيكي متحرك للتوضيح، وليس تسجيل فيديو حقيقيًا لأداء لاعب."
+            textSize = 11f
+            setTextColor(Color.rgb(255, 210, 115))
+        })
         setContentView(root)
-        exerciseWebView.loadUrl(url)
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (::exerciseWebView.isInitialized && exerciseWebView.canGoBack()) {
-            exerciseWebView.goBack()
-        } else {
-            super.onBackPressed()
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+}
+
+private class OfflineFootballDemoView(context: Context, private val title: String) : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var phase = 0f
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 2400L
+        repeatCount = ValueAnimator.INFINITE
+        repeatMode = ValueAnimator.REVERSE
+        interpolator = AccelerateDecelerateInterpolator()
+        addUpdateListener {
+            phase = it.animatedValue as Float
+            invalidate()
         }
     }
 
-    override fun onDestroy() {
-        if (::exerciseWebView.isInitialized) {
-            exerciseWebView.stopLoading()
-            exerciseWebView.loadUrl("about:blank")
-            exerciseWebView.destroy()
-        }
-        super.onDestroy()
+    private val home = Color.rgb(45, 220, 157)
+    private val away = Color.rgb(255, 105, 126)
+    private val gold = Color.rgb(255, 205, 105)
+    private val white = Color.rgb(236, 247, 241)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        animator.start()
     }
+
+    override fun onDetachedFromWindow() {
+        animator.cancel()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val field = RectF(2f, 2f, w - 2f, h - 2f)
+        paint.color = Color.rgb(9, 63, 43)
+        paint.style = Paint.Style.FILL
+        canvas.drawRoundRect(field, 22f, 22f, paint)
+        paint.color = Color.argb(150, 225, 255, 236)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        canvas.drawRoundRect(RectF(14f, 14f, w - 14f, h - 14f), 12f, 12f, paint)
+        canvas.drawLine(w / 2f, 14f, w / 2f, h - 14f, paint)
+        canvas.drawCircle(w / 2f, h / 2f, min(w, h) * .13f, paint)
+
+        val key = title.lowercase()
+        val route = when {
+            key.contains("عرض") || key.contains("cross") -> listOf(.12f to .72f, .36f to .58f, .68f to .38f, .88f to .24f)
+            key.contains("تسديد") || key.contains("shoot") -> listOf(.18f to .70f, .45f to .54f, .72f to .34f)
+            key.contains("دفاع") || key.contains("اعتراض") || key.contains("defend") -> listOf(.78f to .42f, .62f to .50f, .42f to .58f)
+            key.contains("مراوغ") || key.contains("drib") -> listOf(.16f to .68f, .34f to .52f, .52f to .66f, .72f to .34f)
+            else -> listOf(.16f to .68f, .42f to .48f, .70f to .62f, .84f to .30f)
+        }
+        val points = route.map { Offset2(it.first * w, it.second * h) }
+        val path = Path().apply {
+            points.forEachIndexed { index, p ->
+                if (index == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+            }
+        }
+        paint.color = gold
+        paint.strokeWidth = 5f
+        paint.style = Paint.Style.STROKE
+        paint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(13f, 9f), 0f)
+        canvas.drawPath(path, paint)
+        paint.pathEffect = null
+
+        val homePoints = listOf(.18f to .68f, .42f to .48f, .70f to .62f, .84f to .30f)
+        val awayPoints = listOf(.34f to .26f, .56f to .24f, .74f to .42f)
+        homePoints.forEach { drawPlayer(canvas, it.first * w, it.second * h, home) }
+        awayPoints.forEach { drawPlayer(canvas, it.first * w, it.second * h, away) }
+
+        val scaled = phase * (points.size - 1)
+        val segment = scaled.toInt().coerceIn(0, points.size - 2)
+        val fraction = (scaled - segment).coerceIn(0f, 1f)
+        val a = points[segment]
+        val b = points[segment + 1]
+        val bx = a.x + (b.x - a.x) * fraction
+        val by = a.y + (b.y - a.y) * fraction
+        paint.style = Paint.Style.FILL
+        paint.color = Color.WHITE
+        canvas.drawCircle(bx, by, 10f, paint)
+        paint.color = Color.rgb(16, 26, 24)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        canvas.drawCircle(bx, by, 10f, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = white
+        paint.textSize = 23f
+        paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        canvas.drawText("ELITE PATH  •  VISUAL PLAY", 24f, h - 28f, paint)
+    }
+
+    private fun drawPlayer(canvas: Canvas, x: Float, y: Float, color: Int) {
+        paint.style = Paint.Style.FILL
+        paint.color = Color.argb(110, 0, 0, 0)
+        canvas.drawCircle(x, y + 3f, 16f, paint)
+        paint.color = color
+        canvas.drawCircle(x, y, 13f, paint)
+        paint.color = Color.WHITE
+        canvas.drawCircle(x, y, 4f, paint)
+    }
+
+    private data class Offset2(val x: Float, val y: Float)
 }
