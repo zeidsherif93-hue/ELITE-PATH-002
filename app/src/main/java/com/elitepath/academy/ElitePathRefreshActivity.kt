@@ -912,6 +912,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                 Canvas(
                     Modifier.fillMaxWidth().height(430.dp).clip(RoundedCornerShape(16.dp))
                         .pointerInput(Unit) {
+                            var draggingPlayerIndex = -1
                             detectDragGestures(
                                 onDragStart = { touch ->
                                     val nearest = playerPositions.indices.minByOrNull { index ->
@@ -920,25 +921,31 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                                         val dy = touch.y - p.y * size.height
                                         dx * dx + dy * dy
                                     }
+                                    draggingPlayerIndex = -1
                                     if (nearest != null) {
                                         val p = playerPositions[nearest]
                                         val dx = touch.x - p.x * size.width
                                         val dy = touch.y - p.y * size.height
-                                        if (dx * dx + dy * dy <= 48.dp.toPx() * 48.dp.toPx()) selectedPlayer = nearest
+                                        if (dx * dx + dy * dy <= 48.dp.toPx() * 48.dp.toPx()) {
+                                            draggingPlayerIndex = nearest
+                                            selectedPlayer = nearest
+                                        }
                                     }
                                 },
                                 onDrag = { change, dragAmount ->
                                     change.consume()
-                                    if (size.width > 0 && size.height > 0) {
-                                        val old = playerPositions[selectedPlayer]
-                                        playerPositions[selectedPlayer] = Offset(
+                                    if (draggingPlayerIndex >= 0 && size.width > 0 && size.height > 0) {
+                                        val old = playerPositions[draggingPlayerIndex]
+                                        playerPositions[draggingPlayerIndex] = Offset(
                                             (old.x + dragAmount.x / size.width).coerceIn(.06f,.94f),
                                             (old.y + dragAmount.y / size.height).coerceIn(.08f,.94f)
                                         )
                                         prefs.edit().putString(positionsKey, playerPositions.joinToString(";") { "${it.x},${it.y}" }).apply()
                                         savedNotice = false
                                     }
-                                }
+                                },
+                                onDragEnd = { draggingPlayerIndex = -1 },
+                                onDragCancel = { draggingPlayerIndex = -1 }
                             )
                         }
                 ) {
