@@ -637,7 +637,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     if (splash) { EPOpening(); return }
     val section = EPSection.valueOf(selected)
     Surface(Modifier.fillMaxSize(), color = EPBlack) {
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07110F), EPBlack)))) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if (EPBlack == Color(0xFF05090D)) listOf(Color(0xFF07110F), EPBlack) else listOf(Color(0xFFF8FBF8), EPBlack)))) {
             Box(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
                     .shadow(18.dp, RoundedCornerShape(25.dp), ambientColor = EPGreen.copy(alpha = .16f), spotColor = EPGold.copy(alpha = .12f))
