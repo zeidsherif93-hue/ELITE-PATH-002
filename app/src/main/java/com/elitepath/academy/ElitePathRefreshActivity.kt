@@ -352,7 +352,7 @@ private fun EPTraining() {
         }
         EPTrainingGroups.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                row.forEach { item -> Box(Modifier.weight(1f)) { EPChip(item,group==item) { group=item } }
+                row.forEach { item -> Box(Modifier.weight(1f)) { EPChip(item,group==item) { group=item } } }
                 if(row.size<3) repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
