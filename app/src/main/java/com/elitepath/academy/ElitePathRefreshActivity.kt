@@ -1,6 +1,6 @@
 package com.elitepath.academy
 
-// ELITE PATH 2.4.0 — full academy interface refinement
+// ELITE PATH 2.5.20 — theme and release refinement
 
 import android.content.Context
 import android.content.Intent
@@ -79,10 +79,17 @@ class ElitePathRefreshActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("elite_path", Context.MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(
-                background = EPBlack, surface = EPPanel, primary = EPGreen,
-                secondary = EPGold, onBackground = EPText, onSurface = EPText
-            )) { ElitePathRefreshApp(prefs) }
+            MaterialTheme(colorScheme = if (EPBlack == Color(0xFF05090D)) {
+                darkColorScheme(
+                    background = EPBlack, surface = EPPanel, primary = EPGreen,
+                    secondary = EPGold, onBackground = EPText, onSurface = EPText
+                )
+            } else {
+                lightColorScheme(
+                    background = EPBlack, surface = EPPanel, primary = EPGreen,
+                    secondary = EPGold, onBackground = EPText, onSurface = EPText
+                )
+            }) { ElitePathRefreshApp(prefs) }
         }
     }
 }
