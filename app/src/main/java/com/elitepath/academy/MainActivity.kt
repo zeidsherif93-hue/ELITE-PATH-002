@@ -170,7 +170,7 @@ private fun ElitePathApp(prefs: android.content.SharedPreferences) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Image(painter = painterResource(R.drawable.elite_path_logo), contentDescription = "ELITE PATH crest", modifier = Modifier.height(54.dp), contentScale = ContentScale.Fit)
+                    Image(painter = painterResource(R.drawable.elite_path_crest), contentDescription = "ELITE PATH crest", modifier = Modifier.height(54.dp), contentScale = ContentScale.Fit)
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("ELITE PATH", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Text("PERFORMANCE ACADEMY", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
@@ -342,7 +342,7 @@ private fun OpeningScreen() {
                 verticalArrangement = Arrangement.Center
             ) {
                 Image(
-                    painter = painterResource(R.drawable.elite_path_logo),
+                    painter = painterResource(R.drawable.elite_path_crest),
                     contentDescription = "ELITE PATH official crest",
                     modifier = Modifier.fillMaxWidth().height(330.dp),
                     contentScale = ContentScale.Fit
