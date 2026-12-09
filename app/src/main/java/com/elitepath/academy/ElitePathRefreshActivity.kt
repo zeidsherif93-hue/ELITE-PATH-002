@@ -1942,8 +1942,62 @@ private val epConditioningDrills = listOf(
  EPConditioningDrill("بلانك معدل","التوازن وثبات الجذع","تنمية ثبات الجذع دون إجهاد زائد","2 × 15–25 ثانية","45–60 ثانية","يمكن أداء النسخة على الركبتين. تنفس بصورة طبيعية وتوقف إذا فقدت وضعية الجسم."),
  EPConditioningDrill("جري سهل متواصل","التحمل والاستشفاء","بناء قاعدة هوائية تدريجية","8–15 دقيقة بوتيرة تسمح بالكلام","مشي هادئ بعدها","اجعل الشدة سهلة ومريحة، وزد المدة تدريجيًا عبر الأسابيع لا السرعة والمسافة معًا."),
  EPConditioningDrill("حركة الكاحل والورك","المرونة والحركة","الحفاظ على مدى حركة مريح للمفاصل","4–6 دقائق","حركة هادئة","تحرك ضمن مدى مريح دون دفع المفصل بالقوة أو الوصول إلى الألم."),
- EPConditioningDrill("مشي وتهدئة","الاستشفاء والتهدئة","خفض شدة النشاط تدريجيًا","5 دقائق","تنفس طبيعي","اختم المشي بهدوء واشرب الماء حسب العطش والظروف.")
+ EPConditioningDrill("مشي وتهدئة","الاستشفاء والتهدئة","خفض شدة النشاط تدريجيًا","5 دقائق","تنفس طبيعي","اختم المشي بهدوء واشرب الماء حسب العطش والظروف."),
+ EPConditioningDrill("خطوة انطلاق متدرجة","السرعة والتسارع","تعلم وضعية بداية الحركة والتسارع المتزن","4 محاولات قصيرة","عودة مشيًا وراحة كاملة","ابدأ من الثبات وتحرك لمسافة قصيرة بسرعة مريحة، ثم توقف تدريجيًا."),
+ EPConditioningDrill("تباطؤ متحكم قبل تغيير الاتجاه","الرشاقة وتغيير الاتجاه","التحكم في الجسم قبل تغيير المسار","4 محاولات بطيئة","راحة حتى استعادة التنفس","خفف السرعة قبل تغيير الاتجاه، وابق الركبة بمحاذاة القدم دون لف مفاجئ."),
+ EPConditioningDrill("خطوات جانبية قصيرة","الرشاقة وتغيير الاتجاه","الحركة الجانبية والاتزان","3 جولات قصيرة","راحة مريحة بين الجولات","تحرك بخطوات صغيرة دون تقاطع القدمين أو الانزلاق."),
+ EPConditioningDrill("توازن مع لمس علامة قريبة","التوازن وثبات الجذع","التحكم في الحوض والجذع","2 × 4 لمسات لكل جانب","30–45 ثانية","قف قرب حائط ومد يدك نحو علامة قريبة مع بقاء الحركة مستقرة."),
+ EPConditioningDrill("تنشيط الكاحل والقدم","الإحماء والحركة","تهيئة الكاحل والقدم قبل الحركة","2–3 دقائق","حركة هادئة","حرك الكاحل وارفع مقدمة القدم والكعب بالتبادل ضمن مدى مريح."),
+ EPConditioningDrill("حركة الورك الديناميكية","المرونة والحركة","تحسين مدى حركة الورك براحة","2 × 5 لكل جانب","بدون إجهاد","نفّذ فتحًا وغلقًا بسيطًا للورك مع التوازن قرب دعم ثابت."),
+ EPConditioningDrill("دوران الجذع الهادئ","المرونة والحركة","تحريك الجذع مع ثبات الحوض","2 × 5 لكل جانب","تنفس طبيعي","دُر بمدى صغير ومريح دون دفع الظهر أو الرقبة."),
+ EPConditioningDrill("مشي استشفائي سهل","التحمل والاستشفاء","حركة خفيفة في يوم الاستشفاء","5–10 دقائق اختيارية","حسب الراحة","حافظ على وتيرة تسمح بالكلام، ويمكن الاكتفاء بالراحة التامة إذا كنت مرهقًا."),
+ EPConditioningDrill("تنفس هادئ بعد النشاط","الاستشفاء والتهدئة","العودة التدريجية إلى الهدوء","1–2 دقيقة","جلوس أو وقوف مريح","تنفس طبيعيًا وببطء دون حبس النفس أو إجبار الشهيق."),
+ EPConditioningDrill("لمسات خفيفة بالكرة","التوازن وثبات الجذع","تنسيق القدمين والتحكم الهادئ","2 جولات قصيرة","راحة عند الحاجة","المس الكرة بباطن القدمين بالتبادل مع رفع النظر دوريًا؛ لا تطارد السرعة."),
+ EPConditioningDrill("تمرير واستلام على الحائط","التحمل والاستشفاء","تكرار فني خفيف ودقة اللمسة","2 جولات قصيرة","راحة بين الجولات","قف على مسافة آمنة ومرر بقوة خفيفة ثم استقبل بقدم مفتوحة نحو مساحة جانبية.")
 )
+@Composable
+private fun EPConditioningVisual(drill: EPConditioningDrill) {
+    val motion = rememberInfiniteTransition(label = "conditioning-${drill.title}")
+    val phase by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(2100, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "conditioning-path")
+    val mode = when {
+        drill.category.contains("سرعة") -> 0
+        drill.category.contains("رشاقة") -> 1
+        drill.category.contains("توازن") -> 2
+        drill.category.contains("مرونة") -> 3
+        drill.category.contains("استشفاء") || drill.category.contains("تهدئة") -> 4
+        drill.category.contains("إحماء") -> 5
+        else -> 6
+    }
+    Canvas(Modifier.fillMaxWidth().height(138.dp).clip(RoundedCornerShape(15.dp))) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF176044), Color(0xFF082B22))))
+        val line = Color.White.copy(alpha = .38f)
+        drawRoundRect(line, Offset(7.dp.toPx(), 7.dp.toPx()), androidx.compose.ui.geometry.Size(w - 14.dp.toPx(), h - 14.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(9.dp.toPx()), style = Stroke(1.dp.toPx()))
+        drawLine(line, Offset(w / 2, 7.dp.toPx()), Offset(w / 2, h - 7.dp.toPx()), 1.dp.toPx())
+        val routes = listOf(
+            listOf(Offset(.14f,.72f), Offset(.38f,.52f), Offset(.68f,.34f), Offset(.88f,.20f)),
+            listOf(Offset(.16f,.68f), Offset(.44f,.44f), Offset(.60f,.68f), Offset(.84f,.40f)),
+            listOf(Offset(.24f,.68f), Offset(.50f,.48f), Offset(.76f,.68f)),
+            listOf(Offset(.24f,.60f), Offset(.50f,.48f), Offset(.76f,.60f)),
+            listOf(Offset(.18f,.55f), Offset(.42f,.52f), Offset(.66f,.48f), Offset(.82f,.46f)),
+            listOf(Offset(.20f,.70f), Offset(.40f,.52f), Offset(.60f,.52f), Offset(.80f,.32f)),
+            listOf(Offset(.18f,.65f), Offset(.42f,.52f), Offset(.68f,.40f), Offset(.84f,.32f))
+        )[mode]
+        val pts = routes.map { Offset(it.x * w, it.y * h) }
+        for (i in 0 until pts.lastIndex) drawLine(EPGold.copy(alpha = .9f), pts[i], pts[i+1], 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())))
+        pts.forEach { drawCircle(EPGreen, 7.dp.toPx(), it) }
+        val scaled = phase * (pts.size - 1)
+        val segment = scaled.toInt().coerceIn(0, pts.size - 2)
+        val local = (scaled - segment).coerceIn(0f, 1f)
+        val a = pts[segment]
+        val b = pts[segment + 1]
+        val moving = Offset(a.x + (b.x - a.x) * local, a.y + (b.y - a.y) * local)
+        drawCircle(EPGold, 10.dp.toPx(), moving)
+        drawCircle(Color.White, 3.dp.toPx(), moving)
+    }
+}
+
 @Composable
 private fun EPFootballConditioning(language:String) {
  val categories=listOf("الكل","الإحماء والحركة","السرعة والتسارع","الرشاقة وتغيير الاتجاه","القوة الوظيفية والقدرة","التوازن وثبات الجذع","التحمل والاستشفاء","المرونة والحركة")
@@ -1969,7 +2023,7 @@ private fun EPFootballConditioning(language:String) {
     Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
      Text(drill.title,color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
      Text(drill.category,color=EPGreen,fontSize=10.sp)
-     if(chosen==drill.title){Text(drill.purpose,color=EPGold,fontSize=11.sp);Text("الجرعة: ${drill.dose}  •  الراحة: ${drill.recovery}",color=EPText,fontSize=11.sp);Text(drill.coaching,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)}
+     if(chosen==drill.title){EPConditioningVisual(drill);Text(drill.purpose,color=EPGold,fontSize=11.sp);Text("الجرعة: ${drill.dose}  •  الراحة: ${drill.recovery}",color=EPText,fontSize=11.sp);Text(drill.coaching,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)}
     }
    }
   }
