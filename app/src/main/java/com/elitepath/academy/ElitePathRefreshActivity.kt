@@ -66,7 +66,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), SETTINGS("اللغة والإعدادات")
+    POSITIONS("المراكز"), ACADEMY("باقي أدوات الأكاديمية"), SETTINGS("اللغة والإعدادات")
 }
 
 private data class EPExercise(
@@ -222,7 +222,8 @@ private fun epLocalized(ar: String, lang: String): String {
         "القوة البدنية" to listOf("Strength", "Condition physique", "Fuerza", "Kraft", "Força"),
         "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "Positionsskills", "Habilidades por posição"),
         "المراكز" to listOf("Positions", "Postes", "Posiciones", "Positionen", "Posições"),
-        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições")
+        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições"),
+        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "Akademie-Tools", "Ferramentas")
     )
     val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "de" -> 3; "pt" -> 4; else -> -1 }
     return if(index < 0) ar else translations[ar]?.get(index) ?: ar
@@ -230,6 +231,7 @@ private fun epLocalized(ar: String, lang: String): String {
 
 private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.HOME -> "من هنا تصل إلى مسارات التطوير، ومهارات المراكز، والقوة البدنية، وباقي أدوات الأكاديمية."
+    EPSection.ACADEMY -> "كل أدوات النسخة السابقة أصبحت داخل نفس التطبيق: ملف اللاعب، البرنامج اليومي، المحاكي، المدرب التكتيكي، الملعب، التقييم والتقارير."
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
@@ -283,6 +285,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 when (section) {
                     EPSection.HOME -> EPHome { selected = it.name }
                     EPSection.TRAINING -> EPTraining()
+                    EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
                     EPSection.SKILLS -> EPSkills()
                     EPSection.POSITIONS -> EPPositions()
                     EPSection.SETTINGS -> EPLanguageScreen(language) {
@@ -294,13 +297,13 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
                 .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly) {
-                listOf(EPSection.HOME, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.SETTINGS).forEach { item ->
+                listOf(EPSection.HOME, EPSection.TRAINING, EPSection.SKILLS, EPSection.POSITIONS, EPSection.ACADEMY, EPSection.SETTINGS).forEach { item ->
                     val active = section == item
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
                         .clickable { rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; else -> "⚙" },
+                        Text(when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; EPSection.ACADEMY -> "⚽"; else -> "⚙" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp)
                         Text(epLocalized(item.title, language), color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal)
                     }
@@ -470,9 +473,7 @@ private fun EPHome(navigate: (EPSection)->Unit) {
         EPFeatureCard("القوة البدنية", "برنامج جسم كامل برسوم حركة متحركة وتعليمات آمنة.", "✦", EPGreen) { navigate(EPSection.TRAINING) }
         EPFeatureCard("مهارات كل مركز", "10 مهارات لكل مركز مع روابط لقطات فيديو توضيحية.", "⚡", EPGold) { navigate(EPSection.SKILLS) }
         EPFeatureCard("مدرسة المراكز", "افهم دور كل مركز ومسؤولياته في الملعب.", "◎", Color(0xFF69B9FF)) { navigate(EPSection.POSITIONS) }
-        EPFeatureCard("باقي أدوات الأكاديمية", "ادخل إلى المحاكي والملعب التكتيكي والتقارير وباقي أقسام النسخة السابقة.", "⚽", EPGold) {
-            context.startActivity(Intent(context, MainActivity::class.java))
-        }
+        EPFeatureCard("باقي أدوات الأكاديمية", "كل أقسام النسخة السابقة أصبحت مدمجة هنا: الملف، المحاكي، التكتيك، التقييم، التقارير والإنجازات.", "⚽", EPGold) { navigate(EPSection.ACADEMY) }
         EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
         Text("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
     }
