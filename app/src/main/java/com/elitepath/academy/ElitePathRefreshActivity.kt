@@ -658,8 +658,8 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
                         EPSection.HEALTH -> EPHealth(prefs, language)
                         EPSection.PROFILE -> EPProfile(prefs, language)
-                        EPSection.TRAINING -> EPTraining(language)
-                        EPSection.SKILLS -> EPSkills(language)
+                        EPSection.TRAINING -> EPFootballConditioning(language)
+                        EPSection.SKILLS -> EPFootballSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                         EPSection.SETTINGS -> EPSettings(prefs, themeMode, soundsEnabled,
@@ -1896,3 +1896,85 @@ private fun EPSettings(
     }
 }
 
+
+
+private data class EPConditioningDrill(val title:String,val category:String,val purpose:String,val dose:String,val recovery:String,val coaching:String)
+private val epConditioningDrills = listOf(
+ EPConditioningDrill("إحماء ديناميكي","الإحماء والحركة","تهيئة المفاصل والعضلات قبل اللعب","6–8 دقائق","بدون سباق أو إجهاد","ابدأ بالمشي ثم حركات ديناميكية مريحة للكاحل والورك والكتف. لا تستخدم الإطالات الارتدادية."),
+ EPConditioningDrill("انطلاقات قصيرة متحكم بها","السرعة والتسارع","تحسين بداية الحركة والتدرج في السرعة","4–6 انطلاقات قصيرة","راحة مشي كاملة بين المحاولات","ابدأ بسرعة متوسطة وعلى أرض آمنة، وارفع السرعة تدريجيًا فقط مع بقاء الحركة متزنة."),
+ EPConditioningDrill("تغيير اتجاه مخطط","الرشاقة وتغيير الاتجاه","التحكم في التباطؤ ثم تغيير المسار","4–6 جولات قصيرة","استرح حتى يعود التنفس لطبيعته","استخدم علامات أرضية واضحة ومسافات مريحة. ركّز على ثبات الركبة واتزان الجذع، لا على أقصى سرعة."),
+ EPConditioningDrill("قفزات هبوط هادئ","القوة الوظيفية والقدرة","التدرب على الهبوط المتزن","2 مجموعات صغيرة","راحة كافية بين المجموعات","قفزات منخفضة فقط وعلى سطح غير زلق، واهبط بهدوء مع ثني مريح للركبتين. أوقف التمرين عند الألم."),
+ EPConditioningDrill("سكوات وزن الجسم","القوة الوظيفية والقدرة","تقوية نمط الجلوس والوقوف المستخدم في اللعب","2 × 8 تكرارات مريحة","60–90 ثانية","حافظ على القدمين ثابتتين والركبتين باتجاه أصابع القدم. لا تضف أوزانًا ثقيلة أو تختبر أقصى حمل."),
+ EPConditioningDrill("توازن رجل واحدة","التوازن وثبات الجذع","تحسين التحكم في الجسم على قدم واحدة","2 × 20 ثانية لكل جانب","30–45 ثانية","قف قرب حائط للاستناد عند الحاجة، وحافظ على الحوض والجذع ثابتين."),
+ EPConditioningDrill("بلانك معدل","التوازن وثبات الجذع","تنمية ثبات الجذع دون إجهاد زائد","2 × 15–25 ثانية","45–60 ثانية","يمكن أداء النسخة على الركبتين. تنفس بصورة طبيعية وتوقف إذا فقدت وضعية الجسم."),
+ EPConditioningDrill("جري سهل متواصل","التحمل والاستشفاء","بناء قاعدة هوائية تدريجية","8–15 دقيقة بوتيرة تسمح بالكلام","مشي هادئ بعدها","اجعل الشدة سهلة ومريحة، وزد المدة تدريجيًا عبر الأسابيع لا السرعة والمسافة معًا."),
+ EPConditioningDrill("حركة الكاحل والورك","المرونة والحركة","الحفاظ على مدى حركة مريح للمفاصل","4–6 دقائق","حركة هادئة","تحرك ضمن مدى مريح دون دفع المفصل بالقوة أو الوصول إلى الألم."),
+ EPConditioningDrill("مشي وتهدئة","الاستشفاء والتهدئة","خفض شدة النشاط تدريجيًا","5 دقائق","تنفس طبيعي","اختم المشي بهدوء واشرب الماء حسب العطش والظروف.")
+)
+@Composable
+private fun EPFootballConditioning(language:String) {
+ val categories=listOf("الكل","الإحماء والحركة","السرعة والتسارع","الرشاقة وتغيير الاتجاه","القوة الوظيفية والقدرة","التوازن وثبات الجذع","التحمل والاستشفاء","المرونة والحركة")
+ var category by rememberSaveable { mutableStateOf("الكل") }
+ var chosen by rememberSaveable { mutableStateOf("إحماء ديناميكي") }
+ val items=epConditioningDrills.filter { category=="الكل" || it.category==category }
+ val active=items.firstOrNull { it.title==chosen } ?: items.firstOrNull()
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+  Text("التطوير البدني للاعب كرة القدم",color=EPGold,fontSize=21.sp,fontWeight=FontWeight.Black)
+  Text("لياقة مرتبطة بالملعب: حركة، سرعة، رشاقة، قوة وظيفية، توازن وتحمل. هذه مكتبة تأسيسية وليست برنامج أحمال قصوى.",color=EPMuted,fontSize=12.sp,lineHeight=19.sp)
+  Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF10251F)),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
+   Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    Text("FOOTBALL PERFORMANCE",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.3.sp)
+    Text("افصل بين المهارة بالكرة واللياقة البدنية",color=EPText,fontSize=15.sp,fontWeight=FontWeight.Bold)
+    Text("اختر فئة لعرض التدريبات المناسبة. ابدأ تدريجيًا، وخصص أيام راحة، ولا تتمرن عبر الألم أو الإرهاق.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+   }
+  }
+  categories.chunked(2).forEach { row -> Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+   row.forEach { c -> Box(Modifier.weight(1f)) { EPChip(c,c==category){category=c;chosen=epConditioningDrills.firstOrNull{c=="الكل"||it.category==c}?.title.orEmpty()} } }
+  } }
+  items.forEach { drill ->
+   Card(Modifier.fillMaxWidth().clickable { chosen=drill.title },colors=CardDefaults.cardColors(containerColor=if(chosen==drill.title) Color(0xFF17382D) else EPPanel),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,if(chosen==drill.title) EPGold.copy(alpha=.6f) else EPGreen.copy(alpha=.18f))) {
+    Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+     Text(drill.title,color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
+     Text(drill.category,color=EPGreen,fontSize=10.sp)
+     if(chosen==drill.title){Text(drill.purpose,color=EPGold,fontSize=11.sp);Text("الجرعة: ${drill.dose}  •  الراحة: ${drill.recovery}",color=EPText,fontSize=11.sp);Text(drill.coaching,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)}
+    }
+   }
+  }
+ }
+}
+private data class EPFootballSkill(val name:String,val category:String,val positions:String,val focus:String,val practice:String)
+private val epFootballSkills=listOf(
+ EPFootballSkill("التمرير القصير","التمرير","كل المراكز","دقة التمرير واللعب تحت الضغط","تمرّن مع زميل على تمريرتين بالقدمين ثم تحرك لزاوية تمرير جديدة."),
+ EPFootballSkill("التمرير الطويل","التمرير","الظهير، الوسط، الارتكاز","تغيير جهة اللعب وتجاوز الضغط","ابدأ بمسافة قصيرة ودقة مريحة، ثم زد المسافة تدريجيًا."),
+ EPFootballSkill("اللمسة الأولى","الاستلام والتحكم","كل المراكز","تهيئة الكرة بعيدًا عن ضغط المنافس","استلم من زوايا مختلفة ووجّه اللمسة إلى مساحة آمنة قبل التمريرة التالية."),
+ EPFootballSkill("التحكم بالكرة","الاستلام والتحكم","كل المراكز","الحفاظ على الكرة أثناء الحركة","استخدم لمسات قصيرة بالقدمين مع رفع النظر دوريًا."),
+ EPFootballSkill("المراوغة وتغيير الاتجاه","المراوغة","الأجنحة، الوسط، الظهير","تجاوز المنافس مع حماية الكرة","ضع علامات واسعة وغيّر الاتجاه بتحكم، ثم أضف مدافعًا سلبيًا عند توفر مدرب."),
+ EPFootballSkill("التسديد","التسديد","المهاجم، الوسط، الأجنحة","التوازن والتصويب الدقيق","ابدأ بتسديدات أرضية خفيفة نحو هدف واسع، مع تثبيت القدم الداعمة."),
+ EPFootballSkill("العرضيات","التمرير","الظهير، الجناح","إرسال الكرة إلى منطقة مناسبة","تدرّب على رفع الكرة من الثبات ثم الحركة، مع التركيز على الدقة لا القوة."),
+ EPFootballSkill("التمركز الدفاعي","الدفاع والتمركز","قلب الدفاع، الظهير، الارتكاز","حماية المساحة وتوجيه المهاجم","حافظ على مسافة مناسبة بينك وبين المنافس وراقب الكرة والمساحة خلفك."),
+ EPFootballSkill("الاعتراض وقطع خطوط التمرير","الدفاع والتمركز","الارتكاز، الدفاع","قراءة مسار التمرير","تدرّب على التحرك الجانبي وإغلاق زاوية التمرير دون اندفاع أو تدخل خطر."),
+ EPFootballSkill("المسح البصري قبل الاستلام","الوعي والتحرك","الوسط، الارتكاز، كل المراكز","معرفة الخيارات قبل وصول الكرة","انظر حولك قبل استلام التمريرة وحدد خيارين آمنين على الأقل."),
+ EPFootballSkill("التحرك بدون كرة","الوعي والتحرك","كل المراكز","خلق زاوية تمرير ومساحة","بعد التمرير تحرك إلى مساحة جديدة واظهر لزميلك بدل الوقوف."),
+ EPFootballSkill("الضربات الرأسية الآمنة","الهوائيات","الدفاع، المهاجم","التوقيت والتمركز الهوائي","تعلم الأساسيات مع مدرب مؤهل فقط؛ لا تكرر ضربات الرأس ولا تتدرب عليها منفردًا.")
+)
+@Composable
+private fun EPFootballSkills(language:String) {
+ val categories=listOf("الكل","التمرير","الاستلام والتحكم","المراوغة","التسديد","الدفاع والتمركز","الوعي والتحرك","الهوائيات")
+ var category by rememberSaveable { mutableStateOf("الكل") }
+ var selected by rememberSaveable { mutableStateOf("التمرير القصير") }
+ val skills=epFootballSkills.filter{category=="الكل"||it.category==category}
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
+  Text("مكتبة المهارات الكروية",color=EPGold,fontSize=21.sp,fontWeight=FontWeight.Black)
+  Text("مهارات بالكرة وبدونها، منفصلة عن تدريبات اللياقة البدنية. اختر نوع المهارة ثم افتح التدريب.",color=EPMuted,fontSize=12.sp,lineHeight=18.sp)
+  categories.chunked(2).forEach { row -> Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) { row.forEach{c->Box(Modifier.weight(1f)){EPChip(c,c==category){category=c;selected=epFootballSkills.firstOrNull{c=="الكل"||it.category==c}?.name.orEmpty()}}} } }
+  skills.forEach { skill ->
+   Card(Modifier.fillMaxWidth().clickable{selected=skill.name},colors=CardDefaults.cardColors(containerColor=if(selected==skill.name) Color(0xFF17382D) else EPPanel),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,if(selected==skill.name) EPGold.copy(alpha=.55f) else EPGreen.copy(alpha=.18f))) {
+    Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+     Text(skill.name,color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
+     Text(skill.category+" • "+skill.positions,color=EPGreen,fontSize=10.sp)
+     if(selected==skill.name){Text(skill.focus,color=EPGold,fontSize=11.sp);Text(skill.practice,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)}
+    }
+   }
+  }
+ }
+}
