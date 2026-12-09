@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -161,6 +162,27 @@ private val EPSkillsByPosition = mapOf(
     )
 )
 
+
+private fun epLocalized(ar: String, lang: String): String {
+    val translations = mapOf(
+        "الرئيسية" to listOf("Home", "Accueil", "Inicio", "Startseite", "Início"),
+        "القوة البدنية" to listOf("Strength", "Condition physique", "Fuerza", "Kraft", "Força"),
+        "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "Positionsskills", "Habilidades por posição"),
+        "المراكز" to listOf("Positions", "Postes", "Posiciones", "Positionen", "Posições"),
+        "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições")
+    )
+    val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "de" -> 3; "pt" -> 4; else -> -1 }
+    return if(index < 0) ar else translations[ar]?.get(index) ?: ar
+}
+
+private fun epSectionGuide(section: EPSection): String = when(section) {
+    EPSection.HOME -> "من هنا تصل إلى مسارات التطوير، ومهارات المراكز، والقوة البدنية، وباقي أدوات الأكاديمية."
+    EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
+    EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
+    EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
+    EPSection.SETTINGS -> "يمكنك اختيار لغة الواجهة. بعض المحتوى التعليمي التفصيلي ما زال متاحًا بالعربية فقط في هذا الإصدار."
+}
+
 private data class EPLanguage(val flag: String, val name: String, val code: String)
 private val EPLanguages = listOf(
     EPLanguage("🇪🇬", "العربية", "ar"), EPLanguage("🇬🇧", "English", "en"),
@@ -173,9 +195,18 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     var splash by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
     var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
+    var showSectionIntro by rememberSaveable { mutableStateOf(false) }
+    var manualIntro by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(2300); splash = false }
     if (splash) { EPOpening(); return }
     val section = EPSection.valueOf(selected)
+    LaunchedEffect(section) {
+        val key = "ep_intro_${section.name}"
+        if (!prefs.getBoolean(key, false)) {
+            showSectionIntro = true
+            prefs.edit().putBoolean(key, true).apply()
+        }
+    }
     Surface(Modifier.fillMaxSize(), color = EPBlack) {
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07110F), EPBlack)))) {
             Row(Modifier.fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(20.dp))
@@ -189,7 +220,10 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text("PERFORMANCE ACADEMY", color = EPGreen, fontSize = 8.sp, letterSpacing = 1.sp)
                     }
                 }
-                Text(section.title, color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(epLocalized(section.title, language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { manualIntro = true }) { Text("؟", color = EPGold, fontWeight = FontWeight.Black) }
+                }
             }
             Box(Modifier.weight(1f)) {
                 when (section) {
@@ -210,14 +244,35 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     val active = section == item
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
-                        .clickable { selected = item.name }.padding(vertical = 8.dp),
+                        .clickable { LocalView.current.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; else -> "⚙" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp)
-                        Text(item.title, color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal)
+                        Text(epLocalized(item.title, language), color = if(active) EPGreen else EPMuted, fontSize = 8.sp, fontWeight = if(active) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }
+        }
+        if (showSectionIntro || manualIntro) {
+            AlertDialog(
+                onDismissRequest = { showSectionIntro = false; manualIntro = false },
+                containerColor = Color(0xFF101D22),
+                titleContentColor = EPGold,
+                textContentColor = EPText,
+                title = { Text(epLocalized(section.title, language), fontWeight = FontWeight.Black) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("ELITE PATH • QUICK GUIDE", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                        Text(epSectionGuide(section), fontSize = 13.sp, lineHeight = 21.sp)
+                        Text("يمكنك فتح هذا الدليل من علامة ؟ أعلى الشاشة في أي وقت.", color = EPMuted, fontSize = 10.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSectionIntro = false; manualIntro = false }) {
+                        Text("فهمت، ابدأ", color = EPGold, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
         }
     }
 }
