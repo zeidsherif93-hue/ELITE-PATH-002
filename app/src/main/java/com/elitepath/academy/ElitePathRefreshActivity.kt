@@ -1480,7 +1480,7 @@ private fun EPSkills(language: String) {
                 Text(skill.cue,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
                 Button(onClick={
                     val query=Uri.encode("football ${position} ${skill.name} coaching drill tutorial")
-                    context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results?search_query=$query")))
+                    context.startActivity(Intent(context, ExerciseDemoActivity::class.java).putExtra("exercise_title", skill.name).putExtra("exercise_url", "https://m.youtube.com/results?search_query=$query"))
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48))) {
                     Text(epLocalized("ابحث عن فيديو تعليمي للمهارة ↗", language),color=EPText,fontWeight=FontWeight.Bold)
                 }
