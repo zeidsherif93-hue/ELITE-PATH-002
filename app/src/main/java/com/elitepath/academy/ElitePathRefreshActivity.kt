@@ -674,7 +674,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
             videoReport = ""
             videoReport = try {
                 val result = analyzePlayerVideoPose(context, uri)
-                "تم فحص ${result.sampledFrames} عينة، ورُصدت وضعية واضحة في ${result.detectedFrames} عينة. مؤشر اتزان تقريبي: ${result.averageFormScore}/100\\n" + result.feedback.joinToString("\\n• ", prefix = "• ")
+                "تم فحص ${result.sampledFrames} عينة، ورُصدت وضعية واضحة في ${result.detectedFrames} عينة. مؤشر اتزان تقريبي: ${result.averageFormScore}/100\n" + result.feedback.joinToString("\n• ", prefix = "• ")
             } catch (error: Exception) {
                 "تعذر تحليل الفيديو: ${error.localizedMessage ?: "صيغة الملف غير مدعومة"}. جرّب ملف MP4 قصيرًا."
             }
@@ -693,7 +693,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
         }
         Text(epLocalized("أسلوب اللعب", language), color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            styles.forEach { item -> FilterChip(selected = style == item, onClick = { style = item }, label = { Text(item) }) }
+            styles.forEach { item -> FilterChip(selected = style == item, onClick = { style = item }, label = { Text(epLocalized(item, language)) }) }
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0B3027)), shape = RoundedCornerShape(20.dp),
             border = androidx.compose.foundation.BorderStroke(1.dp, own.copy(alpha = .55f))) {
@@ -749,7 +749,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
         }
         Text(epLocalized("موقف المباراة: ", language) + scenarios[scenario], color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(label) }) }
+            scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(epLocalized(label, language)) }) }
         }
         Text(epLocalized("قرارك في هذا الموقف", language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -787,8 +787,8 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                 1 -> "الخصم يحافظ على تكتله ويترك الطرف للمراقبة."
                 else -> "الخصم يحاول استغلال المساحة خلف الكرة."
             }
-            report = "الموقف: " + scenarios[scenario] + "\\nقرارك: " + response + "\\nالنتيجة: " + score + "/100\\n" + advice + "\\nرد فعل الخصم: " + opponent +
-                "\\nتذكير: هذه نتيجة محاكاة قواعدية تعليمية وليست حكمًا آليًا على مستواك."
+            report = "الموقف: " + scenarios[scenario] + "\nقرارك: " + response + "\nالنتيجة: " + score + "/100\n" + advice + "\nرد فعل الخصم: " + opponent +
+                "\nتذكير: هذه نتيجة محاكاة قواعدية تعليمية وليست حكمًا آليًا على مستواك."
             matches += 1
             prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
@@ -1202,7 +1202,7 @@ private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.
         OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text(epLocalized("فتح وتعديل الملف الشخصي", current)) }
         Text(epLocalized("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         Text(epLocalized("حول التطبيق", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text(epLocalized("ELITE PATH • Performance Academy\\nالإصدار 1.0.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("ELITE PATH • Performance Academy\nالإصدار 1.0.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
         Text(epLocalized("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", current), color = EPMuted, fontSize = 10.sp)
     }
 }
