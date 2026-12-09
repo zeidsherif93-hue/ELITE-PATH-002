@@ -2285,7 +2285,15 @@ private fun EPManagerReports(prefs: android.content.SharedPreferences, language:
     }
     var sessionTitle by rememberSaveable { mutableStateOf(prefs.getString("ep_manager_last_session", "") ?: "") }
     var sessionNotes by rememberSaveable { mutableStateOf(prefs.getString("ep_manager_notes", "") ?: "") }
+    var matchMinutes by rememberSaveable { mutableStateOf(prefs.getInt("ep_match_minutes",0).toString()) }
+    var passesAttempted by rememberSaveable { mutableStateOf(prefs.getInt("ep_match_passes_attempted",0).toString()) }
+    var passesCompleted by rememberSaveable { mutableStateOf(prefs.getInt("ep_match_passes_completed",0).toString()) }
+    var interceptions by rememberSaveable { mutableStateOf(prefs.getInt("ep_match_interceptions",0).toString()) }
+    var recoveries by rememberSaveable { mutableStateOf(prefs.getInt("ep_match_recoveries",0).toString()) }
     var saved by rememberSaveable { mutableStateOf(false) }
+    val attemptedCount = (passesAttempted.toIntOrNull() ?: 0).coerceAtLeast(0)
+    val completedCount = (passesCompleted.toIntOrNull() ?: 0).coerceIn(0, attemptedCount)
+    val passAccuracy = if (attemptedCount > 0) (completedCount * 100 / attemptedCount) else 0
     val average = values.average().toFloat()
     val date = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2313,6 +2321,23 @@ private fun EPManagerReports(prefs: android.content.SharedPreferences, language:
                 }
             }
         }
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=EPPanel), shape=RoundedCornerShape(17.dp), border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.22f))) {
+            Column(Modifier.padding(13.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("إحصاءات المباراة الأخيرة", color=EPGold, fontSize=14.sp, fontWeight=FontWeight.Bold)
+                Text("أدخل الأرقام من ملاحظات المباراة أو سجل المدرب؛ تُستخدم لمراجعة تقدمك ولا تُحسب تلقائيًا.", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value=matchMinutes,onValueChange={matchMinutes=it.filter(Char::isDigit);saved=false},modifier=Modifier.weight(1f),singleLine=true,label={Text("الدقائق")},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number))
+                    OutlinedTextField(value=passesAttempted,onValueChange={passesAttempted=it.filter(Char::isDigit);saved=false},modifier=Modifier.weight(1f),singleLine=true,label={Text("التمريرات")},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value=passesCompleted,onValueChange={passesCompleted=it.filter(Char::isDigit);saved=false},modifier=Modifier.weight(1f),singleLine=true,label={Text("الناجحة")},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number))
+                    OutlinedTextField(value=interceptions,onValueChange={interceptions=it.filter(Char::isDigit);saved=false},modifier=Modifier.weight(1f),singleLine=true,label={Text("اعتراضات")},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number))
+                }
+                OutlinedTextField(value=recoveries,onValueChange={recoveries=it.filter(Char::isDigit);saved=false},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("استرجاع الكرة")},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Number))
+                Text("دقة التمرير المسجلة: $passAccuracy%", color=EPGreen, fontSize=14.sp, fontWeight=FontWeight.Black)
+                if ((passesCompleted.toIntOrNull() ?: 0) > attemptedCount) Text("عدد التمريرات الناجحة لا يمكن أن يتجاوز إجمالي التمريرات.", color=Color(0xFFFF9B86), fontSize=9.sp)
+            }
+        }
         Text("سجل آخر جلسة تدريب", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         OutlinedTextField(value = sessionTitle, onValueChange = { sessionTitle = it; saved = false }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("نوع الجلسة أو هدفها") })
         OutlinedTextField(value = sessionNotes, onValueChange = { sessionNotes = it; saved = false }, modifier = Modifier.fillMaxWidth(), minLines = 3, label = { Text("ملاحظاتك: ما الذي تحسن؟ وما الذي يحتاج مراجعة؟") })
@@ -2321,6 +2346,11 @@ private fun EPManagerReports(prefs: android.content.SharedPreferences, language:
             dimensions.forEachIndexed { index, item -> edit.putInt(item.second, values[index].toInt()) }
             edit.putString("ep_manager_last_session", sessionTitle.trim())
             edit.putString("ep_manager_notes", sessionNotes.trim())
+            edit.putInt("ep_match_minutes", (matchMinutes.toIntOrNull() ?: 0).coerceAtLeast(0))
+            edit.putInt("ep_match_passes_attempted", attemptedCount)
+            edit.putInt("ep_match_passes_completed", completedCount)
+            edit.putInt("ep_match_interceptions", (interceptions.toIntOrNull() ?: 0).coerceAtLeast(0))
+            edit.putInt("ep_match_recoveries", (recoveries.toIntOrNull() ?: 0).coerceAtLeast(0))
             edit.putString("ep_manager_report_date", date)
             edit.apply()
             saved = true
