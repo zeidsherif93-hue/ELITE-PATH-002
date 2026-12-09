@@ -868,7 +868,7 @@ private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.
         Text("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         Text("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         Text("حول التطبيق", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text("ELITE PATH • Performance Academy\\nالإصدار 0.9.0 (نسخة التطوير الحالية)", color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
+        Text("ELITE PATH • Performance Academy\\nالإصدار 1.0.0", color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
         Text("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", color = EPMuted, fontSize = 10.sp)
     }
 }
