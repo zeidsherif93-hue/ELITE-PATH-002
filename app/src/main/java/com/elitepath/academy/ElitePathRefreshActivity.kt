@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -251,6 +252,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
     var splash by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
     var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
+    var soundsEnabled by rememberSaveable { mutableStateOf(prefs.getBoolean("ep_sounds", true)) }
     var showSectionIntro by rememberSaveable { mutableStateOf(false) }
     var manualIntro by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(2300); splash = false }
@@ -282,14 +284,16 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 }
             }
             Box(Modifier.weight(1f)) {
-                when (section) {
-                    EPSection.HOME -> EPHome { selected = it.name }
-                    EPSection.TRAINING -> EPTraining()
-                    EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
-                    EPSection.SKILLS -> EPSkills()
-                    EPSection.POSITIONS -> EPPositions()
-                    EPSection.SETTINGS -> EPLanguageScreen(language) {
-                        language = it; prefs.edit().putString("ep_language", it).apply()
+                AnimatedContent(targetState = section, label = "section-transition") { activeSection ->
+                    when (activeSection) {
+                        EPSection.HOME -> EPHome { selected = it.name }
+                        EPSection.TRAINING -> EPTraining()
+                        EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
+                        EPSection.SKILLS -> EPSkills()
+                        EPSection.POSITIONS -> EPPositions()
+                        EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, { enabled ->
+                            soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
+                        }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
                     }
                 }
             }
@@ -301,7 +305,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     val active = section == item
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
-                        .clickable { rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
+                        .clickable { if (soundsEnabled) rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; EPSection.ACADEMY -> "⚽"; else -> "⚙" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp)
@@ -700,7 +704,7 @@ private fun EPPositions() {
 }
 
 @Composable
-private fun EPLanguageScreen(current:String,onSelect:(String)->Unit) {
+private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,onSoundsChange:(Boolean)->Unit,onSelect:(String)->Unit) {
     val view = LocalView.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("اللغة والإعدادات",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
@@ -715,6 +719,10 @@ private fun EPLanguageScreen(current:String,onSelect:(String)->Unit) {
                 }
             }
         }
-        Text("يغيّر الاختيار أسماء الأقسام الرئيسية وبعض عناصر التنقل. تفاصيل التمارين والمهارات والشرح التفصيلي ما زالت بالعربية في هذا الإصدار.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+        Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) { Text("أصوات النقر والتنقل",color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text("تشغيل أو كتم صوت الضغط داخل التطبيق.",color=EPMuted,fontSize=10.sp) }
+            Switch(checked=soundsEnabled,onCheckedChange=onSoundsChange)
+        }
+        Text("اختيار اللغة يغيّر أسماء الأقسام وبعض عناصر الواجهة. المحتوى التدريبي التفصيلي والمهارات ما زال بالعربية؛ لذلك لا نعرض هذا الاختيار على أنه ترجمة كاملة.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
     }
 }
