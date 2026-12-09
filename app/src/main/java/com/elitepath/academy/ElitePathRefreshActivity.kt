@@ -651,19 +651,19 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                 Modifier.align(Alignment.CenterStart).fillMaxWidth(.61f).padding(start = 18.dp, top = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("ELITE PATH  /  HEALTH & PERFORMANCE", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                Text("ELITE PATH  /  PLAYER DEVELOPMENT", color = EPGreen, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
                 Text(
-                    epLocalized("صحتك أساس\nأداؤك يتطور", language),
+                    epLocalized("طوّر لعبك\nخطوة بخطوة", language),
                     color = EPText, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black
                 )
-                Text(epLocalized("نظام متوازن للاعب: حركة، تغذية، ماء وتعافٍ.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Text(epLocalized("تعلّم المهارات، افهم المراكز، وطبّق قراراتك داخل الملعب.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
                 Button(
                     onClick = { navigate(EPSection.HEALTH) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B654B)),
                     shape = RoundedCornerShape(13.dp),
                     contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
                 ) {
-                    Text(epLocalized("افتح النظام الصحي  ↗", language), color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(epLocalized("ابدأ من الملعب التكتيكي  ↗", language), color = EPText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Box(
@@ -671,7 +671,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                     .background(Color(0x99050D10)).border(1.dp, EPGold.copy(alpha = .45f), RoundedCornerShape(50))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
-                Text("PLAYER  /  01", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text("PLAYER DEVELOPMENT", color = EPGold, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
         }
 
