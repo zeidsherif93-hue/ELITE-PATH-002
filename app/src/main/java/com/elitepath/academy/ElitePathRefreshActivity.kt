@@ -517,8 +517,8 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
             }
             Column(Modifier.align(Alignment.CenterStart).padding(20.dp)) {
                 Text("PLAYER DEVELOPMENT HUB", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
-                Text("طوّر لعبك\nبالتدريب والتطبيق", color=EPText, fontSize=24.sp, fontWeight=FontWeight.Black, lineHeight=31.sp)
-                Text("خطوات واضحة. حركة مرئية. تطور متوازن.", color=EPMuted, fontSize=10.sp)
+                Text(epLocalized("طوّر لعبك\nبالتدريب والتطبيق", language), color=EPText, fontSize=24.sp, fontWeight=FontWeight.Black, lineHeight=31.sp)
+                Text(epLocalized("خطوات واضحة. حركة مرئية. تطور متوازن.", language), color=EPMuted, fontSize=10.sp)
             }
         }
         Card(Modifier.fillMaxWidth().clickable { navigate(EPSection.HEALTH) }, colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .4f))) {
@@ -527,19 +527,19 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                     Text("DAILY WELLNESS", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                     Text("＋", color = EPGold, fontSize = 20.sp)
                 }
-                Text("نظامك الصحي اليوم", color = EPText, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                Text(epLocalized("نظامك الصحي اليوم", language), color = EPText, fontSize = 17.sp, fontWeight = FontWeight.Black)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("$waterCups / $waterGoal", color = EPGold, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                        Text("أكواب مياه مسجلة اليوم", color = EPMuted, fontSize = 10.sp)
+                        Text(epLocalized("أكواب مياه مسجلة اليوم", language), color = EPMuted, fontSize = 10.sp)
                     }
-                    Text("تغذية • تدريب • تعافٍ", color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(epLocalized("تغذية • تدريب • تعافٍ", language), color = EPGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(progress = { (waterCups.toFloat() / waterGoal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = EPGreen, trackColor = Color(0xFF263A35))
-                Text("افتح لوحة النظام الصحي لمتابعة عاداتك وخطتك الأسبوعية ←", color = EPText, fontSize = 10.sp)
+                Text(epLocalized("افتح لوحة النظام الصحي لمتابعة عاداتك وخطتك الأسبوعية ←", language), color = EPText, fontSize = 10.sp)
             }
         }
-        Text("مسارات الأكاديمية", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
+        Text(epLocalized("مسارات الأكاديمية", language), color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
         EPFeatureCard("النظام الصحي", "متابعة شرب المياه وعادات يومية وإرشادات تغذية وتدريب متوازن.", "＋", EPGreen) { navigate(EPSection.HEALTH) }
         EPFeatureCard("ملفي الشخصي", "بياناتك الرياضية الأساسية قابلة للتعديل والحفظ من داخل التطبيق.", "◉", EPGold) { navigate(EPSection.PROFILE) }
         EPFeatureCard("القوة البدنية", "برنامج جسم كامل برسوم حركة متحركة وتعليمات آمنة.", "✦", EPGreen) { navigate(EPSection.TRAINING) }
@@ -547,7 +547,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
         EPFeatureCard("مدرسة المراكز", "افهم دور كل مركز ومسؤولياته في الملعب.", "◎", Color(0xFF69B9FF)) { navigate(EPSection.POSITIONS) }
         EPFeatureCard("باقي أدوات الأكاديمية", "كل أقسام النسخة السابقة أصبحت مدمجة هنا: الملف، المحاكي، التكتيك، التقييم، التقارير والإنجازات.", "⚽", EPGold) { navigate(EPSection.ACADEMY) }
         EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
-        Text("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+        Text(epLocalized("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
     }
 }
 
@@ -673,13 +673,13 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
     val responses = listOf("تمرير سريع", "تغيير جهة اللعب", "تمريرة بينية", "احتفاظ بالكرة", "تراجع وتغطية")
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text("TACTICAL LAB", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-        Text("المعمل التكتيكي", color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
-        Text("كوّن فريقك، اختر أسلوب اللعب، وراجع قراراتك في محاكاة تعليمية مبسطة وليست مباراة فعلية.", color = EPMuted, fontSize = 11.sp, lineHeight = 18.sp)
-        Text("التشكيل", color = EPGold, fontWeight = FontWeight.Bold)
+        Text(epLocalized("المعمل التكتيكي", language), color = EPText, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("كوّن فريقك، اختر أسلوب اللعب، وراجع قراراتك في محاكاة تعليمية مبسطة وليست مباراة فعلية.", language), color = EPMuted, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("التشكيل", language), color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             formations.forEach { item -> FilterChip(selected = formation == item, onClick = { formation = item; shift = 0 }, label = { Text(item) }) }
         }
-        Text("أسلوب اللعب", color = EPGold, fontWeight = FontWeight.Bold)
+        Text(epLocalized("أسلوب اللعب", language), color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             styles.forEach { item -> FilterChip(selected = style == item, onClick = { style = item }, label = { Text(item) }) }
         }
@@ -687,7 +687,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
             border = androidx.compose.foundation.BorderStroke(1.dp, own.copy(alpha = .55f))) {
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("ملعب الخطط", color = EPText, fontWeight = FontWeight.Black)
+                    Text(epLocalized("ملعب الخطط", language), color = EPText, fontWeight = FontWeight.Black)
                     Text(formation, color = EPGold, fontWeight = FontWeight.Black)
                 }
                 Canvas(Modifier.fillMaxWidth().height(330.dp).clip(RoundedCornerShape(13.dp))) {
@@ -726,26 +726,26 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                 }
             }
         }
-        Text("تحريك اللاعب المحدد: رقم " + (selectedPlayer + 1), color = EPGold, fontWeight = FontWeight.Bold)
+        Text(epLocalized("تحريك اللاعب المحدد: رقم ", language) + (selectedPlayer + 1), color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer - 1).coerceAtLeast(0); shift = 0 }, modifier = Modifier.weight(1f)) { Text("السابق") }
-            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer + 1).coerceAtMost(10); shift = 0 }, modifier = Modifier.weight(1f)) { Text("التالي") }
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer - 1).coerceAtLeast(0); shift = 0 }, modifier = Modifier.weight(1f)) { Text(epLocalized("السابق", language)) }
+            OutlinedButton(onClick = { selectedPlayer = (selectedPlayer + 1).coerceAtMost(10); shift = 0 }, modifier = Modifier.weight(1f)) { Text(epLocalized("التالي", language)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { shift = (shift - 1).coerceAtLeast(-5) }, modifier = Modifier.weight(1f)) { Text("يسارًا") }
-            OutlinedButton(onClick = { shift = (shift + 1).coerceAtMost(5) }, modifier = Modifier.weight(1f)) { Text("يمينًا") }
+            OutlinedButton(onClick = { shift = (shift - 1).coerceAtLeast(-5) }, modifier = Modifier.weight(1f)) { Text(epLocalized("يسارًا", language)) }
+            OutlinedButton(onClick = { shift = (shift + 1).coerceAtMost(5) }, modifier = Modifier.weight(1f)) { Text(epLocalized("يمينًا", language)) }
         }
-        Text("موقف المباراة: " + scenarios[scenario], color = EPGold, fontWeight = FontWeight.Bold)
+        Text(epLocalized("موقف المباراة: ", language) + scenarios[scenario], color = EPGold, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(label) }) }
         }
-        Text("قرارك في هذا الموقف", color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(epLocalized("قرارك في هذا الموقف", language), color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             responses.forEach { option ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (response == option) Color(0xFF173B30) else EPPanel)
                     .clickable { response = option }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = response == option, onClick = { response = option })
-                    Text(option, color = EPText, fontSize = 11.sp)
+                    Text(epLocalized(option, language), color = EPText, fontSize = 11.sp)
                 }
             }
         }
@@ -780,34 +780,34 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
             matches += 1
             prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
-            Text("احسب نتيجة القرار واحفظ الخطة")
+            Text(epLocalized("احسب نتيجة القرار واحفظ الخطة", language))
         }
         if (report.isNotBlank()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("تقرير المدرب التكتيكي", color = EPGold, fontWeight = FontWeight.Black)
+                    Text(epLocalized("تقرير المدرب التكتيكي", language), color = EPGold, fontWeight = FontWeight.Black)
                     Text(report, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
-                    Text("محاولاتك المسجلة: " + matches, color = EPGreen, fontSize = 10.sp)
-                    Text("تقييم قواعدي تعليمي مبسط، وليس تحليلًا حقيقيًا لمستواك أو لفيديو مباراة.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                    Text(epLocalized("محاولاتك المسجلة: ", language) + matches, color = EPGreen, fontSize = 10.sp)
+                    Text(epLocalized("تقييم قواعدي تعليمي مبسط، وليس تحليلًا حقيقيًا لمستواك أو لفيديو مباراة.", language), color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
                 }
             }
         }
         Divider(color = Color(0xFF29443E))
-        Text("مراجعة فيديو الحركة بالذكاء الاصطناعي", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
-        Text("اختر فيديو قصيرًا لك أثناء التدريب. يعمل نموذج ML Kit على الجهاز لرصد وضعية شخص واحد في عينات من الفيديو، ثم يعرض ملاحظات تقريبية عن اتزان الكتفين والحوض ومحاذاة الجذع. لا يحدد اللاعبين أو الكرة أو صحة القرار التكتيكي.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Text(epLocalized("مراجعة فيديو الحركة بالذكاء الاصطناعي", language), color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("اختر فيديو قصيرًا لك أثناء التدريب. يعمل نموذج ML Kit على الجهاز لرصد وضعية شخص واحد في عينات من الفيديو، ثم يعرض ملاحظات تقريبية عن اتزان الكتفين والحوض ومحاذاة الجذع. لا يحدد اللاعبين أو الكرة أو صحة القرار التكتيكي.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
         Button(onClick = { videoPicker.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF173B30))) {
-            Text("اختيار فيديو من الجهاز")
+            Text(epLocalized("اختيار فيديو من الجهاز", language))
         }
         if (videoBusy) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = EPGreen)
-            Text("جارٍ تحليل عينات الفيديو على الجهاز…", color = EPGreen, fontSize = 10.sp)
+            Text(epLocalized("جارٍ تحليل عينات الفيديو على الجهاز…", language), color = EPGreen, fontSize = 10.sp)
         }
         if (videoReport.isNotBlank()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("تقرير تحليل الحركة", color = EPGold, fontWeight = FontWeight.Black)
+                    Text(epLocalized("تقرير تحليل الحركة", language), color = EPGold, fontWeight = FontWeight.Black)
                     Text(videoReport, color = EPText, fontSize = 11.sp, lineHeight = 19.sp)
-                    Text("المؤشر تقريبي ويتأثر بزاوية التصوير والإضاءة ووضوح الجسم. ليس تشخيصًا طبيًا ولا تقييمًا كاملًا للأداء الكروي.", color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
+                    Text(epLocalized("المؤشر تقريبي ويتأثر بزاوية التصوير والإضاءة ووضوح الجسم. ليس تشخيصًا طبيًا ولا تقييمًا كاملًا للأداء الكروي.", language), color = EPMuted, fontSize = 9.sp, lineHeight = 15.sp)
                 }
             }
         }
@@ -842,14 +842,14 @@ private fun EPTraining(language: String) {
     LaunchedEffect(group) { chosenName = exercises.firstOrNull()?.name.orEmpty() }
     val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("مكتبة القوة والحركة", color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
-        Text("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له عرض حركة ثلاثي الأبعاد خاص به، مع الجرعة وطريقة الأداء.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Text(epLocalized("مكتبة القوة والحركة", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
+        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له عرض حركة ثلاثي الأبعاد خاص به، مع الجرعة وطريقة الأداء.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
             border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
             Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text("45 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
-                Text("9 مجموعات عضلية • 5 تمارين لكل مجموعة", color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
-                Text("العروض ثلاثية الأبعاد تفتح داخل التطبيق، ويمكن تدوير النموذج ومشاهدة الحركة من زوايا مختلفة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+                Text(epLocalized("9 مجموعات عضلية • 5 تمارين لكل مجموعة", language), color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                Text(epLocalized("العروض ثلاثية الأبعاد تفتح داخل التطبيق، ويمكن تدوير النموذج ومشاهدة الحركة من زوايا مختلفة.", language), color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
             }
         }
         EPTrainingGroups.chunked(3).forEach { row ->
@@ -893,14 +893,14 @@ private fun EPTraining(language: String) {
                             .putExtra("exercise_url",selected.demoUrl))
                     }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
                         shape=RoundedCornerShape(14.dp)) {
-                        Text("شاهد الحركة ثلاثية الأبعاد ↗", color=EPText, fontWeight=FontWeight.Black)
+                        Text(epLocalized("شاهد الحركة ثلاثية الأبعاد ↗", language), color=EPText, fontWeight=FontWeight.Black)
                     }
-                    Text("العرض الخارجي يوفّر نموذجًا بشريًا متحركًا مع اختيار Man وزوايا أمامية وجانبية وخلفية. يحتاج اتصال إنترنت.", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                    Text(epLocalized("العرض الخارجي يوفّر نموذجًا بشريًا متحركًا مع اختيار Man وزوايا أمامية وجانبية وخلفية. يحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
                 }
             }
         }
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF211B12)), shape=RoundedCornerShape(16.dp)) {
-            Text("مهم: الخمس تمارين في كل مجموعة هي اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.",
+            Text(epLocalized("مهم: الخمس تمارين في كل مجموعة هي اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.", language),
                 Modifier.padding(13.dp), color=Color(0xFFFFE1A3), fontSize=10.sp, lineHeight=17.sp)
         }
     }
@@ -930,8 +930,8 @@ private fun EPSkills(language: String) {
     val skills=EPSkillsByPosition[position] ?: emptyList()
     val skill=skills[selected.coerceIn(0,skills.lastIndex)]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
-        Text("مكتبة المهارات حسب المركز",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text("اختر مركزك؛ ستجد 10 مهارات عملية وروابط بحث عن لقطات فيديو تعليمية لكل مهارة.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        Text(epLocalized("مكتبة المهارات حسب المركز", language),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختر مركزك؛ ستجد 10 مهارات عملية وروابط بحث عن لقطات فيديو تعليمية لكل مهارة.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
         EPPositionNames.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                 row.forEach { p -> EPChip(p,p==position) { position=p; selected=0 } }
@@ -948,7 +948,7 @@ private fun EPSkills(language: String) {
                     val query=Uri.encode("football ${position} ${skill.name} coaching drill tutorial")
                     context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results?search_query=$query")))
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48))) {
-                    Text("ابحث عن فيديو تعليمي للمهارة ↗",color=EPText,fontWeight=FontWeight.Bold)
+                    Text(epLocalized("ابحث عن فيديو تعليمي للمهارة ↗", language),color=EPText,fontWeight=FontWeight.Bold)
                 }
             }
         }
@@ -1009,8 +1009,8 @@ private fun EPPositions(language: String) {
     )
     val skills = EPSkillsByPosition[selected] ?: emptyList()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("مدرسة المراكز",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text("اختار مركزك لعرض دوره الهجومي والدفاعي ومسؤولياته داخل الملعب.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        Text(epLocalized("مدرسة المراكز", language),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختار مركزك لعرض دوره الهجومي والدفاعي ومسؤولياته داخل الملعب.", language),color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
         EPPositionNames.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                 row.forEach { p -> Box(Modifier.weight(1f)) { EPChip(p,p==selected) { selected=p } } }
@@ -1028,7 +1028,7 @@ private fun EPPositions(language: String) {
                     }
                 }
                 Text("عدد المهارات المتاحة لهذا المركز: ${skills.size}",color=EPGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                Text("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.",color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
+                Text(epLocalized("افتح «مهارات المراكز» لاختيار أي مهارة من العشر، وقراءة هدفها وطريقة تنفيذها.", language),color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
             }
         }
     }
@@ -1047,21 +1047,21 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text("ملفي الشخصي", color = EPGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                Text("PLAYER PROFILE • بياناتك الرياضية", color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(epLocalized("ملفي الشخصي", language), color = EPGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                Text(epLocalized("PLAYER PROFILE • بياناتك الرياضية", language), color = EPGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             Text("✎", color = EPGold, fontSize = 25.sp)
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it; saved = false }, label = { Text("الاسم") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(value = age, onValueChange = { age = it.filter(Char::isDigit).take(2); saved = false }, label = { Text("العمر (اختياري)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(value = name, onValueChange = { name = it; saved = false }, label = { Text(epLocalized("الاسم", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(value = age, onValueChange = { age = it.filter(Char::isDigit).take(2); saved = false }, label = { Text(epLocalized("العمر (اختياري)", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = height, onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text("الطول سم (اختياري)") }, modifier = Modifier.weight(1f), singleLine = true)
-                    OutlinedTextField(value = weight, onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text("الوزن كجم (اختياري)") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = height, onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الطول سم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = weight, onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الوزن كجم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
                 }
-                OutlinedTextField(value = position, onValueChange = { position = it; saved = false }, label = { Text("مركز اللعب") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text("القدم المفضلة", color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                OutlinedTextField(value = position, onValueChange = { position = it; saved = false }, label = { Text(epLocalized("مركز اللعب", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Text(epLocalized("القدم المفضلة", language), color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("اليمنى", "اليسرى", "كلتاهما").forEach { item -> EPChip(item, foot == item) { foot = item; saved = false } }
                 }
@@ -1074,14 +1074,14 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
                         .putString("preferred_foot", foot).apply()
                     saved = true
                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
-                    Text("حفظ التعديلات", color = EPText, fontWeight = FontWeight.Bold)
+                    Text(epLocalized("حفظ التعديلات", language), color = EPText, fontWeight = FontWeight.Bold)
                 }
-                if (saved) Text("تم حفظ بيانات الملف على هذا الجهاز.", color = EPGreen, fontSize = 11.sp)
+                if (saved) Text(epLocalized("تم حفظ بيانات الملف على هذا الجهاز.", language), color = EPGreen, fontSize = 11.sp)
             }
         }
-        Text("البيانات الاختيارية ليست مطلوبة لاستخدام التطبيق. لا نستخدم الطول أو الوزن لتحديد شكل جسم أو هدف لإنقاص الوزن، ويمكنك تركهما فارغين.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
-        Text("لماذا لا نطلب النوع؟", color = EPGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-        Text("الإرشادات العامة هنا لا تحتاج إلى هذا البيان؛ لذلك لا نجمعه دون حاجة.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        Text(epLocalized("البيانات الاختيارية ليست مطلوبة لاستخدام التطبيق. لا نستخدم الطول أو الوزن لتحديد شكل جسم أو هدف لإنقاص الوزن، ويمكنك تركهما فارغين.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Text(epLocalized("لماذا لا نطلب النوع؟", language), color = EPGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(epLocalized("الإرشادات العامة هنا لا تحتاج إلى هذا البيان؛ لذلك لا نجمعه دون حاجة.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
     }
 }
 
@@ -1100,38 +1100,38 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Column {
-            Text("نظامك الصحي", color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
-            Text("عادات يومية تساعدك على التدريب والتعافي بشكل متوازن.", color = EPMuted, fontSize = 11.sp)
+            Text(epLocalized("نظامك الصحي", language), color = EPGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(epLocalized("عادات يومية تساعدك على التدريب والتعافي بشكل متوازن.", language), color = EPMuted, fontSize = 11.sp)
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D211C)), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, EPGreen.copy(alpha = .35f))) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("متابعة شرب المياه", color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
-                Text("سجّل أكوابك التقريبية خلال اليوم. الكوب هنا وحدة متابعة تختار حجمها، وليس وصفة طبية أو هدفًا إلزاميًا.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+                Text(epLocalized("متابعة شرب المياه", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                Text(epLocalized("سجّل أكوابك التقريبية خلال اليوم. الكوب هنا وحدة متابعة تختار حجمها، وليس وصفة طبية أو هدفًا إلزاميًا.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text("$cups", color = EPGreen, fontSize = 34.sp, fontWeight = FontWeight.Black)
-                        Text("أكواب مسجلة اليوم", color = EPMuted, fontSize = 10.sp)
+                        Text(epLocalized("أكواب مسجلة اليوم", language), color = EPMuted, fontSize = 10.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("هدف التذكير", color = EPMuted, fontSize = 9.sp)
+                        Text(epLocalized("هدف التذكير", language), color = EPMuted, fontSize = 9.sp)
                         Text("$goal أكواب", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 LinearProgressIndicator(progress = { (cups.toFloat() / goal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = EPGreen, trackColor = Color(0xFF263A35))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { cups = (cups - 1).coerceAtLeast(0); prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f)) { Text("− كوب") }
-                    Button(onClick = { cups += 1; prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) { Text("+ كوب") }
+                    OutlinedButton(onClick = { cups = (cups - 1).coerceAtLeast(0); prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f)) { Text(epLocalized("− كوب", language)) }
+                    Button(onClick = { cups += 1; prefs.edit().putInt("ep_water_cups", cups).apply() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) { Text(epLocalized("+ كوب", language)) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("تعديل هدف التذكير:", color = EPMuted, fontSize = 10.sp)
+                    Text(epLocalized("تعديل هدف التذكير:", language), color = EPMuted, fontSize = 10.sp)
                     TextButton(onClick = { goal = (goal - 1).coerceAtLeast(1); prefs.edit().putInt("ep_water_goal", goal).apply() }) { Text("−", color = EPGold) }
                     Text("$goal", color = EPText, fontWeight = FontWeight.Bold)
                     TextButton(onClick = { goal = (goal + 1).coerceAtMost(12); prefs.edit().putInt("ep_water_goal", goal).apply() }) { Text("+", color = EPGold) }
                 }
             }
         }
-        Text("روتين كرة القدم واللياقة", color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
-        Text("نموذج أسبوع مرن؛ بدّل الأيام حسب المدرسة والتمرين والنوم، ولا تجمع كل الوحدات في يوم واحد.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        Text(epLocalized("روتين كرة القدم واللياقة", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("نموذج أسبوع مرن؛ بدّل الأيام حسب المدرسة والتمرين والنوم، ولا تجمع كل الوحدات في يوم واحد.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         val week = listOf(
             "اليوم 1" to "مهارات بالكرة + إحماء وتهدئة.",
             "اليوم 2" to "لياقة عامة خفيفة وتوازن وحركة تحت إشراف.",
@@ -1149,17 +1149,17 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
                 }
             }
         }
-        Text("التغذية المتوازنة", color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("التغذية المتوازنة", language), color = EPGold, fontSize = 16.sp, fontWeight = FontWeight.Black)
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("• تناول وجبات منتظمة ومتنوعة، ولا تتخطَّ الوجبات من أجل التدريب.", color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
-                Text("• اجمع بين مصدر نشويات، وبروتين، وخضراوات أو فاكهة، ودهون مفيدة.", color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
-                Text("• قبل اللعب اختر وجبة مألوفة ومريحة، وبعده تناول وجبة أو وجبة خفيفة متوازنة.", color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
-                Text("• لا تحتاج إلى مكملات أو حمية خاصة لمجرد ممارسة كرة القدم.", color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• تناول وجبات منتظمة ومتنوعة، ولا تتخطَّ الوجبات من أجل التدريب.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• اجمع بين مصدر نشويات، وبروتين، وخضراوات أو فاكهة، ودهون مفيدة.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• قبل اللعب اختر وجبة مألوفة ومريحة، وبعده تناول وجبة أو وجبة خفيفة متوازنة.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
+                Text(epLocalized("• لا تحتاج إلى مكملات أو حمية خاصة لمجرد ممارسة كرة القدم.", language), color = EPText, fontSize = 11.sp, lineHeight = 17.sp)
             }
         }
-        Text("ملاحظات مهمة", color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
-        Text("احتياجات المياه تختلف حسب الجو والتعرّق والنشاط والحالة الصحية؛ اشرب بانتظام واستجب للعطش ولا تجبر نفسك على كمية كبيرة. هذه إرشادات عامة وليست خطة طبية أو غذائية شخصية. ابدأ التدريب تدريجيًا، وتوقف عند الألم أو الدوخة، واستعن بمدرب مؤهل أو ولي أمر عند تنظيم التمرين.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+        Text(epLocalized("ملاحظات مهمة", language), color = EPGold, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("احتياجات المياه تختلف حسب الجو والتعرّق والنشاط والحالة الصحية؛ اشرب بانتظام واستجب للعطش ولا تجبر نفسك على كمية كبيرة. هذه إرشادات عامة وليست خطة طبية أو غذائية شخصية. ابدأ التدريب تدريجيًا، وتوقف عند الألم أو الدوخة، واستعن بمدرب مؤهل أو ولي أمر عند تنظيم التمرين.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
     }
 }
 
@@ -1167,8 +1167,8 @@ private fun EPHealth(prefs: android.content.SharedPreferences, language: String)
 private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.content.SharedPreferences,onSoundsChange:(Boolean)->Unit,onOpenProfile:()->Unit,onSelect:(String)->Unit) {
     val view = LocalView.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("اللغة والإعدادات",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text("اختر لغة الواجهة المفضلة. يتم حفظ اختيارك على الجهاز.",color=EPMuted,fontSize=11.sp)
+        Text(epLocalized("اللغة والإعدادات", current),color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+        Text(epLocalized("اختر لغة الواجهة المفضلة. يتم حفظ اختيارك على الجهاز.", current),color=EPMuted,fontSize=11.sp)
         EPLanguages.forEach { lang ->
             Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onSelect(lang.code) },colors=CardDefaults.cardColors(containerColor=if(current==lang.code) Color(0xFF173B30) else EPPanel),
                 border=androidx.compose.foundation.BorderStroke(1.dp,if(current==lang.code) EPGreen else Color(0xFF25363D)),shape=RoundedCornerShape(16.dp)) {
@@ -1180,17 +1180,17 @@ private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f)) { Text("أصوات النقر والتنقل",color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text("تشغيل أو كتم صوت الضغط داخل التطبيق.",color=EPMuted,fontSize=10.sp) }
+            Column(Modifier.weight(1f)) { Text(epLocalized("أصوات النقر والتنقل", current),color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text(epLocalized("تشغيل أو كتم صوت الضغط داخل التطبيق.", current),color=EPMuted,fontSize=10.sp) }
             Switch(checked=soundsEnabled,onCheckedChange=onSoundsChange)
         }
-        Text("اختيار اللغة يغيّر أسماء الأقسام وبعض عناصر الواجهة. المحتوى التدريبي التفصيلي والمهارات ما زال بالعربية؛ لذلك لا نعرض هذا الاختيار على أنه ترجمة كاملة.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+        Text(epLocalized("اختيار اللغة يغيّر أسماء الأقسام وبعض عناصر الواجهة. المحتوى التدريبي التفصيلي والمهارات ما زال بالعربية؛ لذلك لا نعرض هذا الاختيار على أنه ترجمة كاملة.", current),color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
         Divider(color = Color(0xFF2B3B42))
-        Text("الملف الشخصي والخصوصية", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
-        OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text("فتح وتعديل الملف الشخصي") }
-        Text("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
-        Text("حول التطبيق", color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text("ELITE PATH • Performance Academy\\nالإصدار 1.0.0", color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
-        Text("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", color = EPMuted, fontSize = 10.sp)
+        Text(epLocalized("الملف الشخصي والخصوصية", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("يمكنك تعديل الاسم والطول والوزن ومركز اللعب من تبويب «ملفي الشخصي». الحقول الصحية اختيارية.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text(epLocalized("فتح وتعديل الملف الشخصي", current)) }
+        Text(epLocalized("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
+        Text(epLocalized("حول التطبيق", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
+        Text(epLocalized("ELITE PATH • Performance Academy\\nالإصدار 1.0.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", current), color = EPMuted, fontSize = 10.sp)
     }
 }
