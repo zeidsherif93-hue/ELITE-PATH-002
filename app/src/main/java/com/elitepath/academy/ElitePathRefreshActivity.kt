@@ -598,6 +598,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها."
     EPSection.VIDEO -> "شاهد مقاطع تدريبية تكتيكية أصلية محفوظة داخل التطبيق وتعمل دون اتصال بالإنترنت."
+    EPSection.PLAN -> "اختر مدة رحلتك، واضبط عدد الجلسات الأسبوعية وفق الدراسة والراحة، ثم تابع مراحل التطور."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
     EPSection.TACTICAL -> "حرّك اللاعبين على الملعب، وجرّب شكل الفريق ومسارات التمرير والتحولات. المحاكاة تعليمية وليست تحليلًا آليًا لمباراة حقيقية."
     EPSection.MANAGER -> "سجّل جلساتك وراجع تقرير تطورك الفني والبدني والتكتيكي بمرور الوقت."
@@ -669,6 +670,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.TRAINING -> EPFootballConditioning(language)
                         EPSection.SKILLS -> EPFootballSkills(language)
                         EPSection.VIDEO -> EPVideoLibrary(language)
+                        EPSection.PLAN -> EPDevelopmentPlan(prefs, language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                         EPSection.MANAGER -> EPManagerReports(prefs, language)
@@ -707,7 +709,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.VIDEO, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.VIDEO, EPSection.PLAN, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -715,7 +717,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.VIDEO, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS).forEach { item ->
+                        listOf(EPSection.VIDEO, EPSection.PLAN, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
@@ -2295,6 +2297,99 @@ private fun EPManagerReports(prefs: android.content.SharedPreferences, language:
         val previousDate = prefs.getString("ep_manager_report_date", "") ?: ""
         if (!saved && previousDate.isNotBlank()) Text("آخر تقرير محفوظ: $previousDate", color = EPMuted, fontSize = 10.sp)
         Text("استخدم التقييم لملاحظة التغير مع الوقت، واطلب ملاحظات مدربك عند توفره. لا تقارن درجاتك بلاعبين آخرين ولا تجعل الرقم هدفًا بحد ذاته.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+    }
+}
+
+private data class EPPlanPhase(val title:String,val weeks:String,val focus:String)
+private fun epPlanPhases(months:Int):List<EPPlanPhase> = when(months) {
+    2 -> listOf(
+        EPPlanPhase("التأسيس","الأسبوع 1–4","تثبيت الأساس الفني، الحركة السليمة، واللياقة العامة."),
+        EPPlanPhase("التطبيق","الأسبوع 5–8","ربط المهارات بالقرارات التكتيكية ومراجعة التقدم.")
+    )
+    3 -> listOf(
+        EPPlanPhase("التأسيس","الأسبوع 1–4","بناء روتين واقعي وتطوير اللمسة والتمرير."),
+        EPPlanPhase("التطوير","الأسبوع 5–8","تطوير المهارات الخاصة بالمراكز والوعي بالملعب."),
+        EPPlanPhase("الدمج","الأسبوع 9–12","تطبيق المهارات داخل مواقف لعب ومراجعة الأداء.")
+    )
+    5 -> listOf(
+        EPPlanPhase("القاعدة الفنية","الأسبوع 1–4","التحكم، الاستلام، التمرير، والتمركز الأساسي."),
+        EPPlanPhase("تطوير المهارات","الأسبوع 5–8","مهارات المركز الأساسي والمراكز الإضافية."),
+        EPPlanPhase("الوعي التكتيكي","الأسبوع 9–12","المسح البصري، زوايا الدعم، والتحولات."),
+        EPPlanPhase("التطبيق في اللعب","الأسبوع 13–16","ربط المهارات بالمواقف واللعب مع زملاء."),
+        EPPlanPhase("المراجعة والاستعداد","الأسبوع 17–20","مراجعة التقارير وتحديد الجوانب التي تحتاج تدريبًا.")
+    )
+    12 -> listOf(
+        EPPlanPhase("التأسيس الفني والبدني","الأشهر 1–3","بناء العادات الأساسية والحركة المتزنة."),
+        EPPlanPhase("توسيع المهارات","الأشهر 4–6","تنمية المهارات الخاصة بالمراكز."),
+        EPPlanPhase("التكتيك واللعب","الأشهر 7–9","قراءة المواقف والعمل ضمن الفريق."),
+        EPPlanPhase("التقييم والتطوير","الأشهر 10–12","مراجعة التقدم وتحديد أهداف المرحلة التالية.")
+    )
+    else -> listOf(
+        EPPlanPhase("التأسيس","الأشهر 1–3","الأساس الفني والحركة والتعافي."),
+        EPPlanPhase("تطوير المهارات","الأشهر 4–6","المهارات الأساسية والمتخصصة."),
+        EPPlanPhase("الوعي التكتيكي","الأشهر 7–9","قراءة الملعب والتمركز."),
+        EPPlanPhase("تطبيق متقدم","الأشهر 10–12","التعاون والقرارات داخل اللعب."),
+        EPPlanPhase("تثبيت المستوى","الأشهر 13–15","مراجعة الأداء ومعالجة نقاط التحسين."),
+        EPPlanPhase("التقييم النهائي","الأشهر 16–18","تقييم شامل وخطة الاستمرار.")
+    )
+}
+
+@Composable
+private fun EPDevelopmentPlan(prefs:android.content.SharedPreferences, language:String) {
+    var months by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_plan_months",5)) }
+    var weeklySessions by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_plan_sessions",2)) }
+    var completedWeeks by rememberSaveable { mutableIntStateOf(prefs.getInt("ep_plan_completed_weeks",0)) }
+    val totalWeeks = months * 4
+    val phases = epPlanPhases(months)
+    LaunchedEffect(months,weeklySessions,completedWeeks) {
+        completedWeeks = completedWeeks.coerceIn(0,totalWeeks)
+        prefs.edit().putInt("ep_plan_months",months).putInt("ep_plan_sessions",weeklySessions)
+            .putInt("ep_plan_completed_weeks",completedWeeks).apply()
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text("PLAYER DEVELOPMENT ROADMAP",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
+        Text("خطة التطوير الكروي",color=EPGold,fontSize=22.sp,fontWeight=FontWeight.Black)
+        Text("اختر مدة مناسبة لهدفك. الخطة مرنة وتراعي الدراسة والراحة، وليست جدولًا إلزاميًا للتدريب كل يوم.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=EPPanel),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.28f))) {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Text("مدة الخطة",color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    listOf(2,3,5,12,18).forEach { m -> Box(Modifier.weight(1f)) { EPChip("$m شهر",months==m) { months=m; completedWeeks=0 } } }
+                }
+                Text("عدد الجلسات الأسبوعية المستهدف",color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    listOf(1,2,3).forEach { n -> Box(Modifier.weight(1f)) { EPChip("$n جلسة",weeklySessions==n) { weeklySessions=n } } }
+                }
+                Text("اختر عددًا واقعيًا ويمكنك تقليله في أسابيع الدراسة أو الامتحانات.",color=EPMuted,fontSize=10.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.32f))) {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("تقدم الخطة",color=EPGold,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                Text("$completedWeeks / $totalWeeks أسبوعًا",color=EPText,fontSize=24.sp,fontWeight=FontWeight.Black)
+                LinearProgressIndicator(progress={completedWeeks.toFloat()/totalWeeks.toFloat()},modifier=Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),color=EPGreen,trackColor=Color(0xFF253B35))
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick={completedWeeks=(completedWeeks-1).coerceAtLeast(0)},modifier=Modifier.weight(1f)) { Text("− أسبوع") }
+                    Button(onClick={completedWeeks=(completedWeeks+1).coerceAtMost(totalWeeks)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48))) { Text("+ تسجيل أسبوع") }
+                }
+            }
+        }
+        Text("مراحل رحلتك",color=EPGold,fontSize=16.sp,fontWeight=FontWeight.Black)
+        phases.forEachIndexed { index,phase ->
+            Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=EPPanel),shape=RoundedCornerShape(15.dp),border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.18f))) {
+                Row(Modifier.fillMaxWidth().padding(13.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.Top) {
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF1B4939)),contentAlignment=Alignment.Center) {
+                        Text("${index+1}",color=EPGold,fontWeight=FontWeight.Black)
+                    }
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(phase.title,color=EPText,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                        Text(phase.weeks,color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Text(phase.focus,color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
+                    }
+                }
+            }
+        }
+        Text("المبدأ: جودة التدريب، التعلم البصري، الاستشفاء، والاستمرارية أهم من زيادة عدد الجلسات. لا تتمرن عبر الألم أو الإرهاق.",color=EPMuted,fontSize=10.sp,lineHeight=17.sp)
     }
 }
 
