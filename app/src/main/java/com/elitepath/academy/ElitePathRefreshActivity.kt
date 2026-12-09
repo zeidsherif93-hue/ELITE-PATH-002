@@ -779,7 +779,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Large in-app hero artwork: an original stylized football athlete with stadium geometry.
+        // Cinematic stadium-and-pitch hero artwork.
         Box(
             Modifier.fillMaxWidth().height(286.dp).clip(RoundedCornerShape(30.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF0B1720), Color(0xFF332816))))
@@ -990,8 +990,6 @@ private fun EPTacticalSearchVisual(title: String) {
 @Composable
 internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
     val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
-    val scenarios = listOf("ضغط عالٍ", "كتلة دفاعية منخفضة", "تحول هجومي سريع")
-    val responses = listOf("تمرير سريع", "تغيير جهة اللعب", "تمريرة بينية", "احتفاظ بالكرة", "تراجع وتغطية")
     val roles = listOf("حارس المرمى", "ظهير أيمن", "قلب دفاع أيمن", "قلب دفاع أيسر", "ظهير أيسر", "ارتكاز", "وسط", "وسط هجومي", "جناح أيمن", "مهاجم", "جناح أيسر")
     val defaultPositions = listOf(
         Offset(.50f,.91f), Offset(.18f,.76f), Offset(.39f,.79f), Offset(.61f,.79f), Offset(.82f,.76f),
