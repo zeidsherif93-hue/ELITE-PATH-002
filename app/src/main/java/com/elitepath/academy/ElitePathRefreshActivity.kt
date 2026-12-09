@@ -739,40 +739,28 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
 }
 
 @Composable
-private fun EPAtmosphereBackground() {
+private fun EPAtmosphereBackground(imageRes: Int = R.drawable.elite_path_player_background) {
     val motion = rememberInfiniteTransition(label = "academy-atmosphere")
-    val glow by motion.animateFloat(
-        initialValue = .10f, targetValue = .24f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "ambient-glow"
-    )
-    val sweep by motion.animateFloat(
-        initialValue = -.15f, targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(tween(7200, easing = FastOutSlowInEasing), RepeatMode.Restart),
-        label = "ambient-sweep"
-    )
-    Canvas(Modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF07130F), Color(0xFF081219), Color(0xFF030709))))
-        drawCircle(EPGreen.copy(alpha = glow), w * .62f, Offset(w * .82f, h * .22f))
-        drawCircle(EPGold.copy(alpha = .055f + glow * .22f), w * .36f, Offset(w * .12f, h * .66f))
-        val beam = Color.White.copy(alpha = .045f)
-        drawLine(beam, Offset(w * .04f, 0f), Offset(w * .42f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(beam, Offset(w * .96f, 0f), Offset(w * .58f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
-        val pitch = Path().apply {
-            moveTo(w * .08f, h * .80f)
-            lineTo(w * .92f, h * .80f)
-            lineTo(w * 1.18f, h * 1.08f)
-            lineTo(w * -.18f, h * 1.08f)
-            close()
+    val glow by motion.animateFloat(.10f, .24f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "ambient-glow")
+    val sweep by motion.animateFloat(-.15f, 1.15f, infiniteRepeatable(tween(7200, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "ambient-sweep")
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Image(painterResource(imageRes), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val h = size.height
+            drawRect(Brush.verticalGradient(listOf(Color(0xD907130F), Color(0xC9081219), Color(0xE6030709))))
+            drawCircle(EPGreen.copy(alpha = glow * .62f), w * .62f, Offset(w * .82f, h * .22f))
+            drawCircle(EPGold.copy(alpha = .055f + glow * .16f), w * .36f, Offset(w * .12f, h * .66f))
+            val beam = Color.White.copy(alpha = .035f)
+            drawLine(beam, Offset(w * .04f, 0f), Offset(w * .42f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(beam, Offset(w * .96f, 0f), Offset(w * .58f, h * .72f), w * .11f, androidx.compose.ui.graphics.StrokeCap.Round)
+            val pitch = Path().apply { moveTo(w * .08f, h * .80f); lineTo(w * .92f, h * .80f); lineTo(w * 1.18f, h * 1.08f); lineTo(w * -.18f, h * 1.08f); close() }
+            drawPath(pitch, Brush.verticalGradient(listOf(Color(0xFF0E3528).copy(alpha = .22f), Color(0xFF061711).copy(alpha = .08f))))
+            val line = Color(0xFFB7E6D1).copy(alpha = .10f)
+            drawLine(line, Offset(w * .08f, h * .80f), Offset(w * .92f, h * .80f), 1.dp.toPx())
+            drawLine(line, Offset(w * .50f, h * .80f), Offset(w * .50f, h * 1.08f), 1.dp.toPx())
+            drawCircle(line, w * .11f, Offset(w * .50f, h * .94f), style = Stroke(1.dp.toPx()))
+            drawLine(EPGold.copy(alpha = .12f), Offset(w * sweep, h * .12f), Offset(w * (sweep - .20f), h * .72f), 2.dp.toPx())
         }
-        drawPath(pitch, Brush.verticalGradient(listOf(Color(0xFF0E3528).copy(alpha = .34f), Color(0xFF061711).copy(alpha = .10f))))
-        val line = Color(0xFFB7E6D1).copy(alpha = .11f)
-        drawLine(line, Offset(w * .08f, h * .80f), Offset(w * .92f, h * .80f), 1.dp.toPx())
-        drawLine(line, Offset(w * .50f, h * .80f), Offset(w * .50f, h * 1.08f), 1.dp.toPx())
-        drawCircle(line, w * .11f, Offset(w * .50f, h * .94f), style = Stroke(1.dp.toPx()))
-        drawLine(EPGold.copy(alpha = .12f), Offset(w * sweep, h * .12f), Offset(w * (sweep - .20f), h * .72f), 2.dp.toPx())
     }
 }
 
@@ -781,10 +769,11 @@ private fun EPOpening() {
     val t=rememberInfiniteTransition(label="cinematic-opening")
     val pulse by t.animateFloat(.16f,.34f,infiniteRepeatable(tween(1700,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="stadium-pulse")
     val sweep by t.animateFloat(0f,1f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Restart),label="stadium-sweep")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF020609),Color(0xFF071B18),Color(0xFF030609))))) {
+    Box(Modifier.fillMaxSize().background(EPBlack)) {
+        androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_intro_tunnel), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Canvas(Modifier.fillMaxSize()) {
             val w=size.width; val h=size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF071A17),Color(0xFF08141A),Color(0xFF020609))))
+            drawRect(Brush.verticalGradient(listOf(Color(0x6B071A17),Color(0x5508141A),Color(0xC0020609))))
             drawCircle(EPGreen.copy(alpha=pulse),w*.46f,Offset(w*.5f,h*.42f))
             drawCircle(EPGold.copy(alpha=.12f),w*.34f,Offset(w*.5f,h*.42f),style=Stroke(2.dp.toPx()))
             val l=Offset(w*.12f,h*.18f); val r=Offset(w*.88f,h*.18f)
@@ -1084,7 +1073,11 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        Text("TACTICAL CONTROL ROOM", color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Box(Modifier.fillMaxWidth().height(158.dp).clip(RoundedCornerShape(20.dp))) {
+            androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_tactical_lab), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000908)))))
+            Text("TACTICAL CONTROL ROOM", Modifier.align(Alignment.BottomStart).padding(14.dp), color = EPGold, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        }
         Text(epLocalized("الملعب التكتيكي", language), color = EPText, fontSize = 23.sp, fontWeight = FontWeight.Black)
         Text(
             epLocalized("رتّب فريقك بنفسك. اسحب أي لاعب بإصبعك إلى المكان الذي تريده؛ لا توجد تشكيلات مفروضة أو أزرار تحريك محدودة.", language),
