@@ -392,7 +392,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     }
                 }
             }
-            Row(
+            if (section != EPSection.ACADEMY) Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp)
                     .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
                     .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).padding(4.dp),
@@ -658,7 +658,7 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                 )
                 Text(epLocalized("تعلّم المهارات، افهم المراكز، وطبّق قراراتك داخل الملعب.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
                 Button(
-                    onClick = { navigate(EPSection.HEALTH) },
+                    onClick = { navigate(EPSection.TACTICAL) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B654B)),
                     shape = RoundedCornerShape(13.dp),
                     contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp)
