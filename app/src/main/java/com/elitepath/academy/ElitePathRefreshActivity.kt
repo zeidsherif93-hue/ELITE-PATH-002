@@ -1485,7 +1485,7 @@ private fun EPLanguageScreen(current:String,soundsEnabled:Boolean,prefs:android.
         OutlinedButton(onClick = onOpenProfile, modifier = Modifier.fillMaxWidth()) { Text(epLocalized("فتح وتعديل الملف الشخصي", current)) }
         Text(epLocalized("الخصوصية: تُحفظ بيانات الملف ومتابعة المياه محليًا داخل مساحة التطبيق على هذا الجهاز. لا تدخل بياناتك الشخصية في المواقع الخارجية؛ روابط مكتبة التمارين ويوتيوب تخضع لسياسات تلك الخدمات.", current), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
         Text(epLocalized("حول التطبيق", current), color = EPGold, fontSize = 15.sp, fontWeight = FontWeight.Black)
-        Text(epLocalized("ELITE PATH • Performance Academy\nالإصدار ${BuildConfig.VERSION_NAME}", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
+        Text(epLocalized("ELITE PATH • Performance Academy\nالإصدار 1.4.0", current), color = EPText, fontSize = 11.sp, lineHeight = 18.sp)
         Text(epLocalized("يمكنك فتح دليل أي قسم من علامة ؟ أعلى الشاشة.", current), color = EPMuted, fontSize = 10.sp)
     }
 }
