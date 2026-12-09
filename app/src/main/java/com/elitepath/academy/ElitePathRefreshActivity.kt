@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +55,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import android.widget.VideoView
+import android.widget.MediaController
+import java.io.File
 
 private var EPBlack by mutableStateOf(Color(0xFF05090D))
 private var EPPanel by mutableStateOf(Color(0xFF101B22))
@@ -84,7 +88,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 }
 
 private enum class EPSection(val title: String) {
-    HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
+    HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"), VIDEO("مكتبة الفيديوهات"),
     POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), MANAGER("الإدارة والتقارير"), SETTINGS("الإعدادات")
 }
 
@@ -591,6 +595,7 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.PROFILE -> "عدّل بيانات ملفك الرياضي واحفظها على جهازك. يمكنك ترك البيانات الاختيارية فارغة."
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها."
+    EPSection.VIDEO -> "شاهد مقاطع تدريبية تكتيكية أصلية محفوظة داخل التطبيق وتعمل دون اتصال بالإنترنت."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
     EPSection.TACTICAL -> "حرّك اللاعبين على الملعب، وجرّب شكل الفريق ومسارات التمرير والتحولات. المحاكاة تعليمية وليست تحليلًا آليًا لمباراة حقيقية."
     EPSection.MANAGER -> "سجّل جلساتك وراجع تقرير تطورك الفني والبدني والتكتيكي بمرور الوقت."
@@ -661,6 +666,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.PROFILE -> EPProfile(prefs, language)
                         EPSection.TRAINING -> EPFootballConditioning(language)
                         EPSection.SKILLS -> EPFootballSkills(language)
+                        EPSection.VIDEO -> EPVideoLibrary(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                         EPSection.MANAGER -> EPManagerReports(prefs, language)
@@ -699,7 +705,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.VIDEO, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -707,7 +713,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS).forEach { item ->
+                        listOf(EPSection.VIDEO, EPSection.POSITIONS, EPSection.PROFILE, EPSection.MANAGER, EPSection.SETTINGS).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
@@ -2289,6 +2295,107 @@ private fun EPManagerReports(prefs: android.content.SharedPreferences, language:
         val previousDate = prefs.getString("ep_manager_report_date", "") ?: ""
         if (!saved && previousDate.isNotBlank()) Text("آخر تقرير محفوظ: $previousDate", color = EPMuted, fontSize = 10.sp)
         Text("استخدم التقييم لملاحظة التغير مع الوقت، واطلب ملاحظات مدربك عند توفره. لا تقارن درجاتك بلاعبين آخرين ولا تجعل الرقم هدفًا بحد ذاته.", color = EPMuted, fontSize = 10.sp, lineHeight = 17.sp)
+    }
+}
+
+private data class EPVideoClip(val id:String,val title:String,val category:String,val summary:String)
+private val epOfflineVideoClips = listOf(
+    EPVideoClip("short_pass_triangle","التمرير القصير والتحرك","التمرير","مثلث تمرير متحرك يوضح التمرير ثم الانتقال لزاوية دعم جديدة."),
+    EPVideoClip("switch_play","تغيير جهة اللعب","التمرير","نقل الكرة إلى الطرف البعيد بعد جذب ضغط المنافس."),
+    EPVideoClip("through_ball","توقيت التمريرة البينية","التمرير","توقيت تمرير الكرة إلى المساحة خلف خط الدفاع."),
+    EPVideoClip("first_touch","اللمسة الأولى وفتح الجسم","الاستلام والتحكم","استقبال الكرة بزاوية تسمح برؤية الملعب والخيار التالي."),
+    EPVideoClip("dribble_change","المراوغة وتغيير الاتجاه","المراوغة","تغيير مسار الحركة مع المحافظة على التحكم بالكرة."),
+    EPVideoClip("finish_shot","التسديد المتزن","التسديد","التحضير والتسديد نحو زاوية مناسبة بدل التركيز على القوة."),
+    EPVideoClip("defensive_cover","التغطية الدفاعية","الدفاع","تحرك المدافع لتأمين المساحة خلف زميله."),
+    EPVideoClip("interception_lane","اعتراض خط التمرير","الدفاع","قراءة مسار التمرير والتحرك إلى خط الكرة."),
+    EPVideoClip("fullback_overlap","تداخل الظهير Overlap","الظهير","تقدم الظهير من خارج الجناح لصناعة زيادة عددية."),
+    EPVideoClip("underlap_run","تحرك الظهير للداخل Underlap","الظهير","دخول الظهير إلى نصف المساحة لدعم اللعب."),
+    EPVideoClip("number_six_screen","دور لاعب الارتكاز رقم 6","الارتكاز","حماية العمق وإغلاق المساحة أمام خط الدفاع."),
+    EPVideoClip("counterpress","الضغط العكسي","الضغط","تحرك جماعي لمحاولة استعادة الكرة بعد فقدها."),
+    EPVideoClip("winger_diagonal","انطلاق الجناح القطري","الجناح","تحرك قطري خلف الدفاع لمهاجمة المساحة."),
+    EPVideoClip("pressing_trigger","إشارة بدء الضغط","الضغط","قراءة لحظة مناسبة لبدء الضغط مع تغطية الزملاء."),
+    EPVideoClip("recovery_run","العودة إلى الشكل الدفاعي","الدفاع","استعادة المسافات الدفاعية بعد فقد الكرة."),
+    EPVideoClip("cutback_cross","العرضية الأرضية للخلف","الظهير والجناح","إرسال الكرة للخلف نحو لاعب قادم من العمق."),
+    EPVideoClip("defend_to_attack","التحول من الدفاع للهجوم","التحولات","استرجاع الكرة ثم اختيار التمريرة الأمامية الآمنة."),
+    EPVideoClip("attack_to_defend","التحول من الهجوم للدفاع","التحولات","العودة إلى العمق وإغلاق المسارات بعد فقد الكرة.")
+)
+
+@Composable
+private fun EPVideoLibrary(language:String) {
+    val context = LocalContext.current
+    var selectedId by rememberSaveable { mutableStateOf(epOfflineVideoClips.first().id) }
+    var category by rememberSaveable { mutableStateOf("الكل") }
+    val categories = listOf("الكل","التمرير","الاستلام والتحكم","المراوغة","التسديد","الدفاع","الظهير","الارتكاز","الضغط","الجناح","التحولات")
+    val visible = epOfflineVideoClips.filter { category == "الكل" || it.category.contains(category) || (category == "الدفاع" && it.category == "الدفاع") }
+    val selected = epOfflineVideoClips.firstOrNull { it.id == selectedId } ?: epOfflineVideoClips.first()
+    val videoFile = remember(selectedId) {
+        File(context.cacheDir, "elite_path_${selectedId}.mp4").apply {
+            if (!exists() || length() == 0L) {
+                context.assets.open("videos/${selectedId}.mp4").use { input ->
+                    outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+        }
+    }
+    var player by remember { mutableStateOf<VideoView?>(null) }
+    DisposableEffect(Unit) {
+        onDispose { player?.stopPlayback(); player = null }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        Text("ELITE PATH • OFFLINE VIDEO ACADEMY", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.3.sp)
+        Text("مكتبة الفيديوهات التعليمية", color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
+        Text("18 مقطعًا تكتيكيًا أصليًا محفوظًا داخل التطبيق. شغّل المقطع وكرّر المشاهدة دون الحاجة إلى الإنترنت.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF081A17)), shape=RoundedCornerShape(20.dp), border=androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.32f))) {
+            Column(Modifier.padding(10.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                Text(selected.title, color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                AndroidView(
+                    modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(13.dp)),
+                    factory = { ctx ->
+                        VideoView(ctx).apply {
+                            tag = selectedId
+                            val controller = MediaController(ctx)
+                            controller.setAnchorView(this)
+                            setMediaController(controller)
+                            setOnPreparedListener { media -> media.isLooping = true; start() }
+                            setVideoPath(videoFile.absolutePath)
+                            player = this
+                        }
+                    },
+                    update = { view ->
+                        if (view.tag != selectedId) {
+                            view.tag = selectedId
+                            view.setOnPreparedListener { media -> media.isLooping = true; start() }
+                            view.setVideoPath(videoFile.absolutePath)
+                        }
+                    }
+                )
+                Text(selected.summary, color=EPMuted, fontSize=11.sp, lineHeight=17.sp)
+                Text("فيديو MP4 محلي • تشغيل متكرر • لا يفتح أي موقع خارجي", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Bold)
+            }
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            categories.forEach { item -> EPChip(item, category == item) { category = item } }
+        }
+        visible.forEach { clip ->
+            Card(
+                Modifier.fillMaxWidth().clickable { selectedId = clip.id },
+                colors=CardDefaults.cardColors(containerColor=if(selectedId == clip.id) Color(0xFF17382D) else EPPanel),
+                border=androidx.compose.foundation.BorderStroke(1.dp, if(selectedId == clip.id) EPGold.copy(alpha=.55f) else EPGreen.copy(alpha=.16f)),
+                shape=RoundedCornerShape(14.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Text("▶", color=EPGold, fontSize=18.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Text(clip.title, color=EPText, fontSize=12.sp, fontWeight=FontWeight.Bold)
+                        Text(clip.category, color=EPGreen, fontSize=9.sp)
+                        Text(clip.summary, color=EPMuted, fontSize=9.sp, lineHeight=14.sp)
+                    }
+                    if (selectedId == clip.id) Text("NOW", color=EPGold, fontSize=8.sp, fontWeight=FontWeight.Black)
+                }
+            }
+        }
+        Text("هذه مشاهد تكتيكية متحركة برسوم أصلية، وليست لقطات مصورة للاعبين حقيقيين.", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
     }
 }
 
