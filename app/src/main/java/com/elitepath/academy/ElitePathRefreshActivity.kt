@@ -1,5 +1,7 @@
 package com.elitepath.academy
 
+// ELITE PATH 2.1.0 — local appearance and reminder preferences
+
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
