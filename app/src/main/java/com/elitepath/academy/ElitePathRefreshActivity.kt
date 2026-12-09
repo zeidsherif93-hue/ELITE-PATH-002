@@ -1495,9 +1495,10 @@ private fun EPInfoPill(label:String,value:String,modifier:Modifier=Modifier) {
 
 @Composable
 private fun EPChip(label:String,active:Boolean,onClick:()->Unit) {
+    val view = LocalView.current
     Text(label,Modifier.clip(RoundedCornerShape(30.dp)).background(if(active) Color(0xFF1D5544) else EPPanel)
         .border(1.dp,if(active) EPGreen else Color(0xFF2B3B42),RoundedCornerShape(30.dp))
-        .clickable(onClick=onClick).padding(horizontal=10.dp,vertical=8.dp),
+        .clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onClick() }.padding(horizontal=10.dp,vertical=8.dp),
         color=if(active) EPText else EPMuted,fontSize=9.sp,fontWeight=if(active) FontWeight.Bold else FontWeight.Normal)
 }
 
