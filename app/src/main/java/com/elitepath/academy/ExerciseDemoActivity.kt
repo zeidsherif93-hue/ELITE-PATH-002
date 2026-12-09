@@ -113,8 +113,8 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
             isHorizontalScrollBarEnabled = false
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                    this@ExerciseDemoActivity.progress.progress = newProgress
+                    this@ExerciseDemoActivity.progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
                 }
             }
             webViewClient = object : WebViewClient() {
@@ -126,7 +126,7 @@ class ExerciseDemoActivity : androidx.activity.ComponentActivity() {
                         null
                     )
                     view?.postDelayed({
-                        view.evaluateJavascript(
+                        view?.evaluateJavascript(
                             "(function(){var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return (x.innerText||'').trim().toLowerCase()==='man';});if(b)b.click();return !!b;})();",
                             null
                         )
