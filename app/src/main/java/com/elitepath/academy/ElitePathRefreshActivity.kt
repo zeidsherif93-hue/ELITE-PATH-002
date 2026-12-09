@@ -433,6 +433,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     }
                 }
             }
+        }
         if (manualIntro) {
             AlertDialog(
                 onDismissRequest = { manualIntro = false },
@@ -805,7 +806,7 @@ private suspend fun analyzePlayerVideoPose(context: Context, uri: Uri): EPVideoP
                 add(if (sa < .035) "مستوى الكتفين بدا متقاربًا في العينات المرصودة." else "راجع اتزان الكتفين؛ زاوية التصوير قد تؤثر على النتيجة.")
                 add(if (ha < .04) "مستوى الحوض بدا متقاربًا نسبيًا." else "لاحظ ثبات الحوض أثناء الحركة، مع مراعاة اختلاف زاوية الكاميرا.")
                 add(if (ta < .06) "محاذاة الجذع بدت مستقرة نسبيًا." else "ظهر ميل في الجذع ببعض العينات؛ قد يكون جزءًا طبيعيًا من الحركة.")
-                add("تم رصد وضعية واضحة في $detected من أصل \${timestamps.size} عينة.")
+                add("تم رصد وضعية واضحة في $detected من أصل ${timestamps.size} عينة.")
             }
         }
         EPVideoPoseSummary(timestamps.size, detected, score, notes)
@@ -862,7 +863,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
         }
     }
     fun persistPositions() {
-        prefs.edit().putString(positionsKey, playerPositions.joinToString(";") { "\${it.x},\${it.y}" }).apply()
+        prefs.edit().putString(positionsKey, playerPositions.joinToString(";") { "${it.x},${it.y}" }).apply()
         savedNotice = true
     }
     LaunchedEffect(selectedVideoUri) {
@@ -872,10 +873,10 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
             videoReport = ""
             videoReport = try {
                 val result = analyzePlayerVideoPose(context, uri)
-                "تم فحص \${result.sampledFrames} عينة، ورُصدت وضعية واضحة في \${result.detectedFrames} عينة. مؤشر اتزان تقريبي: \${result.averageFormScore}/100\n" +
+                "تم فحص ${result.sampledFrames} عينة، ورُصدت وضعية واضحة في ${result.detectedFrames} عينة. مؤشر اتزان تقريبي: ${result.averageFormScore}/100\n" +
                     result.feedback.joinToString("\n• ", prefix = "• ")
             } catch (error: Exception) {
-                "تعذر تحليل الفيديو: \${error.localizedMessage ?: "صيغة الملف غير مدعومة"}. جرّب ملف MP4 قصيرًا."
+                "تعذر تحليل الفيديو: ${error.localizedMessage ?: "صيغة الملف غير مدعومة"}. جرّب ملف MP4 قصيرًا."
             }
             videoBusy = false
         }
@@ -931,7 +932,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                                             (old.x + dragAmount.x / size.width).coerceIn(.06f,.94f),
                                             (old.y + dragAmount.y / size.height).coerceIn(.08f,.94f)
                                         )
-                                        prefs.edit().putString(positionsKey, playerPositions.joinToString(";") { "\${it.x},\${it.y}" }).apply()
+                                        prefs.edit().putString(positionsKey, playerPositions.joinToString(";") { "${it.x},${it.y}" }).apply()
                                         savedNotice = false
                                     }
                                 }
@@ -968,7 +969,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                         drawCircle(own, 13.dp.toPx(), center)
                         drawCircle(Color.White.copy(alpha=.95f), 13.dp.toPx(), center, style=Stroke(1.2.dp.toPx()))
                         drawContext.canvas.nativeCanvas.drawText(
-                            "\${index+1}", center.x, center.y+4.dp.toPx(),
+                            "${index+1}", center.x, center.y+4.dp.toPx(),
                             android.graphics.Paint().apply { color = android.graphics.Color.rgb(4,20,15); textSize = 10.dp.toPx(); textAlign = android.graphics.Paint.Align.CENTER; isFakeBoldText = true }
                         )
                     }
@@ -984,7 +985,7 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: St
                     EPTacticalLegendItem(EPGold, "اللاعب المحدد")
                 }
                 Text(
-                    epLocalized("المحدد الآن: ", language) + "\${selectedPlayer+1} — \${epLocalized(roles[selectedPlayer], language)}",
+                    epLocalized("المحدد الآن: ", language) + "${selectedPlayer+1} — ${epLocalized(roles[selectedPlayer], language)}",
                     color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold
                 )
                 Text(epLocalized("المس اللاعب واسحبه إلى أي نقطة داخل الملعب. يتم حفظ موضعه تلقائيًا على جهازك.", language), color = EPMuted, fontSize = 10.sp, lineHeight = 16.sp)
