@@ -8,7 +8,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.google.mlkit.vision.pose.PoseLandmark
-import com.google.mlkit.vision.pose.PoseDetectorOptions
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.common.InputImage
 import androidx.activity.result.contract.ActivityResultContracts
@@ -240,8 +240,7 @@ private fun epLocalized(ar: String, lang: String): String {
         "مهارات المراكز" to listOf("Position Skills", "Compétences par poste", "Habilidades por posición", "Positionsskills", "Habilidades por posição"),
         "المراكز" to listOf("Positions", "Postes", "Posiciones", "Positionen", "Posições"),
         "اللغة والإعدادات" to listOf("Language & Settings", "Langue et paramètres", "Idioma y ajustes", "Sprache & Einstellungen", "Idioma e definições"),
-        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "Akademie-Tools", "Ferramentas")
-
+        "باقي أدوات الأكاديمية" to listOf("Academy Tools", "Outils de l’académie", "Herramientas", "Akademie-Tools", "Ferramentas"),
         "المعمل التكتيكي" to listOf("Tactical Lab", "Laboratoire tactique", "Laboratorio táctico", "Taktiklabor", "Laboratório tático"),
         "ملعب الخطط" to listOf("Tactical Pitch", "Terrain tactique", "Campo táctico", "Taktikfeld", "Campo tático"),
         "التشكيل" to listOf("Formation", "Formation", "Formación", "Formation", "Formação"),
