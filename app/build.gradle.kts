@@ -19,6 +19,7 @@ android {
         applicationId = "com.aistudio.elitepath.qtzvkm"
         minSdk = 24
         targetSdk = 35
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         versionCode = 12
         versionName = "1.1.0"
     }
