@@ -1191,8 +1191,9 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
         val lessonTitle = when {
             normalizedQuery.contains("حارس") || normalizedQuery.contains("مرمى") -> "الخروج بالكرة كحارس مرمى"
             normalizedQuery.contains("مدافع") || normalizedQuery.contains("ظهير") || normalizedQuery.contains("واحد ضد واحد") -> "الدفاع المواجه وإغلاق المسار"
+            normalizedQuery.contains("وسط") || normalizedQuery.contains("ارتكاز") -> "الاستلام وحماية الكرة كلاعب وسط"
             normalizedQuery.contains("حافظ") || normalizedQuery.contains("حماية") || normalizedQuery.contains("استلام") || normalizedQuery.contains("كرة") -> "حماية الكرة قبل وأثناء الاستلام"
-            normalizedQuery.contains("وسط") || normalizedQuery.contains("ارتكاز") || normalizedQuery.contains("مسح") -> "المسح البصري والاستلام المفتوح"
+            normalizedQuery.contains("مسح") -> "المسح البصري والاستلام المفتوح"
             normalizedQuery.contains("تمرير") || normalizedQuery.contains("باص") -> "التمرير تحت الضغط"
             normalizedQuery.contains("ضغط") -> "الخروج من الضغط وصناعة زاوية دعم"
             else -> "المبدأ التكتيكي: اقرأ المساحة قبل القرار"
@@ -1200,6 +1201,7 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
         val lessonSteps = when {
             lessonTitle.contains("حارس") -> listOf("افحص مواقع زملائك قبل وصول الكرة.", "افتح جسمك نحو الجهة التي تريد اللعب إليها.", "اختر تمريرة قصيرة آمنة إذا كان الخصم يغلق المسار الطويل.")
             lessonTitle.contains("الدفاع") -> listOf("اقترب بخطوات متزنة ولا تندفع.", "وجّه المهاجم بعيدًا عن العمق.", "انتظر اللمسة الثقيلة وتأكد من وجود تغطية خلفك.")
+            lessonTitle.contains("كلاعب وسط") -> listOf("افحص كتفك قبل وصول الكرة لتعرف مكان المنافس.", "استقبل بجسم جانبي وبالقدم البعيدة عن الضغط.", "احمِ الكرة بجسمك دون دفع، ثم استدر إلى المساحة أو مرر للخيار الآمن.")
             lessonTitle.contains("حماية") -> listOf("امسح كتفك قبل الاستلام لتعرف مكان الضغط.", "استقبل بالقدم البعيدة واجعل جسمك بين المنافس والكرة.", "استخدم لمسة قصيرة إلى المساحة أو مرر للخيار الآمن.")
             lessonTitle.contains("المسح") -> listOf("انظر حولك قبل وصول الكرة ومرة أخرى أثناء تحركها.", "استقبل بجسم جانبي لتظهر لك خيارات أمامية وخلفية.", "اتخذ القرار قبل اللمسة الأولى متى أمكن.")
             lessonTitle.contains("التمرير") -> listOf("افحص المساحة وخط التمرير قبل الاستلام.", "ثبّت قدم الارتكاز ووجّه جسمك نحو الهدف.", "اختر وزن تمريرة يناسب سرعة زميلك والمسافة.")
