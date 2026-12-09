@@ -69,10 +69,11 @@ download_commons_clip "real_training_01" "Football_training.webm"
 download_commons_clip "real_training_02" "Football_training_video.webm"
 download_commons_clip "real_training_03" "This_is_soccer.webm"
 download_commons_clip "real_training_04" "Girls_football_training.webm"
+download_commons_clip "offside_explainer" "Offside_Rule_%E2%80%93_explained_in_two_minutes.webm"
 
 count="$(find "$OUT" -maxdepth 1 -name '*.mp4' | wc -l)"
-if [[ "$count" -ne 22 ]]; then
-  echo "Expected 22 offline learning clips, found $count" >&2
+if [[ "$count" -ne 23 ]]; then
+  echo "Expected 23 offline learning clips, found $count" >&2
   exit 1
 fi
 for clip in "$OUT"/*.mp4; do
