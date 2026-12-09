@@ -382,7 +382,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.HEALTH -> EPHealth(prefs, language)
                         EPSection.PROFILE -> EPProfile(prefs, language)
                         EPSection.TRAINING -> EPTraining(language)
-                        EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
+                        EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs) { selected = EPSection.HOME.name }
                         EPSection.SKILLS -> EPSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
