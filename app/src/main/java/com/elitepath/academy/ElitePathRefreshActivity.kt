@@ -714,117 +714,44 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
 
 @Composable
 private fun EPOpening() {
-    val transition = rememberInfiniteTransition(label="opening")
-    val pulse by transition.animateFloat(0.92f,1.05f,infiniteRepeatable(tween(1450,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="pulse")
-    val sweep by transition.animateFloat(0f,360f,infiniteRepeatable(tween(5200),RepeatMode.Restart),label="sweep")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF020609),Color(0xFF0B211B),Color(0xFF03070A))))) {
+    val t=rememberInfiniteTransition(label="cinematic-opening")
+    val pulse by t.animateFloat(.16f,.34f,infiniteRepeatable(tween(1700,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="stadium-pulse")
+    val sweep by t.animateFloat(0f,1f,infiniteRepeatable(tween(4200,easing=FastOutSlowInEasing),RepeatMode.Restart),label="stadium-sweep")
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF020609),Color(0xFF071B18),Color(0xFF030609))))) {
         Canvas(Modifier.fillMaxSize()) {
-            val w=size.width
-            val h=size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF06120F),Color(0xFF0A1A1B),Color(0xFF03070A))))
-            val stadium=Offset(w*.55f,h*.43f)
-            drawCircle(EPGreen.copy(alpha=.08f),w*.47f,stadium)
-            drawCircle(EPGold.copy(alpha=.22f),w*.39f,stadium,style=Stroke(2.dp.toPx()))
-            drawArc(Brush.sweepGradient(listOf(EPGreen,EPGold,EPBlack,EPGreen)),sweep,105f,false,
-                topLeft=Offset(stadium.x-w*.42f,stadium.y-w*.42f),
-                size=androidx.compose.ui.geometry.Size(w*.84f,w*.84f),style=Stroke(3.dp.toPx()))
-            for(i in 0..5) {
-                val lx=w*(.08f+i*.17f)
-                drawCircle(Color.White.copy(alpha=.75f),3.dp.toPx(),Offset(lx,h*.16f))
-                drawCircle(EPGold.copy(alpha=.16f),17.dp.toPx(),Offset(lx,h*.16f))
-            }
-            drawLine(EPGreen.copy(alpha=.18f),Offset(w*.06f,h*.78f),Offset(w*.94f,h*.78f),2.dp.toPx())
-            drawLine(Color.White.copy(alpha=.08f),Offset(w*.5f,h*.78f),Offset(w*.5f,h*.98f),1.dp.toPx())
-            drawArc(EPGreen.copy(alpha=.13f),180f,180f,false,Offset(w*.36f,h*.76f),androidx.compose.ui.geometry.Size(w*.28f,h*.20f),style=Stroke(2.dp.toPx()))
-
-            // Original illustrated football athlete, deliberately separate from the academy crest.
-            val cx=w*.61f
-            val top=h*.22f
-            val unit=w*.42f
-            drawCircle(Color(0xFFB9784C),unit*.105f,Offset(cx,top))
-            drawPath(Path().apply {
-                moveTo(cx-unit*.09f,top-unit*.06f)
-                cubicTo(cx-unit*.08f,top-unit*.20f,cx+unit*.09f,top-unit*.20f,cx+unit*.10f,top-unit*.04f)
-                lineTo(cx+unit*.07f,top-unit*.09f)
-                cubicTo(cx,top-unit*.15f,cx-unit*.04f,top-unit*.12f,cx-unit*.09f,top-unit*.06f)
-                close()
-            },Color(0xFF111519))
-            drawRoundRect(Color(0xFFB9784C),Offset(cx-unit*.035f,top+unit*.06f),androidx.compose.ui.geometry.Size(unit*.07f,unit*.11f),androidx.compose.ui.geometry.CornerRadius(unit*.025f))
-            val torso=Path().apply {
-                moveTo(cx-unit*.19f,top+unit*.13f)
-                cubicTo(cx-unit*.31f,top+unit*.14f,cx-unit*.32f,top+unit*.30f,cx-unit*.22f,top+unit*.39f)
-                lineTo(cx-unit*.16f,top+unit*.54f)
-                cubicTo(cx-unit*.08f,top+unit*.59f,cx+unit*.10f,top+unit*.59f,cx+unit*.18f,top+unit*.52f)
-                lineTo(cx+unit*.23f,top+unit*.35f)
-                cubicTo(cx+unit*.34f,top+unit*.24f,cx+unit*.27f,top+unit*.15f,cx+unit*.16f,top+unit*.13f)
-                cubicTo(cx+unit*.06f,top+unit*.18f,cx-unit*.07f,top+unit*.18f,cx-unit*.19f,top+unit*.13f)
-                close()
-            }
-            drawPath(torso,Brush.linearGradient(listOf(Color(0xFF1D604A),Color(0xFF09271F),Color(0xFF174B39)),Offset(cx-unit*.3f,top),Offset(cx+unit*.3f,top+unit*.6f)))
-            drawPath(Path().apply {
-                moveTo(cx-unit*.19f,top+unit*.15f)
-                cubicTo(cx-unit*.34f,top+unit*.12f,cx-unit*.39f,top+unit*.29f,cx-unit*.34f,top+unit*.39f)
-                lineTo(cx-unit*.28f,top+unit*.51f)
-                cubicTo(cx-unit*.23f,top+unit*.55f,cx-unit*.17f,top+unit*.50f,cx-unit*.17f,top+unit*.44f)
-                lineTo(cx-unit*.13f,top+unit*.28f)
-                close()
-            },Color(0xFFB9784C))
-            drawPath(Path().apply {
-                moveTo(cx+unit*.17f,top+unit*.15f)
-                cubicTo(cx+unit*.32f,top+unit*.12f,cx+unit*.37f,top+unit*.25f,cx+unit*.34f,top+unit*.37f)
-                lineTo(cx+unit*.29f,top+unit*.48f)
-                cubicTo(cx+unit*.24f,top+unit*.53f,cx+unit*.18f,top+unit*.49f,cx+unit*.18f,top+unit*.42f)
-                lineTo(cx+unit*.13f,top+unit*.27f)
-                close()
-            },Color(0xFFB9784C))
-            drawLine(EPGold.copy(alpha=.9f),Offset(cx-unit*.19f,top+unit*.17f),Offset(cx+unit*.18f,top+unit*.17f),2.dp.toPx())
-            drawLine(Color(0xFF9C6A35),Offset(cx-unit*.07f,top+unit*.24f),Offset(cx+unit*.08f,top+unit*.24f),1.dp.toPx())
-            val shorts=Path().apply {
-                moveTo(cx-unit*.16f,top+unit*.53f)
-                lineTo(cx+unit*.17f,top+unit*.53f)
-                lineTo(cx+unit*.20f,top+unit*.73f)
-                lineTo(cx+unit*.04f,top+unit*.74f)
-                lineTo(cx,top+unit*.65f)
-                lineTo(cx-unit*.06f,top+unit*.74f)
-                lineTo(cx-unit*.20f,top+unit*.72f)
-                close()
-            }
-            drawPath(shorts,Brush.verticalGradient(listOf(Color(0xFF15232B),Color(0xFF080D12))))
-            drawPath(Path().apply {
-                moveTo(cx-unit*.13f,top+unit*.70f)
-                cubicTo(cx-unit*.19f,top+unit*.85f,cx-unit*.16f,top+unit*1.00f,cx-unit*.21f,top+unit*1.12f)
-                lineTo(cx-unit*.10f,top+unit*1.14f)
-                cubicTo(cx-unit*.02f,top+unit*.99f,cx+unit*.01f,top+unit*.83f,cx+unit*.01f,top+unit*.69f)
-                close()
-            },Color(0xFFB9784C))
-            drawPath(Path().apply {
-                moveTo(cx+unit*.08f,top+unit*.70f)
-                cubicTo(cx+unit*.16f,top+unit*.84f,cx+unit*.20f,top+unit*.99f,cx+unit*.25f,top+unit*1.10f)
-                lineTo(cx+unit*.14f,top+unit*1.15f)
-                cubicTo(cx+unit*.04f,top+unit*1.02f,cx+unit*.01f,top+unit*.85f,cx+unit*.01f,top+unit*.70f)
-                close()
-            },Color(0xFFB9784C))
-            drawRoundRect(Color(0xFF0A1116),Offset(cx-unit*.24f,top+unit*1.10f),androidx.compose.ui.geometry.Size(unit*.17f,unit*.07f),androidx.compose.ui.geometry.CornerRadius(unit*.03f))
-            drawRoundRect(Color(0xFF0A1116),Offset(cx+unit*.12f,top+unit*1.11f),androidx.compose.ui.geometry.Size(unit*.17f,unit*.07f),androidx.compose.ui.geometry.CornerRadius(unit*.03f))
-            val ball=Offset(cx-unit*.42f,top+unit*.83f)
-            drawCircle(Color(0xFFF3F1E8),unit*.13f,ball)
-            drawCircle(EPBlack.copy(alpha=.65f),unit*.13f,ball,style=Stroke(1.dp.toPx()))
-            drawLine(EPBlack.copy(alpha=.7f),Offset(ball.x-unit*.08f,ball.y-unit*.03f),Offset(ball.x+unit*.08f,ball.y+unit*.03f),1.dp.toPx())
-            drawLine(EPBlack.copy(alpha=.7f),Offset(ball.x,ball.y-unit*.12f),Offset(ball.x+unit*.02f,ball.y+unit*.12f),1.dp.toPx())
-            drawCircle(EPGold.copy(alpha=.13f),unit*.20f,ball)
+            val w=size.width; val h=size.height
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF071A17),Color(0xFF08141A),Color(0xFF020609))))
+            drawCircle(EPGreen.copy(alpha=pulse),w*.46f,Offset(w*.5f,h*.42f))
+            drawCircle(EPGold.copy(alpha=.12f),w*.34f,Offset(w*.5f,h*.42f),style=Stroke(2.dp.toPx()))
+            val l=Offset(w*.12f,h*.18f); val r=Offset(w*.88f,h*.18f)
+            drawLine(Color.White.copy(alpha=.07f),l,Offset(w*.43f,h*.72f),w*.22f,androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(Color.White.copy(alpha=.07f),r,Offset(w*.57f,h*.72f),w*.22f,androidx.compose.ui.graphics.StrokeCap.Round)
+            listOf(l,r).forEach { p -> for(i in -2..2) drawCircle(Color.White.copy(alpha=.7f),2.dp.toPx(),Offset(p.x+i*8.dp.toPx(),p.y)) }
+            val pitch=Path().apply { moveTo(w*.08f,h*.61f); lineTo(w*.92f,h*.61f); lineTo(w*1.18f,h*1.02f); lineTo(w*-.18f,h*1.02f); close() }
+            drawPath(pitch,Brush.verticalGradient(listOf(Color(0xFF123E30),Color(0xFF061A16))))
+            val line=Color.White.copy(alpha=.36f)
+            drawLine(line,Offset(w*.08f,h*.61f),Offset(w*.92f,h*.61f),1.4.dp.toPx())
+            drawLine(line,Offset(w*.5f,h*.61f),Offset(w*.5f,h*1.02f),1.dp.toPx())
+            drawCircle(line,w*.105f,Offset(w*.5f,h*.80f),style=Stroke(1.dp.toPx()))
+            drawRect(line,Offset(w*.30f,h*.61f),androidx.compose.ui.geometry.Size(w*.40f,h*.14f),style=Stroke(1.dp.toPx()))
+            drawLine(EPGold.copy(alpha=.32f),Offset(w*(.16f+sweep*.18f),h*.73f),Offset(w*(.44f+sweep*.18f),h*.89f),2.dp.toPx())
+            val ball=Offset(w*(.28f+sweep*.36f),h*(.86f-sweep*.05f))
+            drawCircle(Color.White,7.dp.toPx(),ball); drawCircle(EPBlack,7.dp.toPx(),ball,style=Stroke(1.dp.toPx()))
         }
-        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center,modifier=Modifier.fillMaxSize().padding(horizontal=26.dp,vertical=28.dp)) {
+        Column(Modifier.fillMaxSize().padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Spacer(Modifier.weight(1f))
-            Text("ELITE PATH",color=EPGold,fontSize=27.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
-            Text("PERFORMANCE ACADEMY",color=EPGreen,fontSize=10.sp,letterSpacing=2.sp)
-            Spacer(Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth(.54f).height(4.dp).clip(CircleShape).background(Color(0xFF243A35))) {
-                Box(Modifier.fillMaxWidth(pulse.coerceIn(.1f,1f)).height(4.dp).background(Brush.horizontalGradient(listOf(EPGreen,EPGold))))
+            androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(88.dp),contentScale=ContentScale.Fit)
+            Spacer(Modifier.height(22.dp))
+            Text("ELITE PATH",color=EPGold,fontSize=30.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
+            Text("THE PLAYER DEVELOPMENT SYSTEM",color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp)
+            Spacer(Modifier.height(22.dp))
+            Box(Modifier.fillMaxWidth(.62f).height(3.dp).clip(CircleShape).background(Color(0xFF263B36))) {
+                Box(Modifier.fillMaxWidth((.35f+sweep*.65f).coerceIn(.1f,1f)).height(3.dp).background(Brush.horizontalGradient(listOf(EPGreen,EPGold))))
             }
             Spacer(Modifier.height(12.dp))
-            Text("نجهّز ملعبك للتطور",color=EPText,fontSize=12.sp,fontWeight=FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(54.dp),contentScale=ContentScale.Fit)
+            Text("نجهّز ملعبك للتطور",color=EPText,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            Text("TRAIN • UNDERSTAND • PERFORM",color=EPMuted,fontSize=8.sp,letterSpacing=1.4.sp)
         }
     }
 }
@@ -852,51 +779,24 @@ private fun EPHome(prefs: android.content.SharedPreferences, language: String, n
                 .border(1.dp, EPGold.copy(alpha = .35f), RoundedCornerShape(30.dp))
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val cx = w * .77f
-                val unit = w * .43f
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF102B26), Color(0xFF08141B), Color(0xFF11100D))))
-                drawCircle(EPGreen.copy(alpha = heroGlow), w * .43f, Offset(cx, h * .47f))
-                drawCircle(EPGold.copy(alpha = .14f), w * .34f, Offset(cx, h * .47f), style = Stroke(2.dp.toPx()))
-                drawCircle(EPGreen.copy(alpha = .20f), w * .28f, Offset(cx, h * .47f), style = Stroke(1.dp.toPx()))
-                for (i in 0..7) {
-                    val x = w * (.53f + i * .065f)
-                    drawLine(Color.White.copy(alpha = .045f), Offset(x, 0f), Offset(x, h), 1.dp.toPx())
-                }
-                drawLine(EPGreen.copy(alpha = .22f), Offset(w * .48f, h * .82f), Offset(w * .98f, h * .82f), 2.dp.toPx())
-                drawArc(EPGold.copy(alpha = .20f), 180f, 180f, false,
-                    Offset(w * .57f, h * .70f), androidx.compose.ui.geometry.Size(w * .40f, h * .30f),
-                    style = Stroke(2.dp.toPx()))
-                // Athlete silhouette, built from smooth vector strokes.
-                val head = Offset(cx, h * .245f)
-                drawCircle(Color(0xFFC98D68), unit * .075f, head)
-                drawPath(Path().apply {
-                    moveTo(cx - unit * .075f, head.y - unit * .015f)
-                    cubicTo(cx - unit * .08f, head.y - unit * .12f, cx + unit * .08f, head.y - unit * .13f, cx + unit * .085f, head.y - unit * .01f)
-                    lineTo(cx + unit * .045f, head.y - unit * .045f)
-                    cubicTo(cx, head.y - unit * .075f, cx - unit * .035f, head.y - unit * .06f, cx - unit * .075f, head.y - unit * .015f)
-                    close()
-                }, Color(0xFF101619))
-                val shoulder = Offset(cx, h * .40f)
-                val hip = Offset(cx - unit * .015f, h * .62f)
-                drawLine(Color(0xFFB97C5B), Offset(cx - unit * .07f, h * .40f), Offset(cx - unit * .17f, h * .57f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFFB97C5B), Offset(cx + unit * .07f, h * .40f), Offset(cx + unit * .18f, h * .52f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawPath(Path().apply {
-                    moveTo(cx - unit * .085f, h * .37f)
-                    lineTo(cx + unit * .085f, h * .37f)
-                    lineTo(cx + unit * .105f, h * .60f)
-                    lineTo(cx - unit * .09f, h * .60f)
-                    close()
-                }, Brush.linearGradient(listOf(Color(0xFF2C8B68), Color(0xFF124332))))
-                drawLine(Color(0xFF172126), hip, Offset(cx - unit * .13f, h * .83f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFF172126), hip, Offset(cx + unit * .12f, h * .82f), unit * .075f, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFFE5E8E6), Offset(cx - unit * .13f, h * .83f), Offset(cx - unit * .19f, h * .85f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(Color(0xFFE5E8E6), Offset(cx + unit * .12f, h * .82f), Offset(cx + unit * .20f, h * .84f), unit * .045f, androidx.compose.ui.graphics.StrokeCap.Round)
-                val ball = Offset(w * .94f, h * .82f)
-                drawCircle(Color(0xFFF1F0E8), unit * .045f, ball)
-                drawCircle(EPBlack.copy(alpha = .85f), unit * .045f, ball, style = Stroke(1.dp.toPx()))
-                drawCircle(EPGold.copy(alpha = .24f), unit * .085f, ball, style = Stroke(2.dp.toPx()))
+                val w=size.width; val h=size.height; val cx=w*.79f
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF102B26),Color(0xFF08141B),Color(0xFF070B10))))
+                drawCircle(EPGreen.copy(alpha=heroGlow),w*.44f,Offset(cx,h*.42f))
+                drawCircle(EPGold.copy(alpha=.16f),w*.34f,Offset(cx,h*.42f),style=Stroke(2.dp.toPx()))
+                drawCircle(EPGreen.copy(alpha=.22f),w*.25f,Offset(cx,h*.42f),style=Stroke(1.dp.toPx()))
+                for(i in 0..8) drawLine(Color.White.copy(alpha=.045f),Offset(w*(.52f+i*.06f),0f),Offset(w*(.52f+i*.06f),h*.74f),1.dp.toPx())
+                val pitch=Path().apply { moveTo(w*.48f,h*.54f); lineTo(w*1.02f,h*.54f); lineTo(w*1.18f,h*1.04f); lineTo(w*.38f,h*1.04f); close() }
+                drawPath(pitch,Brush.verticalGradient(listOf(Color(0xFF1B654A),Color(0xFF0A2B22))))
+                val line=Color.White.copy(alpha=.42f)
+                drawLine(line,Offset(w*.48f,h*.54f),Offset(w*1.02f,h*.54f),1.4.dp.toPx())
+                drawLine(line,Offset(w*.75f,h*.54f),Offset(w*.78f,h*1.02f),1.dp.toPx())
+                drawCircle(line,w*.11f,Offset(w*.76f,h*.79f),style=Stroke(1.2.dp.toPx()))
+                drawRect(line,Offset(w*.61f,h*.54f),androidx.compose.ui.geometry.Size(w*.29f,h*.15f),style=Stroke(1.dp.toPx()))
+                drawLine(EPGold.copy(alpha=.5f),Offset(w*.59f,h*.64f),Offset(w*.91f,h*.87f),2.dp.toPx())
+                val ball=Offset(w*.91f,h*.84f)
+                drawCircle(Color(0xFFF3F1E8),w*.035f,ball); drawCircle(EPBlack,w*.035f,ball,style=Stroke(1.dp.toPx()))
+                drawCircle(EPGold.copy(alpha=.26f),w*.065f,ball,style=Stroke(2.dp.toPx()))
+                drawLine(Color.White.copy(alpha=.13f),Offset(w*.55f,h*.16f),Offset(w*.91f,h*.55f),w*.07f,androidx.compose.ui.graphics.StrokeCap.Round)
             }
             Column(
                 Modifier.align(Alignment.CenterStart).fillMaxWidth(.61f).padding(start = 18.dp, top = 16.dp, bottom = 16.dp),
