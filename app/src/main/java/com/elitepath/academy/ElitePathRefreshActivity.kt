@@ -339,7 +339,8 @@ private fun EPHome(navigate: (EPSection)->Unit) {
 
 @Composable
 private fun EPFeatureCard(title:String, description:String, symbol:String, accent:Color, onClick:()->Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick=onClick), shape=RoundedCornerShape(20.dp),
+    val view = LocalView.current
+    Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onClick() }, shape=RoundedCornerShape(20.dp),
         colors=CardDefaults.cardColors(containerColor=EPPanel), border=androidx.compose.foundation.BorderStroke(1.dp,accent.copy(alpha=.28f))) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha=.13f)), contentAlignment=Alignment.Center) {
@@ -557,11 +558,12 @@ private fun EPPositions() {
 
 @Composable
 private fun EPLanguageScreen(current:String,onSelect:(String)->Unit) {
+    val view = LocalView.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("اللغة والإعدادات",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
         Text("اختر لغة الواجهة المفضلة. يتم حفظ اختيارك على الجهاز.",color=EPMuted,fontSize=11.sp)
         EPLanguages.forEach { lang ->
-            Card(Modifier.fillMaxWidth().clickable { onSelect(lang.code) },colors=CardDefaults.cardColors(containerColor=if(current==lang.code) Color(0xFF173B30) else EPPanel),
+            Card(Modifier.fillMaxWidth().clickable { view.playSoundEffect(android.view.SoundEffectConstants.CLICK); onSelect(lang.code) },colors=CardDefaults.cardColors(containerColor=if(current==lang.code) Color(0xFF173B30) else EPPanel),
                 border=androidx.compose.foundation.BorderStroke(1.dp,if(current==lang.code) EPGreen else Color(0xFF25363D)),shape=RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text(lang.flag,fontSize=23.sp); Spacer(Modifier.width(12.dp))
