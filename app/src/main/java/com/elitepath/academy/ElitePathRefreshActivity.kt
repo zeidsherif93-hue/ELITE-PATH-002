@@ -1496,6 +1496,7 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
     var height by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_height", "") ?: "") }
     var weight by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_weight", "") ?: "") }
     var position by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_position", prefs.getString("player_position", "وسط الملعب") ?: "وسط الملعب") ?: "وسط الملعب") }
+    var secondaryPositionsText by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_secondary_positions", "") ?: "") }
     var foot by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_foot", prefs.getString("preferred_foot", "اليمنى") ?: "اليمنى") ?: "اليمنى") }
     var saved by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1514,7 +1515,28 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
                     OutlinedTextField(value = height, onValueChange = { height = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الطول سم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(value = weight, onValueChange = { weight = it.filter { c -> c.isDigit() || c == '.' }.take(5); saved = false }, label = { Text(epLocalized("الوزن كجم (اختياري)", language)) }, modifier = Modifier.weight(1f), singleLine = true)
                 }
-                OutlinedTextField(value = position, onValueChange = { position = it; saved = false }, label = { Text(epLocalized("مركز اللعب", language)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Text("المركز الأساسي", color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                EPPositionNames.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { item -> Box(Modifier.weight(1f)) { EPChip(item, position == item) { position = item; secondaryPositionsText = secondaryPositionsText.split("|").filter { it.isNotBlank() && it != item }.joinToString("|"); saved = false } } }
+                    }
+                }
+                Text("مراكز إضافية (يمكن اختيار أكثر من مركز)", color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                EPPositionNames.filter { it != position }.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { item ->
+                            val selectedSecondary = secondaryPositionsText.split("|").contains(item)
+                            Box(Modifier.weight(1f)) {
+                                EPChip(item, selectedSecondary) {
+                                    val selectedSet = secondaryPositionsText.split("|").filter { it.isNotBlank() }.toMutableSet()
+                                    if (selectedSecondary) selectedSet.remove(item) else selectedSet.add(item)
+                                    secondaryPositionsText = selectedSet.joinToString("|")
+                                    saved = false
+                                }
+                            }
+                        }
+                    }
+                }
                 Text(epLocalized("القدم المفضلة", language), color = EPGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("اليمنى", "اليسرى", "كلتاهما").forEach { item -> EPChip(item, foot == item) { foot = item; saved = false } }
@@ -1523,6 +1545,7 @@ private fun EPProfile(prefs: android.content.SharedPreferences, language: String
                     prefs.edit().putString("ep_profile_name", name.trim())
                         .putString("ep_profile_age", age).putString("ep_profile_height", height)
                         .putString("ep_profile_weight", weight).putString("ep_profile_position", position.trim())
+                        .putString("ep_profile_secondary_positions", secondaryPositionsText)
                         .putString("ep_profile_foot", foot)
                         .putString("player_name", name.trim()).putString("player_position", position.trim())
                         .putString("preferred_foot", foot).apply()
