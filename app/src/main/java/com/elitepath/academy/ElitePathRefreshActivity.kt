@@ -1178,7 +1178,26 @@ internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: S
                 if (tacticalReview.isNotBlank()) {
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF0D1D23)),
                         border = androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.25f)), shape = RoundedCornerShape(14.dp)) {
-                        Text(tacticalReview, Modifier.padding(12.dp), color = EPText, fontSize = 10.sp, lineHeight = 17.sp)
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(tacticalReview, color = EPText, fontSize = 10.sp, lineHeight = 17.sp)
+                            OutlinedButton(onClick = {
+                                if (tacticalReview.contains("ضيق")) {
+                                    playerPositions[1] = Offset(.16f,.76f)
+                                    playerPositions[4] = Offset(.84f,.76f)
+                                    playerPositions[8] = Offset(.10f,.32f)
+                                    playerPositions[10] = Offset(.90f,.32f)
+                                } else {
+                                    playerPositions[5] = Offset(.34f,.61f)
+                                    playerPositions[6] = Offset(.66f,.60f)
+                                    playerPositions[7] = Offset(.50f,.42f)
+                                }
+                                persistPositions()
+                                tacticalReview = "تم تطبيق تعديل مبدئي. راجع مواقع اللاعبين يدويًا ثم احفظ تشكيلتك."
+                                prefs.edit().putString("ep_tactical_review", tacticalReview).apply()
+                            }, modifier = Modifier.fillMaxWidth()) {
+                                Text("طبّق التعديل المقترح على الملعب", color = EPGold, fontSize = 10.sp)
+                            }
+                        }
                     }
                 }
                 if (savedNotice) Text(epLocalized("تم حفظ ترتيب اللاعبين على هذا الجهاز.", language), color = own, fontSize = 10.sp)
