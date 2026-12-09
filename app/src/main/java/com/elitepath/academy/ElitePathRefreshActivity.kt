@@ -699,18 +699,52 @@ private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
             OutlinedButton(onClick = { shift = (shift - 1).coerceAtLeast(-5) }, modifier = Modifier.weight(1f)) { Text("يسارًا") }
             OutlinedButton(onClick = { shift = (shift + 1).coerceAtMost(5) }, modifier = Modifier.weight(1f)) { Text("يمينًا") }
         }
+        Text("موقف المباراة: " + scenarios[scenario], color = EPGold, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            scenarios.forEachIndexed { index, label -> FilterChip(selected = scenario == index, onClick = { scenario = index }, label = { Text(label) }) }
+        }
+        Text("قرارك في هذا الموقف", color = EPText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            responses.forEach { option ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (response == option) Color(0xFF173B30) else EPPanel)
+                    .clickable { response = option }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = response == option, onClick = { response = option })
+                    Text(option, color = EPText, fontSize = 11.sp)
+                }
+            }
+        }
         Button(onClick = {
             prefs.edit().putString("ep_tactical_formation", formation).putString("ep_tactical_style", style)
                 .putInt("ep_tactical_shift_" + selectedPlayer, shift).apply()
-            val score = (when (formation) { "4-3-3" -> 86; "4-2-3-1" -> 88; "4-4-2" -> 82; else -> 84 }) +
-                (when (style) { "استحواذ" -> 2; "ضغط عالٍ" -> -2; "مرتدات" -> 1; else -> 0 })
-            report = "تقييم المحاكاة: " + score + "/100\\n• " +
-                (if (style == "ضغط عالٍ") "راقب المساحة خلف خط الضغط." else "حافظ على المسافات بين الخطوط.") +
-                "\\n• جرّب تدوير اللعب عند إغلاق العمق.\\n• راجع تمركز لاعب الارتكاز قبل بدء الهجمة."
+            val fit = when (scenario) {
+                0 -> when (response) { "تمرير سريع" -> 24; "تغيير جهة اللعب" -> 21; "تمريرة بينية" -> 12; "احتفاظ بالكرة" -> 4; else -> 10 }
+                1 -> when (response) { "تغيير جهة اللعب" -> 25; "تمريرة بينية" -> 22; "تمرير سريع" -> 17; "احتفاظ بالكرة" -> 8; else -> 5 }
+                else -> when (response) { "تراجع وتغطية" -> 25; "تمرير سريع" -> 18; "تغيير جهة اللعب" -> 14; "تمريرة بينية" -> 8; else -> 4 }
+            }
+            val formationFit = when (formation) { "4-3-3" -> if (scenario == 0) 18 else 14; "4-2-3-1" -> if (scenario == 2) 20 else 16; "4-4-2" -> 15; else -> 13 }
+            val styleFit = when (style) {
+                "استحواذ" -> if (scenario == 1) 18 else 13
+                "ضغط عالٍ" -> if (scenario == 0) 19 else 9
+                "مرتدات" -> if (scenario == 2) 19 else 12
+                else -> 15
+            }
+            val score = (35 + fit + formationFit + styleFit + shift.coerceIn(-3,3)).coerceIn(35, 96)
+            val advice = when {
+                score >= 85 -> "قرار مناسب للموقف. حافظ على دعم اللاعب صاحب الكرة وخيار التمرير الآمن."
+                score >= 70 -> "قرار جيد، لكن راقب المساحة خلف خطك قبل تنفيذ الحركة."
+                else -> "راجع قراءة الموقف: لا تختَر الحل قبل ملاحظة ضغط الخصم والمساحة المتاحة."
+            }
+            val opponent = when (scenario) {
+                0 -> "الخصم يغلق العمق ويضغط على أول استلام."
+                1 -> "الخصم يحافظ على تكتله ويترك الطرف للمراقبة."
+                else -> "الخصم يحاول استغلال المساحة خلف الكرة."
+            }
+            report = "الموقف: " + scenarios[scenario] + "\\nقرارك: " + response + "\\nالنتيجة: " + score + "/100\\n" + advice + "\\nرد فعل الخصم: " + opponent +
+                "\\nتذكير: هذه نتيجة محاكاة قواعدية تعليمية وليست حكمًا آليًا على مستواك."
             matches += 1
             prefs.edit().putString("ep_tactical_report", report).putInt("ep_tactical_trials", matches).apply()
         }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C5C48))) {
-            Text("حفظ الخطة وتشغيل محاكاة الخصم")
+            Text("احسب نتيجة القرار واحفظ الخطة")
         }
         if (report.isNotBlank()) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = EPPanel), shape = RoundedCornerShape(18.dp)) {
