@@ -2350,11 +2350,12 @@ private fun EPVideoLibrary(language:String) {
                     modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(13.dp)),
                     factory = { ctx ->
                         VideoView(ctx).apply {
+                            val videoView = this
                             tag = selectedId
                             val controller = MediaController(ctx)
                             controller.setAnchorView(this)
                             setMediaController(controller)
-                            setOnPreparedListener { media -> media.isLooping = true; start() }
+                            setOnPreparedListener { media -> media.isLooping = true; videoView.start() }
                             setVideoPath(videoFile.absolutePath)
                             player = this
                         }
@@ -2362,7 +2363,7 @@ private fun EPVideoLibrary(language:String) {
                     update = { view ->
                         if (view.tag != selectedId) {
                             view.tag = selectedId
-                            view.setOnPreparedListener { media -> media.isLooping = true; start() }
+                            view.setOnPreparedListener { media -> media.isLooping = true; view.start() }
                             view.setVideoPath(videoFile.absolutePath)
                         }
                     }
