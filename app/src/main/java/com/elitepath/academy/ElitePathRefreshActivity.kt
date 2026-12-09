@@ -559,7 +559,6 @@ private fun epSectionGuide(section: EPSection): String = when(section) {
     EPSection.HOME -> "من هنا تصل إلى النظام الصحي، وملفك الشخصي، ومسارات التطوير، وباقي أدوات الأكاديمية."
     EPSection.HEALTH -> "تابع عاداتك اليومية وشرب المياه، واستكشف إرشادات عامة للتغذية والتدريب المتوازن."
     EPSection.PROFILE -> "عدّل بيانات ملفك الرياضي واحفظها على جهازك. يمكنك ترك البيانات الاختيارية فارغة."
-    EPSection.ACADEMY -> "كل أدوات النسخة السابقة أصبحت داخل نفس التطبيق: ملف اللاعب، البرنامج اليومي، المحاكي، المدرب التكتيكي، الملعب، التقييم والتقارير."
     EPSection.TRAINING -> "اختر تمرينًا من القائمة لتظهر طريقة الحركة والجرعة المقترحة. الرسوم متحركة توضيحية وليست بديلًا عن مشاهدة مدرب يؤدي الحركة بشكل صحيح."
     EPSection.SKILLS -> "اختر مركزك ثم مهارة محددة لقراءة هدفها وطريقة تنفيذها. زر الفيديو يفتح نتائج بحث تعليمية على يوتيوب."
     EPSection.POSITIONS -> "استكشف مسؤوليات كل مركز، ثم انتقل إلى مكتبة المهارات للحصول على تدريبات مرتبطة به."
@@ -666,7 +665,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         Text(epLocalized("المزيد", language), color = EPMuted, fontSize = 8.sp)
                     }
                     DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                        listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.ACADEMY).forEach { item ->
+                        listOf(EPSection.POSITIONS, EPSection.PROFILE).forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(epLocalized(item.title, language), color = if (section == item) EPGreen else EPText) },
                                 onClick = { moreExpanded = false; selected = item.name }
