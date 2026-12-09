@@ -584,6 +584,8 @@ private fun epLocalized(ar: String, lang: String): String {
         "اليمنى" to listOf("Right", "Droite", "Derecha", "右脚", "右"),
         "اليسرى" to listOf("Left", "Gauche", "Izquierda", "左脚", "左"),
         "كلتاهما" to listOf("Both", "Les deux", "Ambos", "双脚", "両足"),
+        "مكتبة الفيديوهات" to listOf("Video Library", "Bibliothèque vidéo", "Biblioteca de vídeos", "视频库", "動画ライブラリ"),
+        "مكتبة الفيديوهات التعليمية" to listOf("Football Learning Videos", "Vidéos pédagogiques de football", "Vídeos didácticos de fútbol", "足球教学视频", "サッカー学習動画")
     )
     val index = when(lang) { "en" -> 0; "fr" -> 1; "es" -> 2; "zh" -> 3; "ja" -> 4; else -> -1 }
     return if(index < 0) ar else translations[ar]?.get(index) ?: ar
@@ -2341,7 +2343,7 @@ private fun EPVideoLibrary(language:String) {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text("ELITE PATH • OFFLINE VIDEO ACADEMY", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.3.sp)
-        Text("مكتبة الفيديوهات التعليمية", color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
+        Text(epLocalized("مكتبة الفيديوهات التعليمية", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
         Text("18 مقطعًا تكتيكيًا أصليًا محفوظًا داخل التطبيق. شغّل المقطع وكرّر المشاهدة دون الحاجة إلى الإنترنت.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF081A17)), shape=RoundedCornerShape(20.dp), border=androidx.compose.foundation.BorderStroke(1.dp, EPGold.copy(alpha=.32f))) {
             Column(Modifier.padding(10.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
