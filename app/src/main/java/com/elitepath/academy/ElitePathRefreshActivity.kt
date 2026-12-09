@@ -192,6 +192,7 @@ private val EPLanguages = listOf(
 
 @Composable
 private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
+    val rootView = LocalView.current
     var splash by rememberSaveable { mutableStateOf(true) }
     var selected by rememberSaveable { mutableStateOf(EPSection.HOME.name) }
     var language by rememberSaveable { mutableStateOf(prefs.getString("ep_language", "ar") ?: "ar") }
@@ -244,7 +245,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     val active = section == item
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
                         .background(if (active) Color(0xFF1B4438) else Color.Transparent)
-                        .clickable { LocalView.current.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
+                        .clickable { rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(when(item) { EPSection.HOME -> "⌂"; EPSection.TRAINING -> "✦"; EPSection.SKILLS -> "⚡"; EPSection.POSITIONS -> "◎"; else -> "⚙" },
                             color = if(active) EPGold else EPMuted, fontSize = 17.sp)
