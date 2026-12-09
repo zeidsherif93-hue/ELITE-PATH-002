@@ -581,14 +581,34 @@ private fun Page(title: String, subtitle: String, content: @Composable () -> Uni
 }
 @Composable
 private fun InfoCard(title: String, body: String) {
-    val shape = RoundedCornerShape(18.dp)
-    Card(colors = CardDefaults.cardColors(containerColor = DeepPanel), shape = shape,
-        modifier = Modifier.fillMaxWidth().shadow(10.dp, shape, ambientColor = Emerald.copy(alpha = 0.20f), spotColor = Gold.copy(alpha = 0.14f)),
-        border = BorderStroke(1.dp, Emerald.copy(alpha = 0.42f))) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, color = Gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(body, color = SoftWhite, lineHeight = 23.sp, fontSize = 14.sp)
+    val accent = when {
+        title.contains("قرار") || title.contains("تكتيك") || title.contains("المشهد") -> Color(0xFF62BFFF)
+        title.contains("إنجاز") || title.contains("تقييم") || title.contains("متوسط") -> Color(0xFF83D68A)
+        title.contains("هدف") || title.contains("أولوية") -> Color(0xFFFFB45C)
+        title.contains("ملف") || title.contains("لاعب") -> Color(0xFFB69CFF)
+        else -> NeonMint
+    }
+    val shape = RoundedCornerShape(21.dp)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101C26)),
+        shape = shape,
+        modifier = Modifier.fillMaxWidth().shadow(13.dp, shape, ambientColor = accent.copy(alpha = 0.18f), spotColor = Gold.copy(alpha = 0.09f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f))
+    ) {
+        Box(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.10f), Color(0xFF101C26), Color(0xFF0B141D))))) {
+            Canvas(Modifier.matchParentSize()) {
+                val center = Offset(size.width * 0.96f, size.height * 0.08f)
+                drawCircle(accent.copy(alpha = 0.07f), size.minDimension * 0.54f, center)
+                drawCircle(accent.copy(alpha = 0.15f), size.minDimension * 0.36f, center, style = Stroke(width = 1.dp.toPx()))
+                drawCircle(Gold.copy(alpha = 0.10f), size.minDimension * 0.23f, center, style = Stroke(width = 1.dp.toPx()))
+            }
+            Row(Modifier.fillMaxWidth()) {
+                Box(Modifier.width(4.dp).height(1.dp).background(accent))
+                Column(Modifier.weight(1f).padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(title, color = accent, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    Text(body, color = SoftWhite, lineHeight = 22.sp, fontSize = 13.sp)
+                }
+            }
         }
     }
 }
@@ -1009,21 +1029,115 @@ private fun PitchScreen() {
     var selected by rememberSaveable { mutableStateOf("حامل الكرة") }
     var target by rememberSaveable { mutableStateOf("المساحة بين الخطوط") }
     var action by rememberSaveable { mutableStateOf("تحرك لفتح زاوية تمرير") }
-    Page("الملعب التكتيكي", "مخطط تفاعلي مبسط للتفكير في المساحات والتحركات.") {
-        InfoCard("شكل الملعب", "مرمى الخصم ↑\n\nالثلث الهجومي\n──────────────\nالثلث الأوسط\n──────────────\nالثلث الدفاعي\n\nمرماك ↓")
-        Text("اختر اللاعب", color = Gold, fontWeight = FontWeight.Bold)
-        listOf("حامل الكرة", "زميل داعم", "جناح", "لاعب ارتكاز", "قلب دفاع").forEach { item ->
-            Button(onClick = { selected = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Emerald else Panel)) { Text(item, color = SoftWhite) }
+    val players = listOf("حامل الكرة", "زميل داعم", "جناح", "لاعب ارتكاز", "قلب دفاع")
+    val targets = listOf("المساحة بين الخطوط", "الطرف الأيمن", "الطرف الأيسر", "المساحة خلف الدفاع", "المساحة خلف الكرة")
+    val actions = listOf("تحرك لفتح زاوية تمرير", "تحرك لسحب المدافع", "غطِّ المساحة خلف زميلك", "تقدم لاستلام الكرة")
+    Page("الملعب التكتيكي", "ابنِ تصورك للموقف: اختر اللاعب والمساحة والحركة، وشاهدها على مخطط الملعب.") {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0D1D25)), shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().shadow(17.dp, RoundedCornerShape(24.dp), ambientColor = NeonMint.copy(alpha = .16f)), border = BorderStroke(1.dp, NeonMint.copy(alpha = .32f))) {
+            Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("LIVE TACTICAL BOARD", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                    Text("2D FIELD MODEL", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
+                TacticalPlanBoard(selected, target, action)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    PitchLegendItem(Color(0xFF5AF2B5), "فريقك")
+                    PitchLegendItem(Color(0xFFFF7184), "منافس")
+                    PitchLegendItem(Color(0xFFFFD477), "مسار الحركة")
+                }
+            }
         }
-        Text("المساحة المستهدفة", color = Gold, fontWeight = FontWeight.Bold)
-        listOf("المساحة بين الخطوط", "الطرف الأيمن", "الطرف الأيسر", "المساحة خلف الدفاع", "المساحة خلف الكرة").forEach { item ->
-            Button(onClick = { target = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Emerald else Color(0xFF17352F))) { Text(item, color = SoftWhite) }
+        Text("01  /  اختر اللاعب", color = Gold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        players.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { item ->
+                    Button(onClick = { selected = item }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), colors = ButtonDefaults.buttonColors(containerColor = if (selected == item) Color(0xFF1D6654) else Color(0xFF15242E)), border = BorderStroke(1.dp, if (selected == item) NeonMint.copy(alpha = .55f) else Color(0xFF34434A))) {
+                        Text(item, color = SoftWhite, fontSize = 11.sp)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
-        Text("نوع الحركة", color = Gold, fontWeight = FontWeight.Bold)
-        listOf("تحرك لفتح زاوية تمرير", "تحرك لسحب المدافع", "غطِّ المساحة خلف زميلك", "تقدم لاستلام الكرة").forEach { item ->
-            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Emerald else Color(0xFF17352F))) { Text(item, color = SoftWhite) }
+        Text("02  /  حدد المساحة", color = Gold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        targets.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { item ->
+                    Button(onClick = { target = item }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), colors = ButtonDefaults.buttonColors(containerColor = if (target == item) Color(0xFF244D69) else Color(0xFF15242E)), border = BorderStroke(1.dp, if (target == item) Color(0xFF62BFFF) else Color(0xFF34434A))) {
+                        Text(item, color = SoftWhite, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
-        InfoCard("نتيجة التخطيط", "$selected: $action نحو $target. اسأل نفسك: هل الحركة تفتح خيارًا للفريق أم تترك مساحة خطرة خلفك؟")
+        Text("03  /  اختر الحركة", color = Gold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        actions.forEach { item ->
+            Button(onClick = { action = item }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = ButtonDefaults.buttonColors(containerColor = if (action == item) Color(0xFF5B4725) else Color(0xFF15242E)), border = BorderStroke(1.dp, if (action == item) Gold.copy(alpha = .55f) else Color(0xFF34434A))) {
+                Text(item, color = SoftWhite, fontSize = 11.sp)
+            }
+        }
+        InfoCard("قراءة الموقف", "$selected: $action نحو $target. راقب هل الحركة تفتح خط تمرير أو تخلق تفوقًا، وهل تترك مساحة تحتاج إلى تغطية.")
+        InfoCard("مبدأ تكتيكي", "الحركة الجيدة لا تُقاس بالركض فقط؛ قيمتها في توقيتها، والزاوية التي تصنعها، وتأثيرها على توازن الفريق.")
+    }
+}
+
+@Composable
+private fun TacticalPlanBoard(selected: String, target: String, action: String) {
+    val accent = Color(0xFF5AF2B5)
+    val targetX = when (target) {
+        "الطرف الأيمن" -> .82f
+        "الطرف الأيسر" -> .18f
+        "المساحة خلف الدفاع" -> .72f
+        "المساحة خلف الكرة" -> .32f
+        else -> .57f
+    }
+    val targetY = when (target) {
+        "المساحة خلف الدفاع" -> .22f
+        "المساحة خلف الكرة" -> .76f
+        "الطرف الأيمن" -> .52f
+        "الطرف الأيسر" -> .48f
+        else -> .43f
+    }
+    val playerX = when (selected) {
+        "جناح" -> .72f
+        "لاعب ارتكاز" -> .43f
+        "قلب دفاع" -> .24f
+        "زميل داعم" -> .57f
+        else -> .49f
+    }
+    Box(Modifier.fillMaxWidth().height(218.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(Color(0xFF0C6248), Color(0xFF0B493F), Color(0xFF07342F))))) {
+        Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+            val w = size.width
+            val h = size.height
+            val line = Color.White.copy(alpha = .62f)
+            drawRoundRect(line, style = Stroke(width = 1.5.dp.toPx()), cornerRadius = CornerRadius(10.dp.toPx()))
+            drawLine(line, Offset(w/2f, 0f), Offset(w/2f, h), 1.2.dp.toPx())
+            drawCircle(line, h*.17f, Offset(w/2f,h/2f), style = Stroke(width = 1.2.dp.toPx()))
+            drawRect(line, Offset(0f,h*.27f), androidx.compose.ui.geometry.Size(w*.16f,h*.46f), style = Stroke(width = 1.2.dp.toPx()))
+            drawRect(line, Offset(w*.84f,h*.27f), androidx.compose.ui.geometry.Size(w*.16f,h*.46f), style = Stroke(width = 1.2.dp.toPx()))
+            val start = Offset(w*playerX,h*.57f)
+            val end = Offset(w*targetX,h*targetY)
+            drawCircle(Color(0xFFFFD477).copy(alpha=.13f), 24.dp.toPx(), end)
+            drawCircle(Color(0xFFFFD477), 12.dp.toPx(), end, style=Stroke(width=2.dp.toPx()))
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(start.x,start.y)
+                cubicTo(start.x+w*.12f,start.y-h*.24f,end.x-w*.12f,end.y+h*.16f,end.x,end.y)
+            }
+            drawPath(path, Color(0xFFFFD477), style=Stroke(width=3.dp.toPx(), pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f,7f))))
+            listOf(Offset(w*.23f,h*.34f),Offset(w*.32f,h*.70f),Offset(w*.68f,h*.30f),Offset(w*.77f,h*.69f)).forEach { drawCircle(accent,8.dp.toPx(),it) }
+            listOf(Offset(w*.41f,h*.25f),Offset(w*.59f,h*.74f),Offset(w*.81f,h*.48f)).forEach { drawCircle(Color(0xFFFF7184),8.dp.toPx(),it) }
+            drawCircle(accent.copy(alpha=.20f),21.dp.toPx(),start)
+            drawCircle(accent,10.dp.toPx(),start)
+        }
+        Text("PLAYER  /  $selected", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.TopStart).padding(12.dp))
+        Text("TARGET ZONE", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.BottomEnd).padding(11.dp))
+    }
+}
+
+@Composable
+private fun PitchLegendItem(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(7.dp).background(color, RoundedCornerShape(50)))
+        Text(label, color = Muted, fontSize = 9.sp)
     }
 }
 
