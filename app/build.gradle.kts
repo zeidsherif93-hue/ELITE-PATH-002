@@ -16,11 +16,11 @@ android {
     namespace = "com.elitepath.academy"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.elitepath.academy"
+        applicationId = "com.aistudio.elitepath.qtzvkm"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = 8
+        versionName = "0.7.0"
     }
     signingConfigs {
         if (hasReleaseSigning) {
