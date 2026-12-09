@@ -333,125 +333,82 @@ private fun EPFeatureCard(title:String, description:String, symbol:String, accen
 
 @Composable
 private fun EPTraining() {
-    var group by rememberSaveable { mutableStateOf("الكل") }
-    var chosen by rememberSaveable { mutableIntStateOf(0) }
-    val groups = listOf("الكل","الرجلان","الجذع والثبات","الجزء العلوي","التوازن","تهيئة الجسم","الاستشفاء")
-    val filtered = EPExercises.withIndex().filter { group=="الكل" || it.value.area.contains(group) || (group=="الجذع والثبات" && it.value.area.contains("الجذع")) }
-    val selected = EPExercises[chosen.coerceIn(0,EPExercises.lastIndex)]
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("برنامج القوة البدنية",color=EPGold,fontSize=20.sp,fontWeight=FontWeight.Black)
-        Text("تمارين وزن الجسم والتوازن والتهيئة. ابدأ بهدوء، وخذ راحة كافية بين الجولات.",color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
-        EPExerciseMotion(selected.name)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            groups.take(4).forEach { g -> EPChip(g,group==g) { group=g } }
+    val context = LocalContext.current
+    var group by rememberSaveable { mutableStateOf(EPTrainingGroups.first()) }
+    var chosenName by rememberSaveable { mutableStateOf(EPExercises.first().name) }
+    val exercises = EPExercises.filter { it.group == group }
+    LaunchedEffect(group) { chosenName = exercises.firstOrNull()?.name.orEmpty() }
+    val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("مكتبة القوة والحركة", color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
+        Text("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له عرض حركة ثلاثي الأبعاد خاص به، مع الجرعة وطريقة الأداء.", color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
+            border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
+            Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Text("45 EXERCISE OPTIONS", color=EPGold, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.4.sp)
+                Text("9 مجموعات عضلية • 5 تمارين لكل مجموعة", color=EPText, fontSize=15.sp, fontWeight=FontWeight.Bold)
+                Text("العروض ثلاثية الأبعاد تفتح داخل التطبيق، ويمكن تدوير النموذج ومشاهدة الحركة من زوايا مختلفة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            groups.drop(4).forEach { g -> EPChip(g,group==g) { group=g } }
+        EPTrainingGroups.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                row.forEach { item -> Box(Modifier.weight(1f)) { EPChip(item,group==item) { group=item } }
+                if(row.size<3) repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
-        Text("التمرين المختار: ${selected.name}",color=EPText,fontWeight=FontWeight.Bold,fontSize=14.sp)
-        Text(selected.cue,color=EPMuted,fontSize=11.sp,lineHeight=18.sp)
-        Text("الجرعة المقترحة: ${selected.rounds}",color=EPGreen,fontWeight=FontWeight.Bold,fontSize=11.sp)
-        filtered.forEach { indexed ->
-            val i=indexed.index; val ex=indexed.value
-            Card(Modifier.fillMaxWidth().clickable { chosen=i }, colors=CardDefaults.cardColors(containerColor=if(chosen==i) Color(0xFF18392F) else EPPanel),
-                border=androidx.compose.foundation.BorderStroke(1.dp,if(chosen==i) EPGreen.copy(alpha=.65f) else Color(0xFF25363D)), shape=RoundedCornerShape(16.dp)) {
+        Text("تمارين \${group}", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
+        exercises.forEach { ex ->
+            Card(Modifier.fillMaxWidth().clickable { chosenName=ex.name },
+                colors=CardDefaults.cardColors(containerColor=if(chosenName==ex.name) Color(0xFF17372F) else EPPanel),
+                border=androidx.compose.foundation.BorderStroke(1.dp,if(chosenName==ex.name) EPGreen.copy(alpha=.65f) else Color(0xFF25363D)),
+                shape=RoundedCornerShape(16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment=Alignment.CenterVertically) {
-                    Text(if(chosen==i) "●" else "○",color=if(chosen==i) EPGreen else EPMuted)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) { Text(ex.name,color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp); Text(ex.area,color=EPMuted,fontSize=9.sp) }
-                    Text(ex.rounds,color=EPGold,fontSize=9.sp)
+                    Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(ex.name, color=EPText, fontWeight=FontWeight.Bold, fontSize=12.sp)
+                        Text(ex.target, color=EPMuted, fontSize=9.sp)
+                        Text(ex.dose, color=EPGold, fontSize=10.sp, fontWeight=FontWeight.Bold)
+                    }
+                    Text(if(chosenName==ex.name) "●" else "○", color=EPGreen, fontSize=16.sp)
                 }
             }
         }
-        Text("السلامة أولًا: لا تتمرن خلال الألم أو المرض، ولا تختبر أقصى أوزان. أوقف التمرين وأخبر شخصًا بالغًا/مدربًا إذا شعرت بدوخة أو ألم غير معتاد.",color=EPMuted,fontSize=10.sp,lineHeight=16.sp)
+        if(selected != null) {
+            Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D1D23)),
+                shape=RoundedCornerShape(22.dp), border=androidx.compose.foundation.BorderStroke(1.dp,EPGold.copy(alpha=.32f))) {
+                Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text("EXERCISE DETAILS", color=EPGreen, fontSize=9.sp, fontWeight=FontWeight.Black, letterSpacing=1.2.sp)
+                    Text(selected.name, color=EPText, fontSize=18.sp, fontWeight=FontWeight.Black)
+                    Text("العضلات المستهدفة: \${selected.target}", color=EPGold, fontSize=11.sp, fontWeight=FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        EPInfoPill("الجرعة",selected.dose,Modifier.weight(1f))
+                        EPInfoPill("الراحة",selected.rest,Modifier.weight(1f))
+                    }
+                    Text("الأدوات: \${selected.equipment}", color=EPMuted, fontSize=10.sp)
+                    Text("طريقة الأداء: \${selected.cue}", color=EPText, fontSize=11.sp, lineHeight=19.sp)
+                    Button(onClick={
+                        context.startActivity(Intent(context,ExerciseDemoActivity::class.java)
+                            .putExtra("exercise_title",selected.name)
+                            .putExtra("exercise_url",selected.demoUrl))
+                    }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
+                        shape=RoundedCornerShape(14.dp)) {
+                        Text("شاهد الحركة ثلاثية الأبعاد ↗", color=EPText, fontWeight=FontWeight.Black)
+                    }
+                    Text("العرض الخارجي يوفّر نموذجًا بشريًا متحركًا مع اختيار Man وزوايا أمامية وجانبية وخلفية. يحتاج اتصال إنترنت.", color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF211B12)), shape=RoundedCornerShape(16.dp)) {
+            Text("مهم: الخمس تمارين في كل مجموعة هي اختيارات، وليست حصة مطلوب تنفيذها كلها. ابدأ بحركات قليلة ومريحة، وتعلّم الأداء مع مدرب أو شخص بالغ مؤهل. لا تستخدم أوزانًا ثقيلة أو تحاول الوصول لأقصى حمل، وتوقف إذا ظهر ألم أو دوخة.",
+                Modifier.padding(13.dp), color=Color(0xFFFFE1A3), fontSize=10.sp, lineHeight=17.sp)
+        }
     }
 }
 
 @Composable
-private fun EPExerciseMotion(name:String) {
-    val transition=rememberInfiniteTransition(label="exercise-demo")
-    val phase by transition.animateFloat(0f,1f,infiniteRepeatable(tween(1500),RepeatMode.Reverse),label="phase")
-    Card(Modifier.fillMaxWidth().height(206.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0A151B)),shape=RoundedCornerShape(22.dp),
-        border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.32f))) {
-        Box(Modifier.fillMaxSize()) {
-            Canvas(Modifier.fillMaxSize()) {
-                val floor=size.height*.82f
-                drawLine(Color(0xFF38534B),Offset(size.width*.1f,floor),Offset(size.width*.9f,floor),2.dp.toPx())
-                val x=size.width*.5f
-                val n=name.lowercase()
-                val unit=size.minDimension
-                val line=6.dp.toPx()
-                val bob=phase*10.dp.toPx()
-                val floorPose=n.contains("push") || n.contains("bird") || n.contains("dead")
-                val head=if(floorPose) Offset(x-unit*.18f,size.height*.43f) else Offset(x,size.height*.22f+bob)
-                val shoulder=if(floorPose) Offset(x-unit*.03f,size.height*.49f) else Offset(x,size.height*.39f+bob)
-                val hip=if(floorPose) Offset(x+unit*.18f,size.height*.54f) else Offset(x,size.height*.61f+bob)
-                drawCircle(EPGold,unit*.045f,head)
-                drawLine(EPGreen,shoulder,hip,line)
-                drawCircle(EPGreen.copy(alpha=.14f),unit*.34f,Offset(x,size.height*.5f),style=Stroke(2.dp.toPx()))
-                when {
-                    n.contains("squat") -> {
-                        val knee=floor-unit*(.10f+.13f*phase)
-                        drawLine(EPText,hip,Offset(x-unit*.15f,knee),line)
-                        drawLine(EPText,Offset(x-unit*.15f,knee),Offset(x-unit*.18f,floor),line)
-                        drawLine(EPText,hip,Offset(x+unit*.15f,knee),line)
-                        drawLine(EPText,Offset(x+unit*.15f,knee),Offset(x+unit*.18f,floor),line)
-                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.48f),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.48f),line)
-                    }
-                    n.contains("lunge") -> {
-                        drawLine(EPText,hip,Offset(x-unit*.18f,floor-unit*.12f),line)
-                        drawLine(EPText,Offset(x-unit*.18f,floor-unit*.12f),Offset(x-unit*.24f,floor),line)
-                        drawLine(EPText,hip,Offset(x+unit*.18f,floor-unit*.22f),line)
-                        drawLine(EPText,Offset(x+unit*.18f,floor-unit*.22f),Offset(x+unit*.28f,floor),line)
-                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.5f),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.5f),line)
-                    }
-                    n.contains("bridge") -> {
-                        val lift=phase*unit*.12f
-                        drawLine(EPText,hip,Offset(x-unit*.15f,floor-unit*.12f-lift),line)
-                        drawLine(EPText,Offset(x-unit*.15f,floor-unit*.12f-lift),Offset(x-unit*.24f,floor),line)
-                        drawLine(EPText,hip,Offset(x+unit*.15f,floor-unit*.12f-lift),line)
-                        drawLine(EPText,Offset(x+unit*.15f,floor-unit*.12f-lift),Offset(x+unit*.24f,floor),line)
-                    }
-                    n.contains("bird") -> {
-                        drawLine(EPText,shoulder,Offset(x-unit*.27f,size.height*.5f),line)
-                        drawLine(EPText,hip,Offset(x+unit*.32f,size.height*.53f),line)
-                        drawLine(EPText,hip,Offset(x-unit*.23f,size.height*.67f),line)
-                    }
-                    n.contains("dead") -> {
-                        drawLine(EPText,shoulder,Offset(x-unit*.18f,size.height*.38f),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.18f,size.height*.38f),line)
-                        drawLine(EPText,hip,Offset(x-unit*.10f,size.height*.70f),line)
-                        drawLine(EPText,hip,Offset(x+unit*.10f,size.height*.70f),line)
-                    }
-                    n.contains("push") -> {
-                        drawLine(EPText,shoulder,Offset(x-unit*.13f,size.height*.67f),line)
-                        drawLine(EPText,Offset(x-unit*.13f,size.height*.67f),Offset(x-unit*.25f,floor),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.13f,size.height*.67f),line)
-                        drawLine(EPText,Offset(x+unit*.13f,size.height*.67f),Offset(x+unit*.25f,floor),line)
-                        drawLine(EPText,hip,Offset(x+unit*.36f,size.height*.56f),line)
-                    }
-                    n.contains("اتزان") -> {
-                        drawLine(EPText,shoulder,Offset(x-unit*.20f,size.height*.48f),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.20f,size.height*.48f),line)
-                        drawLine(EPText,hip,Offset(x-unit*.18f,floor),line)
-                        drawLine(EPText,hip,Offset(x+unit*.22f,floor-unit*.23f*phase),line)
-                    }
-                    else -> {
-                        val heel=floor-unit*.09f*phase
-                        drawLine(EPText,shoulder,Offset(x-unit*.22f,size.height*.5f-bob),line)
-                        drawLine(EPText,shoulder,Offset(x+unit*.22f,size.height*.5f+bob),line)
-                        drawLine(EPText,hip,Offset(x-unit*.14f,heel),line)
-                        drawLine(EPText,hip,Offset(x+unit*.14f,heel),line)
-                    }
-                }
-            }
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Text("ANIMATED MOVEMENT GUIDE",color=EPGreen,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-                Text(name,color=EPText,fontWeight=FontWeight.Bold,fontSize=12.sp)
-            }
-        }
+private fun EPInfoPill(label:String,value:String,modifier:Modifier=Modifier) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF17272B)).padding(10.dp), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Text(label,color=EPGreen,fontSize=9.sp,fontWeight=FontWeight.Bold)
+        Text(value,color=EPText,fontSize=10.sp,fontWeight=FontWeight.Bold)
     }
 }
 
