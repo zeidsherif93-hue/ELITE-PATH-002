@@ -1253,7 +1253,7 @@ internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences) {
                 AcademyScreen.LIBRARY -> LibraryScreen()
                 AcademyScreen.MANAGER -> ManagerScreen(prefs, playerGoal, playerPosition)
                 AcademyScreen.REPORTS -> ReportsScreen(prefs, playerName, playerPosition, secondaryPositions, preferredFoot, completedChallenges)
-                AcademyScreen.PITCH -> PitchScreen()
+                AcademyScreen.PITCH -> EPTacticalLab(prefs, "ar")
                 AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
             }
             AcademyGuideBubble(screen, prefs, guideReopenToken)
