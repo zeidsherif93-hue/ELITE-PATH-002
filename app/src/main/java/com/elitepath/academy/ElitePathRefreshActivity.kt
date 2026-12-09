@@ -75,7 +75,7 @@ class ElitePathRefreshActivity : ComponentActivity() {
 
 private enum class EPSection(val title: String) {
     HOME("الرئيسية"), HEALTH("النظام الصحي"), PROFILE("ملفي الشخصي"), TRAINING("القوة البدنية"), SKILLS("مهارات المراكز"),
-    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي"), ACADEMY("أدوات الأكاديمية")
+    POSITIONS("المراكز"), TACTICAL("المعمل التكتيكي")
 }
 
 private data class EPExercise(
@@ -625,14 +625,13 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                         EPSection.HEALTH -> EPHealth(prefs, language)
                         EPSection.PROFILE -> EPProfile(prefs, language)
                         EPSection.TRAINING -> EPTraining(language)
-                        EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs) { selected = EPSection.HOME.name }
                         EPSection.SKILLS -> EPSkills(language)
                         EPSection.POSITIONS -> EPPositions(language)
                         EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                                     }
                 }
             }
-            if (section != EPSection.ACADEMY) Row(
+            Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp)
                     .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
                     .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).padding(4.dp),
@@ -659,7 +658,7 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                 Box(Modifier.weight(.82f)) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE, EPSection.ACADEMY)) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (section in listOf(EPSection.POSITIONS, EPSection.PROFILE)) Color(0xFF1B4438) else Color.Transparent)
                             .clickable { moreExpanded = true }.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
