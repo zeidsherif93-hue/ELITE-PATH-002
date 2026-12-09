@@ -10,6 +10,11 @@ import androidx.compose.ui.platform.LocalContext
 import java.io.File
 import java.io.FileOutputStream
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -20,6 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -473,6 +479,8 @@ private fun MiniStat(value:String,label:String,modifier:Modifier=Modifier) {
 @Composable
 private fun AppTile(icon:String,title:String,description:String,modifier:Modifier=Modifier,onClick:()->Unit) {
     val view = LocalView.current
+    val motion = rememberInfiniteTransition(label = "tile-motion-$title")
+    val pulse by motion.animateFloat(initialValue = 0.72f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(1500), repeatMode = RepeatMode.Reverse), label = "tile-pulse")
     val accent = when (title) {
         "المدير الفني" -> Color(0xFF58B8FF)
         "محاكي المباريات" -> Color(0xFFFF8A52)
@@ -500,8 +508,8 @@ private fun AppTile(icon:String,title:String,description:String,modifier:Modifie
             Canvas(Modifier.fillMaxSize()) {
                 val radius = size.minDimension * 0.43f
                 val center = Offset(size.width * 0.88f, size.height * 0.12f)
-                drawCircle(accent.copy(alpha = 0.10f), radius, center)
-                drawCircle(accent.copy(alpha = 0.16f), radius * 0.72f, center, style = Stroke(width = 1.2.dp.toPx()))
+                drawCircle(accent.copy(alpha = 0.08f * pulse), radius, center)
+                drawCircle(accent.copy(alpha = 0.16f * pulse), radius * 0.72f, center, style = Stroke(width = 1.2.dp.toPx()))
                 drawCircle(accent.copy(alpha = 0.22f), radius * 0.48f, center, style = Stroke(width = 1.dp.toPx()))
             }
             Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
@@ -576,10 +584,69 @@ private fun Page(title: String, subtitle: String, content: @Composable () -> Uni
             }
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(Brush.horizontalGradient(listOf(accent, Gold.copy(alpha = 0.65f), Color.Transparent))))
+        AnimatedDivisionVisual(title, accent)
         content()
         Spacer(Modifier.height(18.dp))
     }
 }
+@Composable
+private fun AnimatedDivisionVisual(title: String, accent: Color) {
+    val transition = rememberInfiniteTransition(label = "division-visual-$title")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2800), repeatMode = RepeatMode.Reverse),
+        label = "division-player-motion"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(950), repeatMode = RepeatMode.Reverse),
+        label = "division-zone-pulse"
+    )
+    Card(
+        modifier = Modifier.fillMaxWidth().height(112.dp)
+            .shadow(12.dp, RoundedCornerShape(20.dp), ambientColor = accent.copy(alpha = 0.16f)),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1820)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f))
+    ) {
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.10f), Color(0xFF0B1720), Color(0xFF101A28))))) {
+            Canvas(Modifier.fillMaxSize().padding(9.dp)) {
+                val w = size.width
+                val h = size.height
+                val line = Color.White.copy(alpha = 0.22f)
+                drawRoundRect(line, style = Stroke(width = 1.dp.toPx()), cornerRadius = CornerRadius(10.dp.toPx()))
+                drawLine(line, Offset(w * 0.5f, 0f), Offset(w * 0.5f, h), 1.dp.toPx())
+                drawCircle(line, h * 0.22f, Offset(w * 0.5f, h * 0.5f), style = Stroke(width = 1.dp.toPx()))
+                drawRect(line.copy(alpha = 0.65f), Offset(0f, h * 0.25f), Size(w * 0.12f, h * 0.5f), style = Stroke(width = 1.dp.toPx()))
+                drawRect(line.copy(alpha = 0.65f), Offset(w * 0.88f, h * 0.25f), Size(w * 0.12f, h * 0.5f), style = Stroke(width = 1.dp.toPx()))
+                val start = Offset(w * 0.22f, h * 0.64f)
+                val runner = Offset(w * (0.34f + phase * 0.40f), h * (0.62f - phase * 0.34f))
+                val zone = Offset(w * 0.78f, h * 0.30f)
+                drawCircle(accent.copy(alpha = 0.10f * pulse), h * 0.35f, zone)
+                drawCircle(accent.copy(alpha = 0.75f), h * 0.24f, zone, style = Stroke(width = 1.8.dp.toPx()))
+                val route = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(start.x, start.y)
+                    cubicTo(start.x + w * 0.12f, start.y - h * 0.45f, runner.x - w * 0.10f, runner.y + h * 0.12f, runner.x, runner.y)
+                }
+                drawPath(route, accent.copy(alpha = 0.9f), style = Stroke(width = 2.4.dp.toPx()))
+                listOf(Offset(w * 0.40f, h * 0.30f), Offset(w * 0.61f, h * 0.72f), Offset(w * 0.79f, h * 0.62f)).forEach {
+                    drawCircle(Color(0xFFFF7184), 5.dp.toPx(), it)
+                }
+                drawCircle(accent.copy(alpha = 0.18f), 13.dp.toPx(), runner)
+                drawCircle(accent, 6.dp.toPx(), runner)
+                drawCircle(Color.White, 3.5.dp.toPx(), Offset(start.x + (runner.x - start.x) * phase, start.y + (runner.y - start.y) * phase))
+            }
+            Column(Modifier.align(Alignment.CenterStart).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("VISUAL TRAINING / LIVE MOTION", color = accent, fontSize = 7.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp)
+                Text("شاهد الحركة وهي بتتكوّن", color = SoftWhite, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("نموذج بصري متحرك للقسم", color = Muted, fontSize = 8.sp)
+            }
+        }
+    }
+}
+
 @Composable
 private fun InfoCard(title: String, body: String) {
     val accent = when {
@@ -1154,63 +1221,54 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
 
 @Composable
 private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.SharedPreferences) {
-    val sectionTitle = section.title
-    var expanded by rememberSaveable(section.name) { mutableStateOf(false) }
+    var visible by rememberSaveable(section.name) { mutableStateOf(false) }
     LaunchedEffect(section.name) {
         val key = "section_guide_seen_${section.name}"
         if (section != AcademyScreen.HOME && !prefs.getBoolean(key, false)) {
-            expanded = true
+            visible = true
             prefs.edit().putBoolean(key, true).apply()
+        } else {
+            visible = false
         }
     }
     val guide = when (section) {
-        AcademyScreen.HOME -> "من هنا تبدأ رحلتك. اختر أي مسار لتطوير مهاراتك، فهمك التكتيكي، وقياس تقدمك."
-        AcademyScreen.PROFILE -> "سجّل مركزك الأساسي والمراكز الإضافية والقدم المفضلة. بياناتك تساعدك على تنظيم مسار التطوير."
-        AcademyScreen.PLAN -> "هنا تتابع مهامك اليومية. علّم على المهمة بعد تنفيذها وارجع لخطة اليوم باستمرار."
-        AcademyScreen.COACH -> "ادرس المواقف التكتيكية، فكّر في الحل الأنسب، ثم راجع التفسير لتفهم سبب الاختيار."
-        AcademyScreen.MATCH -> "تدرّب على قراءة سيناريوهات المباراة واتخاذ القرار في المواقف المختلفة."
-        AcademyScreen.POSITIONS -> "اكتشف مسؤوليات المراكز وأدوارها في مراحل اللعب المختلفة، ثم قارنها بمركزك."
-        AcademyScreen.IQ -> "اختبر قراءتك للمساحات والضغط والتمركز. الهدف فهم الموقف وليس مجرد جمع النقاط."
-        AcademyScreen.SKILLS -> "نفّذ تحديات المهارات وسجّل إنجازاتك لمتابعة التزامك بالتطبيق."
-        AcademyScreen.EVALUATION -> "راجع مؤشرات تقييمك وحدد الجوانب التي تحتاج إلى تطوير، دون اعتبارها حكمًا نهائيًا على مستواك."
-        AcademyScreen.LIBRARY -> "ابدأ بالفكرة النظرية، ثم انتقل إلى المثال العملي أو المشهد المرئي، وبعدها اختر إن كنت تريد اختبارًا قصيرًا."
-        AcademyScreen.MANAGER -> "استخدم هذا القسم لتنظيم هدفك ومسار تطويرك ومراجعة الأولويات."
-        AcademyScreen.REPORTS -> "اجمع ملخصات تقدمك وراجع بياناتك وتقاريرك القابلة للمشاركة."
-        AcademyScreen.PITCH -> "استكشف المساحات وخطوط التمرير والتمركز على الملعب التكتيكي."
-        AcademyScreen.GOALS -> "حدد هدفًا واضحًا وتابع الإنجازات المرتبطة برحلتك التدريبية."
-        AcademyScreen.VISUAL_LAB -> "شاهد التحركات التكتيكية المتحركة، وبدّل بين السيناريوهات لتفهم التمركز والتغطية والتحول."
+        AcademyScreen.HOME -> "من هنا تبدأ رحلتك. اختر أي مسار لتطوير مهاراتك وفهمك التكتيكي."
+        AcademyScreen.PROFILE -> "سجّل مركزك الأساسي والمراكز الإضافية والقدم المفضلة."
+        AcademyScreen.PLAN -> "تابع مهامك اليومية وعلّم على المهمة بعد تنفيذها."
+        AcademyScreen.COACH -> "شاهد الموقف التكتيكي، ثم راجع الفكرة والحل."
+        AcademyScreen.MATCH -> "تدرّب على قراءة سيناريوهات المباراة واتخاذ القرار."
+        AcademyScreen.POSITIONS -> "اكتشف مسؤوليات المراكز وأدوارها في مراحل اللعب."
+        AcademyScreen.IQ -> "راقب المساحات والضغط والتمركز لفهم الموقف."
+        AcademyScreen.SKILLS -> "راجع تحديات المهارات وتابع إنجازاتك."
+        AcademyScreen.EVALUATION -> "راجع مؤشرات تقييمك وحدد جوانب التطوير."
+        AcademyScreen.LIBRARY -> "ابدأ بالفكرة، ثم شاهد التمثيل البصري المتحرك."
+        AcademyScreen.MANAGER -> "نظّم هدفك ومسار تطويرك وأولوياتك."
+        AcademyScreen.REPORTS -> "راجع بياناتك وتقاريرك القابلة للمشاركة."
+        AcademyScreen.PITCH -> "شاهد المساحات وخطوط التمرير والتحركات."
+        AcademyScreen.GOALS -> "حدد هدفًا واضحًا وتابع إنجازاتك."
+        AcademyScreen.VISUAL_LAB -> "بدّل بين المشاهد وشاهد التحركات التكتيكية المتحركة."
     }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
-        if (expanded) {
-            Row(
-                modifier = Modifier.padding(top = 8.dp, end = 66.dp, start = 14.dp)
-                    .fillMaxWidth()
-                    .shadow(18.dp, RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF193D3A), Color(0xFF101C2A))), RoundedCornerShape(20.dp))
-                    .clickable { expanded = false }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("دليل الأكاديمية  /  $sectionTitle", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
-                    Text(guide, color = SoftWhite, fontSize = 11.sp, lineHeight = 17.sp)
-                    Text("اضغط للإغلاق", color = NeonMint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-                Text("⚽", color = Gold, fontSize = 30.sp)
-            }
-        }
-        Column(
-            modifier = Modifier.padding(top = if (expanded) 105.dp else 8.dp, end = 10.dp)
-                .shadow(16.dp, RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF24534B), Color(0xFF142A3B))), RoundedCornerShape(20.dp))
-                .clickable { expanded = !expanded }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        enter = androidx.compose.animation.fadeIn(tween(220)) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 3 }, animationSpec = tween(320)),
+        exit = androidx.compose.animation.fadeOut(tween(160))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                .fillMaxWidth()
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF193D3A), Color(0xFF101C2A))), RoundedCornerShape(18.dp))
+                .clickable { visible = false }
+                .padding(horizontal = 13.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("⚽", color = Gold, fontSize = 23.sp)
-            Text("دليل", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Black)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("دليل القسم  /  ${section.title}", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Text(guide, color = SoftWhite, fontSize = 11.sp, lineHeight = 17.sp)
+                Text("اضغط للإغلاق — لن يظهر مرة أخرى في هذا القسم", color = NeonMint, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("⚽", color = Gold, fontSize = 26.sp)
         }
     }
 }
