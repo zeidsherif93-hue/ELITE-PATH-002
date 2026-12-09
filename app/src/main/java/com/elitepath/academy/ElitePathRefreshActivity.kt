@@ -329,14 +329,14 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
             Box(Modifier.weight(1f)) {
                 AnimatedContent(targetState = section, label = "section-transition") { activeSection ->
                     when (activeSection) {
-                        EPSection.HOME -> EPHome(prefs) { selected = it.name }
-                        EPSection.HEALTH -> EPHealth(prefs)
-                        EPSection.PROFILE -> EPProfile(prefs)
-                        EPSection.TRAINING -> EPTraining()
+                        EPSection.HOME -> EPHome(prefs, language) { selected = it.name }
+                        EPSection.HEALTH -> EPHealth(prefs, language)
+                        EPSection.PROFILE -> EPProfile(prefs, language)
+                        EPSection.TRAINING -> EPTraining(language)
                         EPSection.ACADEMY -> LegacyAcademyEmbedded(prefs)
-                        EPSection.SKILLS -> EPSkills()
-                        EPSection.POSITIONS -> EPPositions()
-                        EPSection.TACTICAL -> EPTacticalLab(prefs)
+                        EPSection.SKILLS -> EPSkills(language)
+                        EPSection.POSITIONS -> EPPositions(language)
+                        EPSection.TACTICAL -> EPTacticalLab(prefs, language)
                         EPSection.SETTINGS -> EPLanguageScreen(language, soundsEnabled, prefs, { enabled ->
                             soundsEnabled = enabled; prefs.edit().putBoolean("ep_sounds", enabled).apply()
                         }, { selected = EPSection.PROFILE.name }) { code -> language = code; prefs.edit().putString("ep_language", code).apply() }
@@ -502,7 +502,7 @@ private fun EPOpening() {
 }
 
 @Composable
-private fun EPHome(prefs: android.content.SharedPreferences, navigate: (EPSection)->Unit) {
+private fun EPHome(prefs: android.content.SharedPreferences, language: String, navigate: (EPSection)->Unit) {
     val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
     val waterCups = if ((prefs.getString("ep_water_day", "") ?: "") == today) prefs.getInt("ep_water_cups", 0) else 0
     val waterGoal = prefs.getInt("ep_water_goal", 6).coerceIn(1, 12)
@@ -635,7 +635,7 @@ private fun EPTacticalLegendItem(color: Color, label: String) {
 }
 
 @Composable
-private fun EPTacticalLab(prefs: android.content.SharedPreferences) {
+private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
     val formations = listOf("4-3-3", "4-2-3-1", "4-4-2", "3-5-2")
     val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
     var formation by rememberSaveable { mutableStateOf(prefs.getString("ep_tactical_formation", "4-3-3") ?: "4-3-3") }
@@ -834,7 +834,7 @@ private fun EPFeatureCard(title:String, description:String, symbol:String, accen
 }
 
 @Composable
-private fun EPTraining() {
+private fun EPTraining(language: String) {
     val context = LocalContext.current
     var group by rememberSaveable { mutableStateOf(EPTrainingGroups.first()) }
     var chosenName by rememberSaveable { mutableStateOf(EPExercises.first().name) }
@@ -923,7 +923,7 @@ private fun EPChip(label:String,active:Boolean,onClick:()->Unit) {
 }
 
 @Composable
-private fun EPSkills() {
+private fun EPSkills(language: String) {
     val context= LocalContext.current
     var position by rememberSaveable { mutableStateOf(EPPositionNames[0]) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
@@ -967,7 +967,7 @@ private fun EPSkills() {
 }
 
 @Composable
-private fun EPPositions() {
+private fun EPPositions(language: String) {
     var selected by rememberSaveable { mutableStateOf(EPPositionNames[0]) }
     val profiles = mapOf(
         "حارس المرمى" to listOf(
@@ -1036,7 +1036,7 @@ private fun EPPositions() {
 
 
 @Composable
-private fun EPProfile(prefs: android.content.SharedPreferences) {
+private fun EPProfile(prefs: android.content.SharedPreferences, language: String) {
     var name by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_name", prefs.getString("player_name", "") ?: "") ?: "") }
     var age by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_age", "") ?: "") }
     var height by rememberSaveable { mutableStateOf(prefs.getString("ep_profile_height", "") ?: "") }
@@ -1086,7 +1086,7 @@ private fun EPProfile(prefs: android.content.SharedPreferences) {
 }
 
 @Composable
-private fun EPHealth(prefs: android.content.SharedPreferences) {
+private fun EPHealth(prefs: android.content.SharedPreferences, language: String) {
     val dayKey = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
     var waterDay by rememberSaveable { mutableStateOf(prefs.getString("ep_water_day", "") ?: "") }
     var cups by rememberSaveable { mutableIntStateOf(if (waterDay == dayKey) prefs.getInt("ep_water_cups", 0) else 0) }
