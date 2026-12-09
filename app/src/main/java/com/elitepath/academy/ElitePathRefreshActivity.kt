@@ -828,7 +828,7 @@ private fun EPTacticalLegendItem(color: Color, label: String) {
 }
 
 @Composable
-private fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
+internal fun EPTacticalLab(prefs: android.content.SharedPreferences, language: String) {
     val styles = listOf("استحواذ", "ضغط عالٍ", "مرتدات", "دفاع متوازن")
     val scenarios = listOf("ضغط عالٍ", "كتلة دفاعية منخفضة", "تحول هجومي سريع")
     val responses = listOf("تمرير سريع", "تغيير جهة اللعب", "تمريرة بينية", "احتفاظ بالكرة", "تراجع وتغطية")
