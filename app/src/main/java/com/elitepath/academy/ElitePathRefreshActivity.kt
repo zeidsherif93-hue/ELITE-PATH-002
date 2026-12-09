@@ -253,6 +253,7 @@ private fun EPOpening() {
 
 @Composable
 private fun EPHome(navigate: (EPSection)->Unit) {
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Box(Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF173C31), Color(0xFF101B24), Color(0xFF342A16))))) {
@@ -272,6 +273,9 @@ private fun EPHome(navigate: (EPSection)->Unit) {
         EPFeatureCard("القوة البدنية", "برنامج جسم كامل برسوم حركة متحركة وتعليمات آمنة.", "✦", EPGreen) { navigate(EPSection.TRAINING) }
         EPFeatureCard("مهارات كل مركز", "10 مهارات لكل مركز مع روابط لقطات فيديو توضيحية.", "⚡", EPGold) { navigate(EPSection.SKILLS) }
         EPFeatureCard("مدرسة المراكز", "افهم دور كل مركز ومسؤولياته في الملعب.", "◎", Color(0xFF69B9FF)) { navigate(EPSection.POSITIONS) }
+        EPFeatureCard("باقي أدوات الأكاديمية", "ادخل إلى المحاكي والملعب التكتيكي والتقارير وباقي أقسام النسخة السابقة.", "⚽", EPGold) {
+            context.startActivity(Intent(context, MainActivity::class.java))
+        }
         EPFeatureCard("اللغة والإعدادات", "اختيار اللغة وحفظ تفضيلات التطبيق.", "⚙", EPGreen) { navigate(EPSection.SETTINGS) }
         Text("التدريب البدني عام ومناسب للتدرج؛ اختَر المستوى المريح واستعن بمدرب عند تعلم حركة جديدة.", color=EPMuted, fontSize=10.sp, lineHeight=16.sp)
     }
