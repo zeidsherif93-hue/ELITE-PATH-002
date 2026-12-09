@@ -1195,7 +1195,7 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
 }
 
 @Composable
-internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences) {
+internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences, onExit: () -> Unit) {
     var screenName by rememberSaveable { mutableStateOf(AcademyScreen.HOME.name) }
     var guideReopenToken by rememberSaveable { mutableIntStateOf(0) }
     val screen = AcademyScreen.valueOf(screenName)
@@ -1217,6 +1217,9 @@ internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences) {
                 Text("الأكاديمية  /  ${screen.title}", color = Muted, fontSize = 10.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onExit) {
+                    Text("رجوع للتطبيق", color = Gold, fontSize = 10.sp)
+                }
                 if (screen != AcademyScreen.HOME) {
                     TextButton(onClick = { screenName = AcademyScreen.HOME.name }) {
                         Text("كل الأدوات", color = Gold, fontSize = 10.sp)
