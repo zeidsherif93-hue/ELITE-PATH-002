@@ -670,8 +670,8 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp)
-                    .clip(RoundedCornerShape(20.dp)).background(Color(0xFF0D171E))
-                    .border(1.dp, Color(0xFF29443E), RoundedCornerShape(20.dp)).padding(4.dp),
+                    .clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF0B171B), Color(0xFF142820), Color(0xFF211B10))))
+                    .border(1.dp, EPGold.copy(alpha = .25f), RoundedCornerShape(20.dp)).padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -679,7 +679,8 @@ private fun ElitePathRefreshApp(prefs: android.content.SharedPreferences) {
                     val active = section == item
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
-                            .background(if (active) Color(0xFF1B4438) else Color.Transparent)
+                            .background(if (active) Brush.linearGradient(listOf(Color(0xFF1D6048), Color(0xFF5A421C))) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                            .border(if (active) 1.dp else 0.dp, if (active) EPGold.copy(alpha = .55f) else Color.Transparent, RoundedCornerShape(15.dp))
                             .clickable { if (soundsEnabled) rootView.playSoundEffect(android.view.SoundEffectConstants.CLICK); selected = item.name }
                             .padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -803,8 +804,8 @@ private fun EPOpening() {
         }
         Column(Modifier.fillMaxSize().padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(166.dp).background(Brush.radialGradient(listOf(EPGold.copy(alpha = pulse), EPGreen.copy(alpha = pulse * .45f), Color.Transparent))), contentAlignment = Alignment.Center) {
-                androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(154.dp),contentScale=ContentScale.Crop)
+            Box(Modifier.size(174.dp).background(Brush.radialGradient(listOf(EPGold.copy(alpha = pulse), EPGreen.copy(alpha = pulse * .45f), Color.Transparent))), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Image(painterResource(R.drawable.elite_path_crest),"ELITE PATH crest",Modifier.size(160.dp),contentScale=ContentScale.Crop)
             }
             Spacer(Modifier.height(22.dp))
             Text("ELITE PATH",color=EPGold,fontSize=34.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp)
