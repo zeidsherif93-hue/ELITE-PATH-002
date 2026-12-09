@@ -1196,6 +1196,67 @@ private fun GoalsScreen(goal: String, onGoal: (String) -> Unit, challenges: Int)
 }
 
 @Composable
+internal fun LegacyAcademyEmbedded(prefs: android.content.SharedPreferences) {
+    var screenName by rememberSaveable { mutableStateOf(AcademyScreen.HOME.name) }
+    var guideReopenToken by rememberSaveable { mutableIntStateOf(0) }
+    val screen = AcademyScreen.valueOf(screenName)
+    var playerName by rememberSaveable { mutableStateOf(prefs.getString("player_name", "") ?: "") }
+    var playerPosition by rememberSaveable { mutableStateOf(prefs.getString("player_position", "وسط مركزي") ?: "وسط مركزي") }
+    var secondaryPositions by rememberSaveable { mutableStateOf(prefs.getString("secondary_positions", "") ?: "") }
+    var preferredFoot by rememberSaveable { mutableStateOf(prefs.getString("preferred_foot", "اليمنى") ?: "اليمنى") }
+    var playerGoal by rememberSaveable { mutableStateOf(prefs.getString("player_goal", "تحسين اتخاذ القرار") ?: "تحسين اتخاذ القرار") }
+    var completedChallenges by rememberSaveable { mutableIntStateOf(prefs.getInt("completed_challenges", 0)) }
+    var profileSaved by rememberSaveable { mutableStateOf(false) }
+    var completedWarmup by rememberSaveable { mutableStateOf(prefs.getBoolean("task_warmup", false)) }
+    var completedTactics by rememberSaveable { mutableStateOf(prefs.getBoolean("task_tactics", false)) }
+    var completedReview by rememberSaveable { mutableStateOf(prefs.getBoolean("task_review", false)) }
+
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF07110F), Charcoal, Color(0xFF05080C))))) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text("أدوات الأكاديمية", color = Gold, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                Text(screen.title, color = Muted, fontSize = 10.sp)
+            }
+            TextButton(onClick = { guideReopenToken++ }) { Text("دليل القسم", color = NeonMint, fontSize = 10.sp) }
+        }
+        Box(Modifier.weight(1f)) {
+            when (screen) {
+                AcademyScreen.HOME -> HomeScreen(playerName, playerPosition, listOf(completedWarmup, completedTactics, completedReview).count { it }, completedChallenges) { screenName = it.name }
+                AcademyScreen.PROFILE -> ProfileScreen(
+                    playerName, { playerName = it; profileSaved = false },
+                    playerPosition, { playerPosition = it; profileSaved = false },
+                    secondaryPositions, { secondaryPositions = it; profileSaved = false },
+                    preferredFoot, { preferredFoot = it; profileSaved = false },
+                    profileSaved
+                ) {
+                    prefs.edit().putString("player_name", playerName).putString("player_position", playerPosition)
+                        .putString("secondary_positions", secondaryPositions).putString("preferred_foot", preferredFoot).apply()
+                    profileSaved = true
+                }
+                AcademyScreen.PLAN -> PlanScreen(
+                    completedWarmup, { completedWarmup = it; prefs.edit().putBoolean("task_warmup", it).apply() },
+                    completedTactics, { completedTactics = it; prefs.edit().putBoolean("task_tactics", it).apply() },
+                    completedReview, { completedReview = it; prefs.edit().putBoolean("task_review", it).apply() }
+                )
+                AcademyScreen.COACH -> CoachScreen()
+                AcademyScreen.MATCH -> MatchScreen(prefs)
+                AcademyScreen.POSITIONS -> PositionsScreen()
+                AcademyScreen.IQ -> FootballIqScreen()
+                AcademyScreen.SKILLS -> SkillsScreen { completedChallenges++; prefs.edit().putInt("completed_challenges", completedChallenges).apply() }
+                AcademyScreen.EVALUATION -> EvaluationScreen(prefs)
+                AcademyScreen.LIBRARY -> LibraryScreen()
+                AcademyScreen.MANAGER -> ManagerScreen(prefs, playerGoal, playerPosition)
+                AcademyScreen.REPORTS -> ReportsScreen(prefs, playerName, playerPosition, secondaryPositions, preferredFoot, completedChallenges)
+                AcademyScreen.PITCH -> PitchScreen()
+                AcademyScreen.GOALS -> GoalsScreen(playerGoal, { playerGoal = it; prefs.edit().putString("player_goal", it).apply() }, completedChallenges)
+            }
+            AcademyGuideBubble(screen, prefs, guideReopenToken)
+        }
+        SystemNavigationBar(screen) { screenName = it.name }
+    }
+}
+
+@Composable
 private fun AcademyGuideBubble(section: AcademyScreen, prefs: android.content.SharedPreferences, reopenToken: Int) {
     var visible by rememberSaveable(section.name) { mutableStateOf(false) }
     var lastHandledReopenToken by rememberSaveable { mutableIntStateOf(0) }
