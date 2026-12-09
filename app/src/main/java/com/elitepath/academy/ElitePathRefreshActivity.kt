@@ -92,59 +92,59 @@ private data class EPExercise(
 private val EPTrainingGroups = listOf("الصدر","الظهر","الأكتاف","البايسبس","الترايسبس","الرجلان","الأرداف والخلفية","البطن والجذع","السمانة والتحمل")
 
 private val EPExercises = listOf(
-    EPExercise("ضغط الصدر Push-Up","الصدر","الصدر مع الكتف الأمامي والترايسبس","2 × 6–10 تكرارات","60–90 ثانية","وزن الجسم","حافظ على الجسم في خط واحد، وانزل بمدى مريح دون هبوط أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/push-up"),
-    EPExercise("ضغط مائل Incline Push-Up","الصدر","الصدر والكتف الأمامي","2 × 8–12 تكرارًا","60 ثانية","حائط أو سطح ثابت","ضع اليدين على سطح ثابت، واجعل الجسم مستقيمًا وتحكم في النزول.","https://binarydecimal.com/tools/exercise-library/incline-push-up"),
-    EPExercise("ضغط دمبل Dumbbell Bench Press","الصدر","الصدر والترايسبس","1–2 × 8–10 تكرارات","90 ثانية","دمبل خفيف ومقعد","يُؤدى فقط بإشراف مدرب وبمقاومة خفيفة مناسبة؛ لا تختبر أقصى وزن.","https://binarydecimal.com/tools/exercise-library/dumbbell-bench-press"),
-    EPExercise("فلاي الصدر Pec Deck","الصدر","عضلات الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك وحرّك الذراعين ببطء دون شد الكتف للخلف.","https://binarydecimal.com/tools/exercise-library/pec-deck"),
-    EPExercise("فتح الكابل Cable Crossover","الصدر","الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اختر مقاومة خفيفة، وثبّت الجذع ولا تسمح للكابل بسحب الذراع فجأة.","https://binarydecimal.com/tools/exercise-library/cable-crossover"),
+    EPExercise("ضغط الصدر Push-Up","الصدر","الصدر مع الكتف الأمامي والترايسبس","2 × 6–10 تكرارات","60–90 ثانية","وزن الجسم","حافظ على الجسم في خط واحد، وانزل بمدى مريح دون هبوط أسفل الظهر.","https://m.youtube.com/results?search_query=push+up+exercise+demonstration"),
+    EPExercise("ضغط مائل Incline Push-Up","الصدر","الصدر والكتف الأمامي","2 × 8–12 تكرارًا","60 ثانية","حائط أو سطح ثابت","ضع اليدين على سطح ثابت، واجعل الجسم مستقيمًا وتحكم في النزول.","https://m.youtube.com/results?search_query=incline+push+up+exercise+demonstration"),
+    EPExercise("ضغط دمبل Dumbbell Bench Press","الصدر","الصدر والترايسبس","1–2 × 8–10 تكرارات","90 ثانية","دمبل خفيف ومقعد","يُؤدى فقط بإشراف مدرب وبمقاومة خفيفة مناسبة؛ لا تختبر أقصى وزن.","https://m.youtube.com/results?search_query=dumbbell+bench+press+exercise+demonstration"),
+    EPExercise("فلاي الصدر Pec Deck","الصدر","عضلات الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك وحرّك الذراعين ببطء دون شد الكتف للخلف.","https://m.youtube.com/results?search_query=pec+deck+exercise+demonstration"),
+    EPExercise("فتح الكابل Cable Crossover","الصدر","الصدر","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اختر مقاومة خفيفة، وثبّت الجذع ولا تسمح للكابل بسحب الذراع فجأة.","https://m.youtube.com/results?search_query=cable+crossover+exercise+demonstration"),
 
-    EPExercise("سحب علوي Lat Pulldown","الظهر","العضلات الظهرية العريضة","1–2 × 8–10 تكرارات","90 ثانية","جهاز سحب علوي","اسحب أمام الجسم إلى أعلى الصدر دون إرجاع الجذع للخلف بعنف.","https://binarydecimal.com/tools/exercise-library/lat-pulldown"),
-    EPExercise("عقلة Pull-Up","الظهر","الظهر والبايسبس","1–2 × تكرارات مريحة","90 ثانية","عقلة ثابتة ومساعدة عند الحاجة","استخدم مساعدة مناسبة إذا لزم الأمر، وتجنب التأرجح أو القفز للوصول للبار.","https://binarydecimal.com/tools/exercise-library/pull-up"),
-    EPExercise("تجديف دمبل بذراع واحدة","الظهر","الظهر والعضلات المحيطة بلوح الكتف","1–2 × 8 لكل جانب","60–90 ثانية","دمبل خفيف ومقعد ثابت","اسند اليد الأخرى، وحافظ على الظهر محايدًا واسحب بتحكم.","https://binarydecimal.com/tools/exercise-library/one-arm-dumbbell-row"),
-    EPExercise("تجديف جالس Seated Cable Row","الظهر","منتصف الظهر والعضلات الظهرية","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اجلس باستقامة واسحب نحو الجذع دون هز الجسم أو تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/seated-cable-row"),
-    EPExercise("تجديف وزن الجسم Inverted Row","الظهر","منتصف الظهر والبايسبس","1–2 × 6–8 تكرارات","90 ثانية","عارضة ثابتة منخفضة بإشراف","تأكد من ثبات العارضة، واجعل الجسم مستقيمًا واسحب الصدر نحوها.","https://binarydecimal.com/tools/exercise-library/inverted-row"),
+    EPExercise("سحب علوي Lat Pulldown","الظهر","العضلات الظهرية العريضة","1–2 × 8–10 تكرارات","90 ثانية","جهاز سحب علوي","اسحب أمام الجسم إلى أعلى الصدر دون إرجاع الجذع للخلف بعنف.","https://m.youtube.com/results?search_query=lat+pulldown+exercise+demonstration"),
+    EPExercise("عقلة Pull-Up","الظهر","الظهر والبايسبس","1–2 × تكرارات مريحة","90 ثانية","عقلة ثابتة ومساعدة عند الحاجة","استخدم مساعدة مناسبة إذا لزم الأمر، وتجنب التأرجح أو القفز للوصول للبار.","https://m.youtube.com/results?search_query=pull+up+exercise+demonstration"),
+    EPExercise("تجديف دمبل بذراع واحدة","الظهر","الظهر والعضلات المحيطة بلوح الكتف","1–2 × 8 لكل جانب","60–90 ثانية","دمبل خفيف ومقعد ثابت","اسند اليد الأخرى، وحافظ على الظهر محايدًا واسحب بتحكم.","https://m.youtube.com/results?search_query=one+arm+dumbbell+row+exercise+demonstration"),
+    EPExercise("تجديف جالس Seated Cable Row","الظهر","منتصف الظهر والعضلات الظهرية","1–2 × 10 تكرارات","60–90 ثانية","جهاز كابل","اجلس باستقامة واسحب نحو الجذع دون هز الجسم أو تقويس الظهر.","https://m.youtube.com/results?search_query=seated+cable+row+exercise+demonstration"),
+    EPExercise("تجديف وزن الجسم Inverted Row","الظهر","منتصف الظهر والبايسبس","1–2 × 6–8 تكرارات","90 ثانية","عارضة ثابتة منخفضة بإشراف","تأكد من ثبات العارضة، واجعل الجسم مستقيمًا واسحب الصدر نحوها.","https://m.youtube.com/results?search_query=inverted+row+exercise+demonstration"),
 
-    EPExercise("سحب الوجه Face Pull","الأكتاف","الكتف الخلفي وأعلى الظهر","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","اسحب الحبل باتجاه الوجه مع تحكم، دون رفع الكتفين نحو الأذنين.","https://binarydecimal.com/tools/exercise-library/face-pull"),
-    EPExercise("ضغط كتف دمبل جالس","الأكتاف","الكتف الأمامي والجانبي","1–2 × 8 تكرارات","90 ثانية","دمبل خفيف ومقعد","استخدم مقاومة خفيفة ومدى مريح، ولا تقوس أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/dumbbell-shoulder-press"),
-    EPExercise("رفرفة جانبية Lateral Raise","الأكتاف","الكتف الجانبي","1–2 × 10 تكرارات","60 ثانية","دمبل خفيف جدًا","ارفع الذراعين حتى مستوى مريح فقط، دون تأرجح أو رفع الكتفين.","https://binarydecimal.com/tools/exercise-library/dumbbell-lateral-raise"),
-    EPExercise("ضغط كتف مائل Pike Push-Up","الأكتاف","الكتف والذراعان","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ بمدى صغير، وحافظ على الرقبة محايدة، واستبدله بالضغط المائل إذا كان صعبًا.","https://binarydecimal.com/tools/exercise-library/pike-push-up"),
-    EPExercise("فلاي كتف خلفي Reverse Pec Deck","الأكتاف","الكتف الخلفي","1–2 × 10 تكرارات","60 ثانية","جهاز النادي","اضبط المقعد والمقابض، وافتح الذراعين دون دفع مفصل الكتف إلى نهاية المدى.","https://binarydecimal.com/tools/exercise-library/reverse-pec-deck"),
+    EPExercise("سحب الوجه Face Pull","الأكتاف","الكتف الخلفي وأعلى الظهر","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","اسحب الحبل باتجاه الوجه مع تحكم، دون رفع الكتفين نحو الأذنين.","https://m.youtube.com/results?search_query=face+pull+exercise+demonstration"),
+    EPExercise("ضغط كتف دمبل جالس","الأكتاف","الكتف الأمامي والجانبي","1–2 × 8 تكرارات","90 ثانية","دمبل خفيف ومقعد","استخدم مقاومة خفيفة ومدى مريح، ولا تقوس أسفل الظهر.","https://m.youtube.com/results?search_query=dumbbell+shoulder+press+exercise+demonstration"),
+    EPExercise("رفرفة جانبية Lateral Raise","الأكتاف","الكتف الجانبي","1–2 × 10 تكرارات","60 ثانية","دمبل خفيف جدًا","ارفع الذراعين حتى مستوى مريح فقط، دون تأرجح أو رفع الكتفين.","https://m.youtube.com/results?search_query=dumbbell+lateral+raise+exercise+demonstration"),
+    EPExercise("ضغط كتف مائل Pike Push-Up","الأكتاف","الكتف والذراعان","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ بمدى صغير، وحافظ على الرقبة محايدة، واستبدله بالضغط المائل إذا كان صعبًا.","https://m.youtube.com/results?search_query=pike+push+up+exercise+demonstration"),
+    EPExercise("فلاي كتف خلفي Reverse Pec Deck","الأكتاف","الكتف الخلفي","1–2 × 10 تكرارات","60 ثانية","جهاز النادي","اضبط المقعد والمقابض، وافتح الذراعين دون دفع مفصل الكتف إلى نهاية المدى.","https://m.youtube.com/results?search_query=reverse+pec+deck+exercise+demonstration"),
 
-    EPExercise("ثني بايسبس Dumbbell Curl","البايسبس","العضلة ذات الرأسين","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","ثبت المرفقين بجانب الجسم وتجنب تحريك الجذع للمساعدة.","https://binarydecimal.com/tools/exercise-library/dumbbell-biceps-curl"),
-    EPExercise("هامر كيرل Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","اجعل راحة اليدين متقابلتين وارفع الوزن ببطء دون تأرجح.","https://binarydecimal.com/tools/exercise-library/hammer-curl"),
-    EPExercise("ثني كابل Cable Curl","البايسبس","العضلة ذات الرأسين","1–2 × 10 تكرارات","60 ثانية","كابل بمقاومة خفيفة","حافظ على المرفقين ثابتين، ولا تستخدم مقاومة تجبرك على الميل للخلف.","https://binarydecimal.com/tools/exercise-library/cable-biceps-curl"),
-    EPExercise("هامر بالحبل Rope Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","حرك الساعدين فقط مع ثبات الجذع والكتفين.","https://binarydecimal.com/tools/exercise-library/rope-hammer-curl"),
-    EPExercise("عقلة قبضة معكوسة Chin-Up","البايسبس","البايسبس والظهر","1–2 × تكرارات مساعدة","90 ثانية","عقلة ثابتة ومساعدة","استخدم رباط مساعدة أو جهازًا مناسبًا، ولا تحاول تكرارات قصوى.","https://binarydecimal.com/tools/exercise-library/chin-up"),
+    EPExercise("ثني بايسبس Dumbbell Curl","البايسبس","العضلة ذات الرأسين","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","ثبت المرفقين بجانب الجسم وتجنب تحريك الجذع للمساعدة.","https://m.youtube.com/results?search_query=dumbbell+biceps+curl+exercise+demonstration"),
+    EPExercise("هامر كيرل Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","اجعل راحة اليدين متقابلتين وارفع الوزن ببطء دون تأرجح.","https://m.youtube.com/results?search_query=hammer+curl+exercise+demonstration"),
+    EPExercise("ثني كابل Cable Curl","البايسبس","العضلة ذات الرأسين","1–2 × 10 تكرارات","60 ثانية","كابل بمقاومة خفيفة","حافظ على المرفقين ثابتين، ولا تستخدم مقاومة تجبرك على الميل للخلف.","https://m.youtube.com/results?search_query=cable+biceps+curl+exercise+demonstration"),
+    EPExercise("هامر بالحبل Rope Hammer Curl","البايسبس","البايسبس والساعد","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","حرك الساعدين فقط مع ثبات الجذع والكتفين.","https://m.youtube.com/results?search_query=rope+hammer+curl+exercise+demonstration"),
+    EPExercise("عقلة قبضة معكوسة Chin-Up","البايسبس","البايسبس والظهر","1–2 × تكرارات مساعدة","90 ثانية","عقلة ثابتة ومساعدة","استخدم رباط مساعدة أو جهازًا مناسبًا، ولا تحاول تكرارات قصوى.","https://m.youtube.com/results?search_query=chin+up+exercise+demonstration"),
 
-    EPExercise("دفع ترايسبس Triceps Pushdown","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","ثبت المرفقين بجانب الجسم وحرّك الساعدين فقط.","https://binarydecimal.com/tools/exercise-library/triceps-pushdown"),
-    EPExercise("مد ترايسبس Overhead Extension","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","استخدم مقاومة خفيفة، وثبّت الجذع وتجنب تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/overhead-triceps-extension"),
-    EPExercise("مد ترايسبس بالكابل","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","نفّذ الحركة بتحكم مع إبقاء المرفقين ثابتين.","https://binarydecimal.com/tools/exercise-library/overhead-cable-triceps-extension"),
-    EPExercise("ضغط ضيق Diamond Push-Up","الترايسبس","الترايسبس والصدر","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ على الركبتين أو على سطح مرتفع إذا لزم، ولا تجبر الرسغين على وضع مؤلم.","https://binarydecimal.com/tools/exercise-library/diamond-push-up"),
-    EPExercise("ديبس على مقعد Bench Dip","الترايسبس","الترايسبس","1 × 6 تكرارات مريحة","90 ثانية","مقعد ثابت","حركة اختيارية فقط بمدى قصير وتحت إشراف؛ أوقفها إذا ظهر ضغط في الكتف.","https://binarydecimal.com/tools/exercise-library/bench-dip"),
+    EPExercise("دفع ترايسبس Triceps Pushdown","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","ثبت المرفقين بجانب الجسم وحرّك الساعدين فقط.","https://m.youtube.com/results?search_query=triceps+pushdown+exercise+demonstration"),
+    EPExercise("مد ترايسبس Overhead Extension","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 8–10 تكرارات","60 ثانية","دمبل خفيف","استخدم مقاومة خفيفة، وثبّت الجذع وتجنب تقويس الظهر.","https://m.youtube.com/results?search_query=overhead+triceps+extension+exercise+demonstration"),
+    EPExercise("مد ترايسبس بالكابل","الترايسبس","العضلة ثلاثية الرؤوس","1–2 × 10 تكرارات","60 ثانية","كابل وحبل","نفّذ الحركة بتحكم مع إبقاء المرفقين ثابتين.","https://m.youtube.com/results?search_query=overhead+cable+triceps+extension+exercise+demonstration"),
+    EPExercise("ضغط ضيق Diamond Push-Up","الترايسبس","الترايسبس والصدر","1–2 × 5–8 تكرارات","90 ثانية","وزن الجسم","ابدأ على الركبتين أو على سطح مرتفع إذا لزم، ولا تجبر الرسغين على وضع مؤلم.","https://m.youtube.com/results?search_query=diamond+push+up+exercise+demonstration"),
+    EPExercise("ديبس على مقعد Bench Dip","الترايسبس","الترايسبس","1 × 6 تكرارات مريحة","90 ثانية","مقعد ثابت","حركة اختيارية فقط بمدى قصير وتحت إشراف؛ أوقفها إذا ظهر ضغط في الكتف.","https://m.youtube.com/results?search_query=bench+dip+exercise+demonstration"),
 
-    EPExercise("سكوات وزن الجسم","الرجلان","الفخذان والأرداف","2 × 8–10 تكرارات","60–90 ثانية","وزن الجسم","اجعل القدمين ثابتتين والركبتين في اتجاه أصابع القدم، وانزل بمدى مريح.","https://binarydecimal.com/tools/exercise-library/bodyweight-squat"),
-    EPExercise("اندفاع أمامي Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","خطوة مريحة مع ثبات الجذع، ويمكن الاستناد إلى حائط للتوازن.","https://binarydecimal.com/tools/exercise-library/lunge"),
-    EPExercise("صعود صندوق Step-Up","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60 ثانية","درجة منخفضة وثابتة","استخدم درجة منخفضة غير زلقة، واصعد وانزل ببطء.","https://binarydecimal.com/tools/exercise-library/step-up"),
-    EPExercise("جلوس الحائط Wall Sit","الرجلان","عضلات الفخذ الأمامية","2 × 15–20 ثانية","60 ثانية","حائط","لا تنزل أكثر من المدى المريح، وحافظ على الركبتين في اتجاه القدمين.","https://binarydecimal.com/tools/exercise-library/wall-sit"),
-    EPExercise("اندفاع خلفي Reverse Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","ارجع خطوة للخلف مع تحكم، واستخدم دعمًا خفيفًا إذا احتجت للتوازن.","https://binarydecimal.com/tools/exercise-library/reverse-lunge"),
+    EPExercise("سكوات وزن الجسم","الرجلان","الفخذان والأرداف","2 × 8–10 تكرارات","60–90 ثانية","وزن الجسم","اجعل القدمين ثابتتين والركبتين في اتجاه أصابع القدم، وانزل بمدى مريح.","https://m.youtube.com/results?search_query=bodyweight+squat+exercise+demonstration"),
+    EPExercise("اندفاع أمامي Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","خطوة مريحة مع ثبات الجذع، ويمكن الاستناد إلى حائط للتوازن.","https://m.youtube.com/results?search_query=lunge+exercise+demonstration"),
+    EPExercise("صعود صندوق Step-Up","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60 ثانية","درجة منخفضة وثابتة","استخدم درجة منخفضة غير زلقة، واصعد وانزل ببطء.","https://m.youtube.com/results?search_query=step+up+exercise+demonstration"),
+    EPExercise("جلوس الحائط Wall Sit","الرجلان","عضلات الفخذ الأمامية","2 × 15–20 ثانية","60 ثانية","حائط","لا تنزل أكثر من المدى المريح، وحافظ على الركبتين في اتجاه القدمين.","https://m.youtube.com/results?search_query=wall+sit+exercise+demonstration"),
+    EPExercise("اندفاع خلفي Reverse Lunge","الرجلان","الفخذان والأرداف","1–2 × 6 لكل جانب","60–90 ثانية","وزن الجسم","ارجع خطوة للخلف مع تحكم، واستخدم دعمًا خفيفًا إذا احتجت للتوازن.","https://m.youtube.com/results?search_query=reverse+lunge+exercise+demonstration"),
 
-    EPExercise("جسر الحوض Glute Bridge","الأرداف والخلفية","الأرداف وأوتار الركبة","2 × 10 تكرارات","60 ثانية","وزن الجسم","ارفع الحوض دون المبالغة في تقويس أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/glute-bridge"),
-    EPExercise("جسر رجل واحدة","الأرداف والخلفية","الأرداف وثبات الحوض","1–2 × 6 لكل جانب","60 ثانية","وزن الجسم","ابدأ بالجسر العادي أولًا، ولا تستخدم النسخة الأحادية إلا إذا كانت الحركة مستقرة.","https://binarydecimal.com/tools/exercise-library/single-leg-glute-bridge"),
-    EPExercise("ركلة خلفية Donkey Kick","الأرداف والخلفية","عضلات الأرداف","1–2 × 8 لكل جانب","60 ثانية","وزن الجسم","حافظ على الظهر ثابتًا ولا ترفع الرجل أعلى من مدى الحوض المريح.","https://binarydecimal.com/tools/exercise-library/donkey-kick"),
-    EPExercise("فتح الورك جانبًا","الأرداف والخلفية","عضلات جانب الورك","1–2 × 10 لكل جانب","60 ثانية","وزن الجسم","ابقَ على جانبك وارفع الرجل ببطء دون تدوير الحوض للخلف.","https://binarydecimal.com/tools/exercise-library/side-lying-hip-abduction"),
-    EPExercise("ثني خلفية الفخذ Seated Leg Curl","الأرداف والخلفية","أوتار الركبة","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك واستخدم مقاومة خفيفة تحت إشراف مدرب.","https://binarydecimal.com/tools/exercise-library/seated-leg-curl"),
+    EPExercise("جسر الحوض Glute Bridge","الأرداف والخلفية","الأرداف وأوتار الركبة","2 × 10 تكرارات","60 ثانية","وزن الجسم","ارفع الحوض دون المبالغة في تقويس أسفل الظهر.","https://m.youtube.com/results?search_query=glute+bridge+exercise+demonstration"),
+    EPExercise("جسر رجل واحدة","الأرداف والخلفية","الأرداف وثبات الحوض","1–2 × 6 لكل جانب","60 ثانية","وزن الجسم","ابدأ بالجسر العادي أولًا، ولا تستخدم النسخة الأحادية إلا إذا كانت الحركة مستقرة.","https://m.youtube.com/results?search_query=single+leg+glute+bridge+exercise+demonstration"),
+    EPExercise("ركلة خلفية Donkey Kick","الأرداف والخلفية","عضلات الأرداف","1–2 × 8 لكل جانب","60 ثانية","وزن الجسم","حافظ على الظهر ثابتًا ولا ترفع الرجل أعلى من مدى الحوض المريح.","https://m.youtube.com/results?search_query=donkey+kick+exercise+demonstration"),
+    EPExercise("فتح الورك جانبًا","الأرداف والخلفية","عضلات جانب الورك","1–2 × 10 لكل جانب","60 ثانية","وزن الجسم","ابقَ على جانبك وارفع الرجل ببطء دون تدوير الحوض للخلف.","https://m.youtube.com/results?search_query=side+lying+hip+abduction+exercise+demonstration"),
+    EPExercise("ثني خلفية الفخذ Seated Leg Curl","الأرداف والخلفية","أوتار الركبة","1–2 × 10 تكرارات","60–90 ثانية","جهاز النادي","اضبط الجهاز على مقاسك واستخدم مقاومة خفيفة تحت إشراف مدرب.","https://m.youtube.com/results?search_query=seated+leg+curl+exercise+demonstration"),
 
-    EPExercise("بلانك Plank","البطن والجذع","عضلات الجذع العميقة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","حافظ على الجسم في خط واحد وتنفس طبيعيًا؛ لا تحبس النفس.","https://binarydecimal.com/tools/exercise-library/plank"),
-    EPExercise("بلانك جانبي Side Plank","البطن والجذع","عضلات الجانبين وثبات الحوض","1–2 × 10–15 ثانية لكل جانب","45–60 ثانية","وزن الجسم","يمكن ثني الركبتين لتسهيل الحركة، وحافظ على الرأس والجذع بمحاذاة واحدة.","https://binarydecimal.com/tools/exercise-library/side-plank"),
-    EPExercise("كرنش Crunch","البطن والجذع","عضلات البطن الأمامية","1–2 × 8–10 تكرارات","45–60 ثانية","وزن الجسم","ارفع الكتفين قليلًا دون سحب الرقبة باليدين.","https://binarydecimal.com/tools/exercise-library/crunch"),
-    EPExercise("ديد باج Dead Bug","البطن والجذع","ثبات الجذع","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","حرّك الذراع والرجل المتعاكسين ببطء مع ثبات أسفل الظهر.","https://binarydecimal.com/tools/exercise-library/dead-bug"),
-    EPExercise("بيرد دوج Bird Dog","البطن والجذع","الجذع وأسفل الظهر","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","مد الذراع والرجل المتعاكسين دون تدوير الحوض أو تقويس الظهر.","https://binarydecimal.com/tools/exercise-library/bird-dog"),
+    EPExercise("بلانك Plank","البطن والجذع","عضلات الجذع العميقة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","حافظ على الجسم في خط واحد وتنفس طبيعيًا؛ لا تحبس النفس.","https://m.youtube.com/results?search_query=plank+exercise+demonstration"),
+    EPExercise("بلانك جانبي Side Plank","البطن والجذع","عضلات الجانبين وثبات الحوض","1–2 × 10–15 ثانية لكل جانب","45–60 ثانية","وزن الجسم","يمكن ثني الركبتين لتسهيل الحركة، وحافظ على الرأس والجذع بمحاذاة واحدة.","https://m.youtube.com/results?search_query=side+plank+exercise+demonstration"),
+    EPExercise("كرنش Crunch","البطن والجذع","عضلات البطن الأمامية","1–2 × 8–10 تكرارات","45–60 ثانية","وزن الجسم","ارفع الكتفين قليلًا دون سحب الرقبة باليدين.","https://m.youtube.com/results?search_query=crunch+exercise+demonstration"),
+    EPExercise("ديد باج Dead Bug","البطن والجذع","ثبات الجذع","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","حرّك الذراع والرجل المتعاكسين ببطء مع ثبات أسفل الظهر.","https://m.youtube.com/results?search_query=dead+bug+exercise+demonstration"),
+    EPExercise("بيرد دوج Bird Dog","البطن والجذع","الجذع وأسفل الظهر","1–2 × 6 لكل جانب","45–60 ثانية","وزن الجسم","مد الذراع والرجل المتعاكسين دون تدوير الحوض أو تقويس الظهر.","https://m.youtube.com/results?search_query=bird+dog+exercise+demonstration"),
 
-    EPExercise("رفع الكعب Standing Calf Raise","السمانة والتحمل","عضلات السمانة","2 × 10–12 تكرارًا","45–60 ثانية","وزن الجسم وحائط للتوازن","ارفع الكعبين ببطء وانزل بتحكم مع الاستناد عند الحاجة.","https://binarydecimal.com/tools/exercise-library/standing-calf-raise"),
-    EPExercise("رفع كعب رجل واحدة","السمانة والتحمل","عضلات السمانة والتوازن","1–2 × 6 لكل جانب","60 ثانية","حائط للتوازن","ابدأ بالقدمين معًا ثم جرّب رجلًا واحدة فقط إذا كان التوازن جيدًا.","https://binarydecimal.com/tools/exercise-library/single-leg-calf-raise"),
-    EPExercise("رفع السمانة جالسًا","السمانة والتحمل","عضلات السمانة","1–2 × 10 تكرارات","45–60 ثانية","جهاز سمانة أو وزن خفيف بإشراف","حافظ على حركة الكاحل كاملة دون ارتداد سريع.","https://binarydecimal.com/tools/exercise-library/seated-calf-raise"),
-    EPExercise("فتح وغلق Jumping Jacks","السمانة والتحمل","السمانة واللياقة العامة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","نفّذ بإيقاع خفيف وعلى سطح غير زلق، واستبدله بالمشي إذا كان القفز غير مريح.","https://binarydecimal.com/tools/exercise-library/jumping-jack"),
-    EPExercise("رفع الركبتين High Knees","السمانة والتحمل","السمانة ومثنيات الورك","2 × 15 ثانية","45–60 ثانية","وزن الجسم","ابدأ ببطء كالمشي في المكان، ثم زد الإيقاع قليلًا دون إجهاد.","https://binarydecimal.com/tools/exercise-library/high-knees"),
+    EPExercise("رفع الكعب Standing Calf Raise","السمانة والتحمل","عضلات السمانة","2 × 10–12 تكرارًا","45–60 ثانية","وزن الجسم وحائط للتوازن","ارفع الكعبين ببطء وانزل بتحكم مع الاستناد عند الحاجة.","https://m.youtube.com/results?search_query=standing+calf+raise+exercise+demonstration"),
+    EPExercise("رفع كعب رجل واحدة","السمانة والتحمل","عضلات السمانة والتوازن","1–2 × 6 لكل جانب","60 ثانية","حائط للتوازن","ابدأ بالقدمين معًا ثم جرّب رجلًا واحدة فقط إذا كان التوازن جيدًا.","https://m.youtube.com/results?search_query=single+leg+calf+raise+exercise+demonstration"),
+    EPExercise("رفع السمانة جالسًا","السمانة والتحمل","عضلات السمانة","1–2 × 10 تكرارات","45–60 ثانية","جهاز سمانة أو وزن خفيف بإشراف","حافظ على حركة الكاحل كاملة دون ارتداد سريع.","https://m.youtube.com/results?search_query=seated+calf+raise+exercise+demonstration"),
+    EPExercise("فتح وغلق Jumping Jacks","السمانة والتحمل","السمانة واللياقة العامة","2 × 15–20 ثانية","45–60 ثانية","وزن الجسم","نفّذ بإيقاع خفيف وعلى سطح غير زلق، واستبدله بالمشي إذا كان القفز غير مريح.","https://m.youtube.com/results?search_query=jumping+jack+exercise+demonstration"),
+    EPExercise("رفع الركبتين High Knees","السمانة والتحمل","السمانة ومثنيات الورك","2 × 15 ثانية","45–60 ثانية","وزن الجسم","ابدأ ببطء كالمشي في المكان، ثم زد الإيقاع قليلًا دون إجهاد.","https://m.youtube.com/results?search_query=high+knees+exercise+demonstration"),
     EPExercise("ضغط على الحائط","الصدر","الصدر","اختيار واحد: 1–2 × 6–10 حسب الراحة","60–90 ثانية","حائط","ادفع الحائط ببطء مع إبقاء الجسم مستقيمًا.","https://www.youtube.com/results?search_query=%D8%B6%D8%BA%D8%B7%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B7%20%D8%A7%D9%84%D8%B5%D8%AF%D8%B1%20exercise%20demonstration"),
     EPExercise("ضغط على سطح مرتفع","الصدر","الصدر","اختيار واحد: 1–2 × 6–10 حسب الراحة","60–90 ثانية","طاولة ثابتة مرتفعة","اختر سطحًا ثابتًا وقلل الميل حسب الراحة.","https://www.youtube.com/results?search_query=%D8%B6%D8%BA%D8%B7%20%D8%B9%D9%84%D9%89%20%D8%B3%D8%B7%D8%AD%20%D9%85%D8%B1%D8%AA%D9%81%D8%B9%20%D8%A7%D9%84%D8%B5%D8%AF%D8%B1%20exercise%20demonstration"),
     EPExercise("ضغط على الركبتين","الصدر","الصدر","اختيار واحد: 1–2 × 6–10 حسب الراحة","60–90 ثانية","وزن الجسم","حافظ على خط مستقيم من الركبتين إلى الرأس.","https://www.youtube.com/results?search_query=%D8%B6%D8%BA%D8%B7%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%B1%D9%83%D8%A8%D8%AA%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%AF%D8%B1%20exercise%20demonstration"),
@@ -1250,12 +1250,13 @@ private fun EPTraining(language: String) {
     val context = LocalContext.current
     var group by rememberSaveable { mutableStateOf(EPTrainingGroups.first()) }
     var chosenName by rememberSaveable { mutableStateOf(EPExercises.first().name) }
-    val exercises = EPExercises.filter { it.group == group }
-    LaunchedEffect(group) { chosenName = exercises.firstOrNull()?.name.orEmpty() }
+    var exerciseSearch by rememberSaveable { mutableStateOf("") }
+    val exercises = EPExercises.filter { it.group == group && (exerciseSearch.isBlank() || it.name.contains(exerciseSearch, ignoreCase = true)) }
+    LaunchedEffect(group, exerciseSearch) { chosenName = exercises.firstOrNull()?.name.orEmpty() }
     val selected = exercises.firstOrNull { it.name == chosenName } ?: exercises.firstOrNull()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(epLocalized("مكتبة القوة والحركة", language), color=EPGold, fontSize=21.sp, fontWeight=FontWeight.Black)
-        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. كل تمرين له شرح أداء ورابط عرض مرئي مناسب، مع العضلات المستهدفة وطريقة التنفيذ.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
+        Text(epLocalized("اختار مجموعة عضلية، ثم تمرينًا محددًا. 20 خيارًا لكل مجموعة عضلية؛ ابحث عن الحركة وافتح فيديو توضيحيًا من داخل التطبيق.", language), color=EPMuted, fontSize=11.sp, lineHeight=18.sp)
         Card(Modifier.fillMaxWidth(), colors=CardDefaults.cardColors(containerColor=Color(0xFF0D211C)), shape=RoundedCornerShape(20.dp),
             border=androidx.compose.foundation.BorderStroke(1.dp,EPGreen.copy(alpha=.35f))) {
             Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -1270,6 +1271,15 @@ private fun EPTraining(language: String) {
                 if(row.size<3) repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+        OutlinedTextField(
+            value = exerciseSearch,
+            onValueChange = { exerciseSearch = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text("ابحث عن تمرين داخل هذه المجموعة…", color = EPMuted) },
+            leadingIcon = { Text("⌕", color = EPGold, fontSize = 21.sp) },
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = EPGreen, unfocusedBorderColor = Color(0xFF365148), focusedTextColor = EPText, unfocusedTextColor = EPText)
+        )
         Text("تمارين ${group}", color=EPGold, fontSize=16.sp, fontWeight=FontWeight.Black)
         exercises.forEach { ex ->
             Card(Modifier.fillMaxWidth().clickable { chosenName=ex.name },
@@ -1305,9 +1315,9 @@ private fun EPTraining(language: String) {
                             .putExtra("exercise_url",selected.demoUrl))
                     }, modifier=Modifier.fillMaxWidth(), colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1C5C48)),
                         shape=RoundedCornerShape(14.dp)) {
-                        Text(epLocalized("شاهد عرض الحركة ↗", language), color=EPText, fontWeight=FontWeight.Black)
+                        Text(epLocalized("شاهد فيديو توضيحي ↗", language), color=EPText, fontWeight=FontWeight.Black)
                     }
-                    Text(epLocalized("يفتح رابط العرض المرئي داخل التطبيق عند توفره، وقد يحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
+                    Text(epLocalized("يفتح نتائج فيديو تعليمية مرتبطة بالتمرين داخل التطبيق، ويحتاج اتصال إنترنت.", language), color=EPMuted, fontSize=9.sp, lineHeight=15.sp)
                 }
             }
         }
