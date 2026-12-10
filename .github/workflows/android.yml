@@ -87,6 +87,15 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Buddu_players_warm_up_for_Buluuli.webm" -o "$RUNNER_TEMP/warmup-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/warmup-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/warmup.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s006.ogv" -o "$RUNNER_TEMP/balance-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/balance-source.ogv" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/dynamic_balance.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/V%C3%8DDEO_PROYECTO_BLENDER_%28video-converter.com%29.webm" -o "$RUNNER_TEMP/hamstring-stretch-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/hamstring-stretch-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/hamstring_mobility.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Runners.webm" -o "$RUNNER_TEMP/runners-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/runners-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/graded_aerobic.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
