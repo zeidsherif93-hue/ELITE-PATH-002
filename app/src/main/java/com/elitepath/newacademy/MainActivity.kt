@@ -26,6 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -136,6 +140,7 @@ private val skills=listOf(
  Category("اللعب الجماعي والانتقالات",listOf(Lesson("بناء اللعب","توفير زوايا تمرير ودعم حامل الكرة","build_up"),Lesson("التحول الهجومي","استغلال المساحة بعد استعادة الكرة","attacking_transition"),Lesson("التحرك دون كرة","خلق زوايا ومساحات للزملاء","off_ball_movement"),Lesson("شكل الفريق","الحفاظ على المسافات بين الخطوط","team_shape"),Lesson("التواصل داخل الملعب","إشارات ومعلومات قصيرة وواضحة","communication")))
 )
 @Composable fun App(){
+ var splash by remember{mutableStateOf(true)}
  var screen by remember{mutableStateOf("home")}; var tab by remember{mutableStateOf("physical")}; var category by remember{mutableStateOf<Category?>(null)}; var lesson by remember{mutableStateOf<Lesson?>(null)}
  val context=LocalContext.current
  val view=LocalView.current
@@ -155,7 +160,7 @@ private val skills=listOf(
  var savedMessage by remember{mutableStateOf(false)}
  val bg=if(dark)Deep else Color(0xFFF4F0E6); val fg=if(dark)Cream else Color(0xFF10251C); val card=if(dark)Green else Color.White
  MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Gold,background=bg,surface=card) else lightColorScheme(primary=Green,background=bg,surface=card)){
- Scaffold(containerColor=bg,topBar={if(screen!="home") Row(Modifier.fillMaxWidth().background(Deep).padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text("‹",color=Gold,fontSize=30.sp,modifier=Modifier.clickable{playClick();when(screen){"detail"->screen="lessons";"lessons"->{screen="categories";category=null};else->screen="home"}});Spacer(Modifier.width(16.dp));Text(when(screen){"profile"->tr("ملف اللاعب",language);"settings"->tr("الإعدادات",language);"detail"->tr(lesson?.name?:"التفاصيل",language);else->if(tab=="physical")tr("التمارين البدنية",language) else tr("المهارات الكروية",language)},color=fg,fontWeight=FontWeight.Bold,fontSize=20.sp)} }){
+ if(splash){CinematicSplash{ splash=false }} else Scaffold(containerColor=bg,topBar={if(screen!="home") Row(Modifier.fillMaxWidth().background(Deep).padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text("‹",color=Gold,fontSize=30.sp,modifier=Modifier.clickable{playClick();when(screen){"detail"->screen="lessons";"lessons"->{screen="categories";category=null};else->screen="home"}});Spacer(Modifier.width(16.dp));Text(when(screen){"profile"->tr("ملف اللاعب",language);"settings"->tr("الإعدادات",language);"detail"->tr(lesson?.name?:"التفاصيل",language);else->if(tab=="physical")tr("التمارين البدنية",language) else tr("المهارات الكروية",language)},color=fg,fontWeight=FontWeight.Bold,fontSize=20.sp)} }){
  when(screen){
  "home"->Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark)Color(0xFF03120D) else Color(0xFFF7F0E1),if(dark)Color(0xFF123D2D) else Color(0xFFE8DDC4),bg))).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
  Text("ELITE PATH",color=Gold,fontSize=32.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp);Text("FOOTBALL PERFORMANCE ACADEMY",color=fg.copy(alpha=.7f),fontSize=10.sp,letterSpacing=2.sp);Spacer(Modifier.height(12.dp));Text(tr("طوّر أداءك. اصنع مستواك.",language),color=fg,fontSize=23.sp,fontWeight=FontWeight.Bold)
@@ -187,6 +192,29 @@ private val skills=listOf(
  }
  }
 }
+
+@Composable fun CinematicSplash(onFinished:()->Unit){
+ var visible by remember{mutableStateOf(false)}
+ LaunchedEffect(Unit){visible=true;delay(2400);onFinished()}
+ val alpha by animateFloatAsState(if(visible)1f else 0f,animationSpec=tween(1100),label="splashFade")
+ Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF020A08),Color(0xFF063526),Color(0xFF020A08)))),contentAlignment=Alignment.Center){
+  Box(Modifier.fillMaxSize().padding(horizontal=26.dp, vertical=20.dp).border(1.dp,Gold.copy(alpha=.35f),RoundedCornerShape(22.dp)))
+  Column(Modifier.fillMaxWidth().padding(30.dp).alpha(alpha),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+   Text("ELITE PATH",color=Gold,fontSize=34.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp)
+   Spacer(Modifier.height(8.dp))
+   Text("FOOTBALL PERFORMANCE ACADEMY",color=Cream.copy(alpha=.78f),fontSize=10.sp,letterSpacing=2.sp)
+   Spacer(Modifier.height(34.dp))
+   Box(Modifier.fillMaxWidth(.78f).height(180.dp).border(1.dp,Gold.copy(alpha=.55f),RoundedCornerShape(topStart=90.dp,topEnd=90.dp)).background(Brush.verticalGradient(listOf(Color(0xFF174C38),Color(0xFF071A13))),RoundedCornerShape(topStart=90.dp,topEnd=90.dp)),contentAlignment=Alignment.Center){
+    Icon(Icons.Filled.SportsSoccer,null,tint=Gold,modifier=Modifier.size(74.dp))
+   }
+   Spacer(Modifier.height(28.dp))
+   Text("YOUR GAME. YOUR JOURNEY.",color=Cream,fontSize=14.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
+   Spacer(Modifier.height(8.dp))
+   Text("TRAIN WITH PURPOSE",color=Gold.copy(alpha=.85f),fontSize=10.sp,letterSpacing=3.sp)
+  }
+ }
+}
+
 @Composable fun LocalLessonVideo(videoKey:String){
  val context=LocalContext.current
  var localFile by remember(videoKey){mutableStateOf<File?>(null)}
