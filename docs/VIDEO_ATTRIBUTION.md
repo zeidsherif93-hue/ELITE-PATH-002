@@ -201,3 +201,37 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 - Attribution notice: © beIN SPORTS Türkiye, CC BY 3.0. Source and license linked above. Changes made: transcoded and resized.
 
+
+## `videos/sprint_mechanics.mp4`
+
+- Lesson: Sprint phases and running mechanics
+- Original title: Was passiert bei einem Sprint.webm
+- Creator: Distribution Wissen SRF
+- Source: https://commons.wikimedia.org/wiki/File:Was_passiert_bei_einem_Sprint.webm
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Distribution Wissen SRF, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+
+## `videos/forward_lunge.mp4`
+
+- Lesson: Forward lunge demonstration
+- Original title: Forward lunge training.webm
+- Creator: Skhulile Mthiyane
+- Source: https://commons.wikimedia.org/wiki/File:Forward_lunge_training.webm
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Skhulile Mthiyane, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+
+## `videos/warmup.mp4`
+
+- Lesson: Football warm-up example
+- Original title: Buddu players warm up for Buluuli.webm
+- Creator: Samson Ssemakadde
+- Source: https://commons.wikimedia.org/wiki/File:Buddu_players_warm_up_for_Buluuli.webm
+- License: CC0 1.0 Universal Public Domain Dedication.
+- License URL: https://creativecommons.org/publicdomain/zero/1.0/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution: Attribution is not legally required under CC0; creator and source are recorded for provenance.
+
