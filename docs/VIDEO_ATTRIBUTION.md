@@ -270,3 +270,15 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 - Attribution notice: © Evworo, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
 
+
+## `videos/low_level_hops.mp4`
+
+- Lesson: Low-level jumping / rapidity movement example
+- Original title: Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s007.ogv
+- Creators: Leonardo Ricotti, Jacopo Rigosa, Alberto Niosi and Arianna Menciassi
+- Source: https://commons.wikimedia.org/wiki/File:Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s007.ogv
+- License: Creative Commons Attribution 2.5 Generic (CC BY 2.5).
+- License URL: https://creativecommons.org/licenses/by/2.5/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution notice: © Ricotti, Rigosa, Niosi and Menciassi, CC BY 2.5. Source and license linked above. Changes made: transcoded and resized.
+
