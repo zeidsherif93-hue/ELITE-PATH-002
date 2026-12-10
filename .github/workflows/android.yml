@@ -42,6 +42,24 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Footballers.webm" -o "$RUNNER_TEMP/footballers-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/footballers-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/off_ball_movement.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Scissors_soccer.theora.ogv" -o "$RUNNER_TEMP/scissors-dribble.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/scissors-dribble.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/step_over.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/FC_Utrecht_takes_a_Corner.ogv" -o "$RUNNER_TEMP/corner-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/corner-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/set_pieces.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Keller_saves_PK_attempt_by_Henry.ogv" -o "$RUNNER_TEMP/keeper-save-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/keeper-save-source.ogv" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/low_saves.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Men_kicking_footballs.webm" -o "$RUNNER_TEMP/kicking-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/kicking-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/shot_power.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Amateurfu%C3%9Fball_Torschuss_von_oben.webm" -o "$RUNNER_TEMP/overhead-shot-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/overhead-shot-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/finishing_angles.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Mawogola_football_team_players_training.webm" -o "$RUNNER_TEMP/mawogola-training-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/mawogola-training-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/build_up.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
