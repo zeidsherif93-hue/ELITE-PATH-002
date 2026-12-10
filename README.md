@@ -1,34 +1,8 @@
-# ELITE PATH
-
-**Project ID:** ELITE-PATH-001  
-**Product owner:** Repository owner  
-**Platform:** Android  
-**Purpose:** A personal football development academy.
-
-## Current milestone
-This repository starts with an Android application foundation, an Arabic right-to-left home screen, and a cloud APK build workflow.
-
-Planned academy modules:
-- Adaptive training planner that respects study time and recovery.
-- Tactical coach and Football IQ scenarios.
-- Interactive match decision simulator.
-- Position school for defensive, midfield, and attacking roles.
-- Skill challenges and structured assessments.
-- Player profile, development journal, and progress reports.
-- Learning library for football skills and tactics.
-
-The personal video analyzer is intentionally deferred.
-
-## Build an APK
-1. Open the Actions tab.
-2. Select Android APK.
-3. Run the workflow manually, or wait for a build after a push to main.
-4. Open a successful run and download the artifact named ELITE-PATH-debug-apk.
-
-The first milestone is a foundation, not the finished academy. Features will be implemented and tested incrementally.
-
-## Privacy
-This repository is public. Do not commit passwords, API keys, private contact details, or sensitive personal records. The app is intended to keep player data on the device unless a future feature explicitly requires a secure service.
-
-## Ownership
-ELITE PATH is the product concept and project of the repository owner, developed with AI assistance.
+# ELITE PATH — Independent Android rebuild
+A clean Android source tree, created independently of the previous app implementation.
+- Exactly three home tiles in order: Physical Training, Football Skills, Settings.
+- Profile fields: age, height, weight, multiple positions, preferred foot and training duration.
+- Dark emerald / gold visual identity.
+- Lesson catalog scaffold for physical development and football skills.
+- Real offline videos must be added as authorized local media files before the offline video requirement is complete. The current build explicitly marks missing local videos rather than substituting links or animations.
+- Growth assessment for minors must use age-appropriate growth charts and professional interpretation; no target body weight or height is prescribed by playing position.
