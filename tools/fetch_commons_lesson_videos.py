@@ -197,7 +197,7 @@ def main():
             combined=title+" "+description
             # Reject unrelated scientific, military, weapon, or other non-sport material.
             excluded=("military","soldier","infantry","gunnery","navy","saturn","eclipse",
-                      "pendulum","whisker","research article","quarterly report","spacecraft")
+                      "pendulum","whisker","research article","quarterly report","spacecraft","pone.","satellite-cell","myogenic","scientific","journal article")
             if any(word in combined for word in excluded):
                 return 0
             if row["module"] == "المهارات الكروية" and not any(
