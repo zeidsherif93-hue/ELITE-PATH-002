@@ -137,10 +137,10 @@ private val skills=listOf(
  var screen by remember{mutableStateOf("home")}; var tab by remember{mutableStateOf("physical")}; var category by remember{mutableStateOf<Category?>(null)}; var lesson by remember{mutableStateOf<Lesson?>(null)}
  val context=LocalContext.current
  val view=LocalView.current
- val playClick:()->Unit={if(sound)view.playSoundEffect(android.view.SoundEffectConstants.CLICK)}
  val prefs=remember{context.getSharedPreferences("elite_path_settings",android.content.Context.MODE_PRIVATE)}
  var dark by remember{mutableStateOf(prefs.getBoolean("dark",true))}
  var sound by remember{mutableStateOf(prefs.getBoolean("sound",true))}
+ val playClick:()->Unit={if(sound)view.playSoundEffect(android.view.SoundEffectConstants.CLICK)}
  var name by remember{mutableStateOf(prefs.getString("name","")?: "")}
  var age by remember{mutableStateOf(prefs.getString("age","")?: "")}
  var height by remember{mutableStateOf(prefs.getString("height","")?: "")}
