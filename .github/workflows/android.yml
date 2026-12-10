@@ -69,6 +69,9 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/But_de_Hoarau_vu_de_Boulogne_%28PSG_1-0_TFC%29.ogv" -o "$RUNNER_TEMP/goal-example-source.ogv"
           ffmpeg -y -i "$RUNNER_TEMP/goal-example-source.ogv" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/striker.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Elastico_soccer.theora.ogv" -o "$RUNNER_TEMP/elastico-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/elastico-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/elastico.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
