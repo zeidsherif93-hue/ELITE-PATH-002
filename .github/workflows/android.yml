@@ -31,6 +31,22 @@ jobs:
             -pix_fmt yuv420p -an -movflags +faststart \
             app/src/main/assets/videos/change_direction.mp4
 
+          curl -fL --retry 3 \
+            "https://upload.wikimedia.org/wikipedia/commons/3/34/Gomba_Lions_goal_keepers_training.webm" \
+            -o "$RUNNER_TEMP/goalkeeper-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/goalkeeper-source.webm" \
+            -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 27 \
+            -pix_fmt yuv420p -an -movflags +faststart \
+            app/src/main/assets/videos/goalkeeper.mp4
+
+          curl -fL --retry 3 \
+            "https://upload.wikimedia.org/wikipedia/commons/2/2f/Match_de_football_France-Allemagne_-_16_octobre_2018_-_Entra%C3%AEnement_fran%C3%A7ais_aux_tirs_%281%29.ogv" \
+            -o "$RUNNER_TEMP/shooting-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/shooting-source.ogv" \
+            -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 \
+            -pix_fmt yuv420p -an -movflags +faststart \
+            app/src/main/assets/videos/finishing_accuracy.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
