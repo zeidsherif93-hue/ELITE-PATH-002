@@ -282,3 +282,15 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 360p with audio removed.
 - Attribution notice: © Ricotti, Rigosa, Niosi and Menciassi, CC BY 2.5. Source and license linked above. Changes made: transcoded and resized.
 
+
+## `videos/bodyweight_squat.mp4`
+
+- Lesson: Basic squat movement demonstration
+- Original title: Squats Wikipedia.webm
+- Creator: CRiles23
+- Source: https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © CRiles23, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
