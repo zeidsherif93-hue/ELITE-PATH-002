@@ -96,6 +96,9 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Runners.webm" -o "$RUNNER_TEMP/runners-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/runners-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/graded_aerobic.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s007.ogv" -o "$RUNNER_TEMP/rapidity-test-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/rapidity-test-source.ogv" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/low_level_hops.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
