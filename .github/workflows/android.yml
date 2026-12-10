@@ -4,7 +4,7 @@ on:
   push:
     branches: [ elite-path-independent-rebuild ]
 concurrency:
-  group: elite-path-android-${{ github.ref }}
+  group: elite-path-android-video-completion-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
