@@ -40,7 +40,7 @@ jobs:
             app/src/main/assets/videos/goalkeeper.mp4
 
           curl -fL --retry 3 \
-            "https://upload.wikimedia.org/wikipedia/commons/2/2f/Match_de_football_France-Allemagne_-_16_octobre_2018_-_Entra%C3%AEnement_fran%C3%A7ais_aux_tirs_%281%29.ogv" \
+            "https://upload.wikimedia.org/wikipedia/commons/7/75/Match_de_football_France-Allemagne_-_16_octobre_2018_-_Entra%C3%AEnement_fran%C3%A7ais_aux_tirs_%281%29.ogv" \
             -o "$RUNNER_TEMP/shooting-source.ogv"
           ffmpeg -y -i "$RUNNER_TEMP/shooting-source.ogv" \
             -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 \
