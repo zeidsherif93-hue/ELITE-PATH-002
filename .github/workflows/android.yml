@@ -32,7 +32,6 @@ jobs:
 
       - name: Prepare persistent release signing key
         if: ${{ env.RELEASE_KEYSTORE_BASE64 != '' && env.RELEASE_STORE_PASSWORD != '' && env.RELEASE_KEY_PASSWORD != '' && env.RELEASE_KEY_ALIAS != '' }}
-        env:
         run: |
           KEYSTORE_PATH="$RUNNER_TEMP/elitepath-release.jks"
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
