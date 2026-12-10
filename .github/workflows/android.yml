@@ -27,6 +27,13 @@ jobs:
           fetch_commons() {
             url="$1"
             output="$2"
+            if [[ "$url" == *"/wiki/Special:FilePath/"* ]]; then
+              encoded_name="${url##*/}"
+              filename="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$encoded_name")"
+              hash="$(printf '%s' "$filename" | md5sum | cut -c1-2)"
+              encoded_name="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe="-_.!()"))' "$filename")"
+              url="https://upload.wikimedia.org/wikipedia/commons/${hash:0:1}/${hash}/${encoded_name}"
+            fi
             for attempt in 1 2 3 4; do
               if curl -A "$COMMONS_UA" -fL --connect-timeout 20 --max-time 120 "$url" -o "$output"; then
                 return 0
@@ -34,7 +41,7 @@ jobs:
               rm -f "$output"
               sleep $((attempt * 5))
             done
-            echo "::error::Could not download licensed Commons file after four attempts: $url"
+            echo "::error::Could not download licensed video after four attempts: $url"
             return 1
           }
           sleep 3
