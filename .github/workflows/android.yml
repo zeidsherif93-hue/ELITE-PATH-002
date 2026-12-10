@@ -18,6 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Download and package licensed agility lesson video
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          mkdir -p app/src/main/assets/videos
+          curl -fL --retry 3 \
+            "https://upload.wikimedia.org/wikipedia/commons/5/52/Young_Footballer_Performs_Illinois_Agility_Test_-_ATK_Grassroots_Development_Programme_-_Kolkata_2016-05-24_2962.ogv" \
+            -o "$RUNNER_TEMP/agility-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/agility-source.ogv" \
+            -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 \
+            -pix_fmt yuv420p -an -movflags +faststart \
+            app/src/main/assets/videos/change_direction.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
