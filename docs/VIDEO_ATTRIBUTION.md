@@ -134,3 +134,37 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 360p with audio removed.
 - Attribution: Attribution is not legally required under CC0; creator and source are recorded for provenance.
 
+
+## `videos/ball_control.mp4`
+
+- Lesson: Individual ball-control practice
+- Original title: Child playing soccer alone at Vesilahti, Finland.ogv
+- Creator: Marko Suvila
+- Source: https://commons.wikimedia.org/wiki/File:Child_playing_soccer_alone_at_Vesilahti%2C_Finland.ogv
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Marko Suvila, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+
+## `videos/defensive_positioning.mp4`
+
+- Lesson: Defensive line / positioning and offside context
+- Original title: Offside Rule – explained in two minutes.webm
+- Creator: Juergen Wild, Birgit Opitz and simpleshow foundation
+- Source: https://commons.wikimedia.org/wiki/File:Offside_Rule_%E2%80%93_explained_in_two_minutes.webm
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0), confirmed through the Commons VRT permission record.
+- License URL: https://creativecommons.org/licenses/by/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © simpleshow foundation, CC BY 3.0. Source and license linked above. Changes made: transcoded and resized.
+
+## `videos/striker.mp4`
+
+- Lesson: Striker / scoring example
+- Original title: But de Hoarau vu de Boulogne (PSG 1-0 TFC).ogv
+- Creator: PSGMAG.NET
+- Source: https://commons.wikimedia.org/wiki/File:But_de_Hoarau_vu_de_Boulogne_%28PSG_1-0_TFC%29.ogv
+- License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+- License URL: https://creativecommons.org/licenses/by/2.0/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution notice: © PSGMAG.NET, CC BY 2.0. Source and license linked above. Changes made: transcoded and resized.
+
