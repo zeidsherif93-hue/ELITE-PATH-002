@@ -72,6 +72,9 @@ jobs:
           fetch_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Buluuli_players_warm_up_for_Buddu_game.webm" "$RUNNER_TEMP/warmup-alt.webm" "app/src/main/assets/videos/warmup.mp4" 360 90
 
 
+      - name: Add verified CC0 bodyweight and mobility demonstrations
+        run: python3 tools/fetch_cc0_movement_videos.py
+
       - name: Discover and bundle additional licensed lesson videos
         run: python3 tools/fetch_commons_lesson_videos.py
 
