@@ -70,6 +70,9 @@ jobs:
           queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Buddu_players_warm_up_for_Buluuli.webm" "$RUNNER_TEMP/warmup.webm" "app/src/main/assets/videos/warmup.mp4" 360 90
           queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Runners.webm" "$RUNNER_TEMP/runners.webm" "app/src/main/assets/videos/graded_aerobic.mp4" 480 90
           queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Squats_Wikipedia.webm" "$RUNNER_TEMP/squat.webm" "app/src/main/assets/videos/bodyweight_squat.mp4" 480 90
+          queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Manchester_United_Practice_Session_at_Red_Bull_Arena.webm" "$RUNNER_TEMP/build-up-session.webm" "app/src/main/assets/videos/build_up.mp4" 480 90
+          queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Amateurfu%C3%9Fball_Torschuss_von_oben.webm" "$RUNNER_TEMP/finishing-angles.webm" "app/src/main/assets/videos/finishing_angles.mp4" 480 90
+          queue_convert "https://commons.wikimedia.org/wiki/Special:FilePath/Buluuli_players_warm_up_for_Buddu_game.webm" "$RUNNER_TEMP/warmup-alt.webm" "app/src/main/assets/videos/warmup.mp4" 360 90
 
           wait
 
