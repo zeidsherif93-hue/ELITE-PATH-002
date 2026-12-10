@@ -79,7 +79,7 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - License: Public domain; the creator explicitly released the work worldwide.
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 
-## `videos/set_pieces.mp4`
+## `videos/crossing.mp4`
 
 - Lesson: Set-piece / corner-kick example
 - Original title: FC Utrecht takes a Corner.ogv
@@ -114,14 +114,14 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 
 ## `videos/finishing_angles.mp4`
 
-- Lesson: Finishing / goal-scoring example from an overhead view
-- Original title: Amateurfußball Torschuss von oben.webm
-- Creator: Maximilian Schönherr
-- Source: https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm
+- Lesson: Goal-scoring / finishing example
+- Original title: Samsunspor-Gençlerbirliği maçı (08.10.22) ikinci gol.webm
+- Creator: 𐰇𐱅𐰚𐰤
+- Source: https://commons.wikimedia.org/wiki/File:Samsunspor-Gen%C3%A7lerbirli%C4%9Fi_ma%C3%A7%C4%B1_(08.10.22)_ikinci_gol.webm
 - License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
 - License URL: https://creativecommons.org/licenses/by-sa/4.0/
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
-- Attribution notice: © Maximilian Schönherr, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+- Attribution notice: © 𐰇𐱅𐰚𐰤, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
 
 ## `videos/build_up.mp4`
 
@@ -307,3 +307,14 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Note: This is a stop-motion/clay-animation passing demonstration, not live-action footage.
 - Attribution notice: © Bess Mendiola, CC BY-SA 2.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 2.0.
 
+
+## `videos/set_pieces.mp4`
+
+- Lesson: Free-kick / set-piece finishing example
+- Original title: Samsunspor-Pendikspor maçı (1.4.23) Zeki Yavru frikik golü.webm
+- Creator: 𐰇𐱅𐰚𐰤
+- Source: https://commons.wikimedia.org/wiki/File:Samsunspor-Pendikspor_ma%C3%A7%C4%B1_(1.4.23)_Zeki_Yavru_frikik_gol%C3%BC.webm
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © 𐰇𐱅𐰚𐰤, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
