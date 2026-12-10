@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Discover and bundle additional distinct, redistributable lesson videos from Wikimedia Commons."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from html import unescape
+from pathlib import Path
+import json, re, subprocess, sys, urllib.parse, urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "docs" / "VIDEO_ASSET_MANIFEST.md"
+ASSETS = ROOT / "app" / "src" / "main" / "assets" / "videos"
+ATTRIBUTION = ROOT / "docs" / "VIDEO_ATTRIBUTION_AUTO.md"
+API = "https://commons.wikimedia.org/w/api.php"
+UA = "ELITE-PATH-Android-VideoIndexer/1.0"
+MAX_SOURCE_BYTES = 80 * 1024 * 1024
+MAX_DURATION_SECONDS = 180
+
+TERMS = {
+ "sprint_speed":"football sprint speed running","acceleration":"football sprint acceleration",
+ "reaction_speed":"football goalkeeper reaction time","sprint_mechanics":"sprint running mechanics",
+ "first_step_acceleration":"sprint start acceleration","speed_braking":"running deceleration braking",
+ "aerobic_endurance":"running aerobic endurance","interval_endurance":"running interval training",
+ "active_recovery":"active recovery running","graded_aerobic":"running endurance",
+ "ball_interval":"football interval training","cooldown_breathing":"cool down breathing exercise",
+ "thigh_strength":"bodyweight squat exercise","calf_ankle":"calf raise ankle exercise",
+ "hip_strength":"hip mobility exercise","core_stability":"core stability plank exercise",
+ "upper_body":"bodyweight push up exercise","single_leg_strength":"single leg squat exercise",
+ "bodyweight_squat":"bodyweight squat demonstration","forward_lunge":"forward lunge exercise",
+ "calf_raise":"calf raise exercise","glute_bridge":"glute bridge exercise",
+ "change_direction":"football agility change direction","lateral_movement":"lateral shuffle exercise",
+ "deceleration":"running deceleration technique","dynamic_balance":"dynamic balance exercise",
+ "joint_stability":"knee stability exercise","single_leg_balance":"single leg balance exercise",
+ "landing_balance":"jump landing balance","jumping":"jumping technique exercise",
+ "landing_control":"safe landing mechanics","low_level_hops":"low hops exercise",
+ "hip_mobility":"hip mobility exercise","ankle_mobility":"ankle mobility exercise",
+ "dynamic_mobility":"dynamic warm up mobility","thoracic_mobility":"thoracic mobility exercise",
+ "hamstring_mobility":"hamstring stretch exercise","foot_coordination":"footwork coordination exercise",
+ "visual_motor":"visual reaction time exercise","rhythm_steps":"agility ladder footwork",
+ "ball_foot_coordination":"football footwork ball control","knee_control":"knee control exercise",
+ "hamstring_support":"hamstring strengthening exercise","pelvic_stability":"pelvic stability exercise",
+ "trunk_control":"trunk core stability exercise","posterior_chain_support":"posterior chain exercise",
+ "warmup":"football warm up drills","cooldown":"cool down stretching exercise",
+ "running_mechanics":"running technique sprint","football_stability":"football balance exercise",
+ "ball_control":"football ball control","first_touch":"football first touch",
+ "two_foot_reception":"football receiving both feet","turns":"football turning with ball",
+ "receiving_pressure":"football receiving under pressure","open_body_receive":"football open body receiving",
+ "shielding":"football shielding ball","weak_foot":"football weak foot control",
+ "double_touch":"football double touch dribble","step_over":"football step over dribble",
+ "body_feint":"football body feint dribble","elastico":"football elastico dribble",
+ "close_dribbling":"football close control dribbling","change_of_pace":"football change of pace dribble",
+ "attacking_1v1":"football attacking one versus one dribbling","escape_pressure":"football escape pressure dribbling",
+ "short_passing":"football short passing drill","long_passing":"football long passing",
+ "one_touch":"football one touch passing","through_ball":"football through ball passing",
+ "pressure_passing":"football passing under pressure","scanning":"football scanning awareness",
+ "switch_play":"football switch play","diagonal_pass":"football diagonal pass",
+ "vertical_pass":"football vertical passing","crossing":"football crossing drill",
+ "early_cross":"football early crossing","overlap":"football overlap fullback",
+ "underlap":"football underlap fullback","cutback_cross":"football cutback cross",
+ "finishing_accuracy":"football shooting accuracy","shot_power":"football shooting technique",
+ "finishing_angles":"football finishing goal scoring","one_touch_shot":"football one touch shot",
+ "weak_foot_shot":"football weak foot shooting","headed_finish":"football header finishing",
+ "rebound_finish":"football rebound finishing","set_pieces":"football corner free kick set piece",
+ "defending_1v1":"football defending one versus one","interceptions":"football interception defending",
+ "defensive_positioning":"football defensive positioning offside line","pressing":"football pressing drill",
+ "defensive_transition":"football defensive transition","tackling_control":"football tackling technique",
+ "man_marking":"football man marking","tracking_runs":"football tracking runs defending",
+ "counter_press":"football counter pressing","center_back":"football center back defending",
+ "fullback":"football fullback defending","number_six":"football defensive midfielder",
+ "number_eight":"football central midfielder","number_ten":"football attacking midfielder",
+ "wingers":"football winger movement","striker":"football striker movement finishing",
+ "goalkeeper":"football goalkeeper training","low_saves":"football goalkeeper low saves",
+ "high_saves":"football goalkeeper high saves","claim_crosses":"goalkeeper claiming crosses",
+ "keeper_distribution":"goalkeeper distribution football","aerial_timing":"football aerial duel timing",
+ "aerial_control":"football aerial ball control","build_up":"football build up play",
+ "attacking_transition":"football attacking transition counter attack",
+ "off_ball_movement":"football off ball movement","team_shape":"football team shape tactics",
+ "communication":"football team communication"
+}
+
+def clean(value):
+    value = re.sub(r"<[^>]+>", " ", unescape(str(value or "")))
+    return re.sub(r"\s+", " ", value).strip()
+
+def metadata(info, key):
+    return clean((info.get("extmetadata") or {}).get(key, {}).get("value", ""))
+
+def allowed(license_name):
+    lic = (license_name or "").lower()
+    if any(x in lic for x in ("noncommercial","non-commercial","no derivatives","cc by-nd","cc by-nc")):
+        return False
+    return any(x in lic for x in ("cc by","cc0","public domain","gnu free documentation license","gfdl"))
+
+def search(terms):
+    params = {"action":"query","generator":"search","gsrsearch":"filetype:video "+terms,
+              "gsrnamespace":"6","gsrlimit":"15","prop":"imageinfo",
+              "iiprop":"url|size|mime|extmetadata","format":"json","formatversion":"2"}
+    req = urllib.request.Request(API+"?"+urllib.parse.urlencode(params), headers={"User-Agent":UA})
+    with urllib.request.urlopen(req, timeout=35) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    found=[]
+    for page in payload.get("query",{}).get("pages",[]):
+        infos=page.get("imageinfo") or []
+        if not infos: continue
+        info=infos[0]
+        mime=(info.get("mime") or "").lower()
+        if not (mime.startswith("video/") or mime=="application/ogg"): continue
+        size=int(info.get("size") or 0)
+        if size>MAX_SOURCE_BYTES: continue
+        lic=metadata(info,"LicenseShortName")
+        if not allowed(lic) or not info.get("url"): continue
+        title=page.get("title","").removeprefix("File:")
+        page_url="https://commons.wikimedia.org/wiki/"+urllib.parse.quote("File:"+title.replace(" ","_"),safe=":/()'!,-_.")
+        found.append({"title":title,"url":info["url"],"page":page_url,"size":size,
+                      "description":metadata(info,"ImageDescription"),
+                      "artist":metadata(info,"Artist") or "Creator not listed",
+                      "license":lic,"license_url":metadata(info,"LicenseUrl") or page_url})
+    return found
+
+def download(url,path):
+    req=urllib.request.Request(url,headers={"User-Agent":UA})
+    total=0
+    with urllib.request.urlopen(req,timeout=90) as response, open(path,"wb") as out:
+        while True:
+            block=response.read(1024*1024)
+            if not block: break
+            total+=len(block)
+            if total>MAX_SOURCE_BYTES: raise ValueError("source too large")
+            out.write(block)
+
+def duration(path):
+    r=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
+        "-of","default=noprint_wrappers=1:nokey=1",str(path)],capture_output=True,text=True,check=True)
+    return float(r.stdout.strip())
+
+def rows():
+    rx=re.compile(r"^\|\s*\d+\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*`videos/([^`]+)\.mp4`\s*\|$")
+    out=[]
+    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        m=rx.match(line)
+        if m: out.append({"module":m.group(1).strip(),"category":m.group(2).strip(),
+                          "lesson":m.group(3).strip(),"key":m.group(4).strip()})
+    return out
+
+def main():
+    ASSETS.mkdir(parents=True,exist_ok=True)
+    lessons=rows()
+    missing=[r for r in lessons if not (ASSETS/(r["key"]+".mp4")).exists()]
+    used=set(p.stem.lower() for p in ASSETS.glob("*.mp4"))
+    print(f"Searching Commons for {len(missing)} missing lesson videos.")
+    def run_one(row):
+        terms=TERMS.get(row["key"],row["key"].replace("_"," "))
+        return row,search(terms)
+    found={}
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures=[executor.submit(run_one,row) for row in missing]
+        for future in as_completed(futures):
+            try:
+                row,candidates=future.result()
+                found[row["key"]]=candidates
+            except Exception as exc:
+                print("SEARCH WARNING:",exc,file=sys.stderr)
+    auto=ATTRIBUTION.read_text(encoding="utf-8") if ATTRIBUTION.exists() else "# Additional Wikimedia Commons video attributions\n"
+    added=0
+    source_temp=ROOT/".commons_video_source"
+    for row in missing:
+        key=row["key"]
+        target=ASSETS/(key+".mp4")
+        candidates=found.get(key,[])
+        terms=TERMS.get(key,key.replace("_"," ")).lower().split()
+        candidates.sort(key=lambda c: sum(3 for t in terms if t in c["title"].lower())+
+                        sum(1 for t in terms if t in c["description"].lower()),reverse=True)
+        for candidate in candidates:
+            if candidate["title"].lower() in used: continue
+            try:
+                print("TRY",key,candidate["title"])
+                download(candidate["url"],source_temp)
+                seconds=duration(source_temp)
+                if seconds<1 or seconds>MAX_DURATION_SECONDS: raise ValueError(f"duration {seconds:.1f}s out of range")
+                subprocess.run(["ffmpeg","-y","-i",str(source_temp),"-t",str(min(seconds,90)),
+                    "-vf","scale=-2:480","-c:v","libx264","-preset","veryfast","-crf","28",
+                    "-pix_fmt","yuv420p","-an","-movflags","+faststart",str(target)],
+                    check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+                if target.stat().st_size<1024: raise ValueError("converted video too small")
+                used.add(candidate["title"].lower())
+                auto+=(f"\n## videos/{key}.mp4\n\n- Lesson: {row['lesson']}\n"
+                       f"- Source file: {candidate['title']}\n- Creator: {candidate['artist']}\n"
+                       f"- Source: {candidate['page']}\n- License: {candidate['license']}\n"
+                       f"- License URL: {candidate['license_url']}\n"
+                       "- Changes: transcoded to H.264 MP4, resized to 480p, trimmed to at most 90 seconds, audio removed.\n")
+                added+=1
+                print("ADDED",key,candidate["title"])
+                break
+            except Exception as exc:
+                target.unlink(missing_ok=True)
+                print("SKIP",candidate["title"],exc,file=sys.stderr)
+            finally:
+                source_temp.unlink(missing_ok=True)
+    if added: ATTRIBUTION.write_text(auto,encoding="utf-8")
+    present=sum(1 for r in lessons if (ASSETS/(r["key"]+".mp4")).is_file())
+    print(f"Commons additions: {added}; bundled lesson MP4s: {present}/{len(lessons)}")
+
+if __name__=="__main__":
+    main()
