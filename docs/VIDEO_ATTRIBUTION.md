@@ -69,3 +69,68 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 - Attribution notice: © Evworo, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
 
+
+## `videos/step_over.mp4`
+
+- Lesson: Step-over / scissors dribble demonstration
+- Original title: Scissors soccer.theora.ogv
+- Creator: shiratama008
+- Source: https://commons.wikimedia.org/wiki/File:Scissors_soccer.theora.ogv
+- License: Public domain; the creator explicitly released the work worldwide.
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+
+## `videos/set_pieces.mp4`
+
+- Lesson: Set-piece / corner-kick example
+- Original title: FC Utrecht takes a Corner.ogv
+- Creator: Pel Laurens
+- Source: https://commons.wikimedia.org/wiki/File:FC_Utrecht_takes_a_Corner.ogv
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0); the Commons file page also records CC BY 1.0.
+- License URL: https://creativecommons.org/licenses/by/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Pel Laurens, CC BY 3.0. Source and license linked above. Changes made: transcoded and resized.
+
+## `videos/low_saves.mp4`
+
+- Lesson: Goalkeeper save / penalty reaction example
+- Original title: Keller saves PK attempt by Henry.ogv
+- Creator: Ted Kerwin
+- Source: https://commons.wikimedia.org/wiki/File:Keller_saves_PK_attempt_by_Henry.ogv
+- License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+- License URL: https://creativecommons.org/licenses/by/2.0/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution notice: © Ted Kerwin, CC BY 2.0. Source and license linked above. Changes made: transcoded and resized.
+
+## `videos/shot_power.mp4`
+
+- Lesson: Ball striking / kicking example
+- Original title: Men kicking footballs.webm
+- Creator: Learning, Teaching and Web Services, University of Edinburgh
+- Source: https://commons.wikimedia.org/wiki/File:Men_kicking_footballs.webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © University of Edinburgh, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
+## `videos/finishing_angles.mp4`
+
+- Lesson: Finishing / goal-scoring example from an overhead view
+- Original title: Amateurfußball Torschuss von oben.webm
+- Creator: Maximilian Schönherr
+- Source: https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Maximilian Schönherr, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+
+## `videos/build_up.mp4`
+
+- Lesson: Team training / build-up context
+- Original title: Mawogola football team players training.webm
+- Creator: Samson Ssemakadde
+- Source: https://commons.wikimedia.org/wiki/File:Mawogola_football_team_players_training.webm
+- License: CC0 1.0 Universal Public Domain Dedication.
+- License URL: https://creativecommons.org/publicdomain/zero/1.0/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution: Attribution is not legally required under CC0; creator and source are recorded for provenance.
+
