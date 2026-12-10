@@ -12,7 +12,7 @@ ATTRIBUTION = ROOT / "docs" / "VIDEO_ATTRIBUTION_AUTO.md"
 API = "https://commons.wikimedia.org/w/api.php"
 UA = "ELITE-PATH-Android-VideoIndexer/1.0"
 MAX_SOURCE_BYTES = 80 * 1024 * 1024
-MAX_DURATION_SECONDS = 180
+MAX_DURATION_SECONDS = 120
 SEARCH_LOCK = threading.Lock()
 LAST_SEARCH_AT = 0.0
 
@@ -20,29 +20,29 @@ TERMS = {
  "sprint_speed":"football sprint speed running","acceleration":"football sprint acceleration",
  "reaction_speed":"football goalkeeper reaction time","sprint_mechanics":"sprint running mechanics",
  "first_step_acceleration":"sprint start acceleration","speed_braking":"running deceleration braking",
- "aerobic_endurance":"running aerobic endurance","interval_endurance":"running interval training",
- "active_recovery":"active recovery running","graded_aerobic":"running endurance",
+ "aerobic_endurance":"running aerobic endurance","interval_endurance":"football soccer beep test endurance",
+ "active_recovery":"active recovery running","graded_aerobic":"aerobic running endurance exercise",
  "ball_interval":"football interval training","cooldown_breathing":"cool down breathing exercise",
  "thigh_strength":"bodyweight squat exercise","calf_ankle":"calf raise ankle exercise",
- "hip_strength":"hip mobility exercise","core_stability":"core stability plank exercise",
+ "hip_strength":"bodyweight hip strengthening exercise","core_stability":"core stability plank exercise",
  "upper_body":"bodyweight push up exercise","single_leg_strength":"single leg squat exercise",
  "bodyweight_squat":"bodyweight squat demonstration","forward_lunge":"forward lunge exercise",
  "calf_raise":"calf raise exercise","glute_bridge":"glute bridge exercise",
  "change_direction":"football agility change direction","lateral_movement":"lateral shuffle exercise",
- "deceleration":"running deceleration technique","dynamic_balance":"dynamic balance exercise",
+ "deceleration":"running deceleration technique","dynamic_balance":"single leg dynamic balance exercise",
  "joint_stability":"knee stability exercise","single_leg_balance":"single leg balance exercise",
  "landing_balance":"jump landing balance","jumping":"jumping technique exercise",
  "landing_control":"safe landing mechanics","low_level_hops":"low hops exercise",
  "hip_mobility":"hip mobility exercise","ankle_mobility":"ankle mobility exercise",
  "dynamic_mobility":"dynamic warm up mobility","thoracic_mobility":"thoracic mobility exercise",
  "hamstring_mobility":"hamstring stretch exercise","foot_coordination":"footwork coordination exercise",
- "visual_motor":"visual reaction time exercise","rhythm_steps":"agility ladder footwork",
+ "visual_motor":"football goalkeeper reaction drill","rhythm_steps":"agility ladder footwork",
  "ball_foot_coordination":"football footwork ball control","knee_control":"knee control exercise",
  "hamstring_support":"hamstring strengthening exercise","pelvic_stability":"pelvic stability exercise",
  "trunk_control":"trunk core stability exercise","posterior_chain_support":"posterior chain exercise",
  "warmup":"football warm up drills","cooldown":"cool down stretching exercise",
  "running_mechanics":"running technique sprint","football_stability":"football balance exercise",
- "ball_control":"football ball control","first_touch":"football first touch",
+ "ball_control":"football ball control","first_touch":"soccer first touch receiving ball",
  "two_foot_reception":"football receiving both feet","turns":"football turning with ball",
  "receiving_pressure":"football receiving under pressure","open_body_receive":"football open body receiving",
  "shielding":"football shielding ball","weak_foot":"football weak foot control",
@@ -57,12 +57,12 @@ TERMS = {
  "vertical_pass":"football vertical passing","crossing":"football crossing drill",
  "early_cross":"football early crossing","overlap":"football overlap fullback",
  "underlap":"football underlap fullback","cutback_cross":"football cutback cross",
- "finishing_accuracy":"football shooting accuracy","shot_power":"football shooting technique",
- "finishing_angles":"football finishing goal scoring","one_touch_shot":"football one touch shot",
+ "finishing_accuracy":"football soccer shooting practice target","shot_power":"soccer player kicking football ball striking",
+ "finishing_angles":"football finishing goal scoring","one_touch_shot":"soccer one touch finish goal",
  "weak_foot_shot":"football weak foot shooting","headed_finish":"football header finishing",
  "rebound_finish":"football rebound finishing","set_pieces":"football corner free kick set piece",
  "defending_1v1":"football defending one versus one","interceptions":"football interception defending",
- "defensive_positioning":"football defensive positioning offside line","pressing":"football pressing drill",
+ "defensive_positioning":"soccer defensive positioning drill","pressing":"football pressing drill",
  "defensive_transition":"football defensive transition","tackling_control":"football tackling technique",
  "man_marking":"football man marking","tracking_runs":"football tracking runs defending",
  "counter_press":"football counter pressing","center_back":"football center back defending",
@@ -72,9 +72,9 @@ TERMS = {
  "goalkeeper":"football goalkeeper training","low_saves":"football goalkeeper low saves",
  "high_saves":"football goalkeeper high saves","claim_crosses":"goalkeeper claiming crosses",
  "keeper_distribution":"goalkeeper distribution football","aerial_timing":"football aerial duel timing",
- "aerial_control":"football aerial ball control","build_up":"football build up play",
+ "aerial_control":"football aerial ball control","build_up":"football team passing build up play",
  "attacking_transition":"football attacking transition counter attack",
- "off_ball_movement":"football off ball movement","team_shape":"football team shape tactics",
+ "off_ball_movement":"football player off ball movement","team_shape":"football team shape tactics",
  "communication":"football team communication"
 }
 
@@ -101,7 +101,7 @@ def search(terms):
         try:
             global LAST_SEARCH_AT
             with SEARCH_LOCK:
-                wait = max(0.0, 1.1 - (time.monotonic() - LAST_SEARCH_AT))
+                wait = max(0.0, 3.2 - (time.monotonic() - LAST_SEARCH_AT))
                 if wait:
                     time.sleep(wait)
                 LAST_SEARCH_AT = time.monotonic()
@@ -194,11 +194,29 @@ def main():
         def relevance(candidate):
             title=candidate["title"].lower()
             description=candidate["description"].lower()
-            return (sum(3 for t in specific_terms if t in title) +
-                    sum(1 for t in specific_terms if t in description))
+            combined=title+" "+description
+            # Reject unrelated scientific, military, weapon, or other non-sport material.
+            excluded=("military","soldier","infantry","gunnery","navy","saturn","eclipse",
+                      "pendulum","whisker","research article","quarterly report","spacecraft")
+            if any(word in combined for word in excluded):
+                return 0
+            if row["module"] == "المهارات الكروية" and not any(
+                word in combined for word in ("football","soccer","goalkeeper","goal scoring")
+            ):
+                return 0
+            hits=sum(3 for t in specific_terms if t in title) + sum(
+                1 for t in specific_terms if t in description
+            )
+            if row["module"] == "التمارين البدنية":
+                movement_terms=("sprint","run","runner","endurance","lunge","squat","calf",
+                                "hip","mobility","balance","jump","hop","stretch","warm",
+                                "cooldown","push up","plank","agility","shuffle","dead bug")
+                if not any(term in title for term in movement_terms):
+                    return 0
+            return hits
         candidates.sort(key=relevance,reverse=True)
         for candidate in candidates:
-            if relevance(candidate) < 2:
+            if relevance(candidate) < 3:
                 continue
             if candidate["title"].lower() in used: continue
             try:
