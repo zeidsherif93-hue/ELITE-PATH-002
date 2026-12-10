@@ -102,6 +102,9 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Squats_Wikipedia.webm" -o "$RUNNER_TEMP/bodyweight-squat-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/bodyweight-squat-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/bodyweight_squat.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Pass_the_Ball.webm" -o "$RUNNER_TEMP/passing-animation-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/passing-animation-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/short_passing.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
