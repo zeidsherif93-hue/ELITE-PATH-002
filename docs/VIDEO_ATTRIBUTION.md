@@ -35,3 +35,37 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded from OGV to H.264 MP4, resized to 480p, and audio removed.
 - Attribution notice: © Like tears in rain, licensed under CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized for app playback. Adapted material is distributed under CC BY-SA 4.0.
 
+
+## `videos/high_saves.mp4`
+
+- Lesson: Goalkeeper high saves and reaction training
+- Original title: Train like a Real Madrid goalkeeper! - Courtois, Lunin & Altube.webm
+- Creator: Real Madrid
+- Source: https://commons.wikimedia.org/wiki/File:Train_like_a_Real_Madrid_goalkeeper%21_-_Courtois%2C_Lunin_%26_Altube.webm
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0), as recorded on the Commons file page.
+- License URL: https://creativecommons.org/licenses/by/3.0/
+- Changes: Excerpted to 35 seconds and transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Real Madrid, CC BY 3.0. Source and license linked above. Changes made: excerpted, resized and transcoded. No endorsement is implied.
+
+## `videos/team_shape.mp4`
+
+- Lesson: Team movement / team shape visual reference
+- Original title: Girls football training.webm
+- Creator: Evworo
+- Source: https://commons.wikimedia.org/wiki/File:Girls_football_training.webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Evworo, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
+## `videos/off_ball_movement.mp4`
+
+- Lesson: General football movement visual reference
+- Original title: Footballers.webm
+- Creator: Evworo
+- Source: https://commons.wikimedia.org/wiki/File:Footballers.webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Evworo, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
