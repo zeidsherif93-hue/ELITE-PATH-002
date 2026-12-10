@@ -21,6 +21,57 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+
+private fun tr(value:String, language:String):String {
+ val index=when { language.startsWith("English")->1; language.startsWith("Español")->2; language.startsWith("Français")->3; language.startsWith("中文")->4; language.startsWith("日本語")->5; else->0 }
+ val words=mapOf(
+ "طوّر أداءك. اصنع مستواك." to listOf("طوّر أداءك. اصنع مستواك.","Develop your game. Build your level.","Mejora tu juego. Construye tu nivel.","Améliore ton jeu. Développe ton niveau.","提升球技，突破自我。","プレーを磨き、自分を高めよう。"),
+ "التمارين البدنية" to listOf("التمارين البدنية","Physical Training","Entrenamiento físico","Préparation physique","体能训练","フィジカルトレーニング"),
+ "المهارات الكروية" to listOf("المهارات الكروية","Football Skills","Habilidades de fútbol","Gestes techniques","足球技术","サッカースキル"),
+ "الإعدادات" to listOf("الإعدادات","Settings","Ajustes","Paramètres","设置","設定"),
+ "ملف اللاعب" to listOf("ملف اللاعب","Player Profile","Perfil del jugador","Profil du joueur","球员资料","選手プロフィール"),
+ "ملف اللاعب وإعدادات التدريب" to listOf("ملف اللاعب وإعدادات التدريب","Player profile & training plan","Perfil y plan de entrenamiento","Profil et plan d'entraînement","球员资料与训练计划","選手プロフィールとトレーニング計画"),
+ "اللغة" to listOf("اللغة","Language","Idioma","Langue","语言","言語"),
+ "المظهر" to listOf("المظهر","Appearance","Apariencia","Apparence","外观","外観"),
+ "الوضع الداكن" to listOf("الوضع الداكن","Dark mode","Modo oscuro","Mode sombre","深色模式","ダークモード"),
+ "الأصوات داخل التطبيق" to listOf("الأصوات داخل التطبيق","App sounds","Sonidos de la aplicación","Sons de l’application","应用音效","アプリの効果音"),
+ "بيانات اللاعب" to listOf("بيانات اللاعب","Player details","Datos del jugador","Données du joueur","球员信息","選手情報"),
+ "الاسم" to listOf("الاسم","Name","Nombre","Nom","姓名","名前"),
+ "العمر بالسنوات" to listOf("العمر بالسنوات","Age (years)","Edad (años)","Âge (ans)","年龄（岁）","年齢（歳）"),
+ "الطول (سم)" to listOf("الطول (سم)","Height (cm)","Altura (cm)","Taille (cm)","身高（厘米）","身長（cm）"),
+ "الوزن (كجم)" to listOf("الوزن (كجم)","Weight (kg)","Peso (kg)","Poids (kg)","体重（公斤）","体重（kg）"),
+ "المراكز (اختيارات متعددة)" to listOf("المراكز (اختيارات متعددة)","Positions (select multiple)","Posiciones (varias)","Postes (plusieurs choix)","位置（可多选）","ポジション（複数選択）"),
+ "القدم المفضلة" to listOf("القدم المفضلة","Preferred foot","Pie preferido","Pied préféré","惯用脚","利き足"),
+ "مدة الخطة" to listOf("مدة الخطة","Plan duration","Duración del plan","Durée du programme","计划时长","プラン期間"),
+ "حفظ الملف" to listOf("حفظ الملف","Save profile","Guardar perfil","Enregistrer le profil","保存资料","プロフィールを保存"),
+ "تم حفظ بيانات اللاعب على هذا الجهاز." to listOf("تم حفظ بيانات اللاعب على هذا الجهاز.","Player details saved on this device.","Datos guardados en este dispositivo.","Données enregistrées sur cet appareil.","球员资料已保存在此设备。","選手情報をこの端末に保存しました。"),
+ "تقييم الطول والوزن" to listOf("تقييم الطول والوزن","Height and weight context","Contexto de altura y peso","Contexte taille et poids","身高体重参考","身長・体重について"),
+ "ابدأ بإحماء مناسب، وتدرّب تدريجياً، وتوقف عند الألم، واهتم بالراحة والتعافي." to listOf("ابدأ بإحماء مناسب، وتدرّب تدريجياً، وتوقف عند الألم، واهتم بالراحة والتعافي.","Warm up, progress gradually, stop if you feel pain, and prioritize recovery.","Calienta, progresa poco a poco, detente si sientes dolor y prioriza la recuperación.","Échauffe-toi, progresse graduellement, arrête en cas de douleur et privilégie la récupération.","先热身，循序渐进；如有疼痛请停止，并重视恢复。","ウォームアップを行い、段階的に練習し、痛みがあれば中止して回復を優先しましょう。"),
+ "السرعة والانطلاق" to listOf("السرعة والانطلاق","Speed & Acceleration","Velocidad y aceleración","Vitesse et accélération","速度与启动","スピードと加速"),
+ "التحمل واللياقة" to listOf("التحمل واللياقة","Endurance & Fitness","Resistencia y condición física","Endurance et condition physique","耐力与体能","持久力とフィットネス"),
+ "قوة الرجلين" to listOf("قوة الرجلين","Leg Strength","Fuerza de piernas","Force des jambes","腿部力量","脚の筋力"),
+ "القوة الوظيفية" to listOf("القوة الوظيفية","Functional Strength","Fuerza funcional","Force fonctionnelle","功能性力量","機能的筋力"),
+ "الرشاقة وتغيير الاتجاه" to listOf("الرشاقة وتغيير الاتجاه","Agility & Direction Changes","Agilidad y cambios de dirección","Agilité et changements de direction","敏捷与变向","敏捷性と方向転換"),
+ "التوازن والثبات" to listOf("التوازن والثبات","Balance & Stability","Equilibrio y estabilidad","Équilibre et stabilité","平衡与稳定","バランスと安定性"),
+ "القفز والهبوط" to listOf("القفز والهبوط","Jumping & Landing","Saltos y aterrizajes","Sauts et réceptions","跳跃与落地","ジャンプと着地"),
+ "المرونة والحركة" to listOf("المرونة والحركة","Mobility & Flexibility","Movilidad y flexibilidad","Mobilité et souplesse","灵活性与活动度","可動性と柔軟性"),
+ "التوافق العصبي العضلي" to listOf("التوافق العصبي العضلي","Neuromuscular Coordination","Coordinación neuromuscular","Coordination neuromusculaire","神经肌肉协调","神経筋協調"),
+ "عضلات الوقاية والدعم" to listOf("عضلات الوقاية والدعم","Injury Prevention & Support","Prevención de lesiones y soporte","Prévention des blessures et soutien","伤病预防与支撑","ケガ予防とサポート"),
+ "الاستعداد والتعافي" to listOf("الاستعداد والتعافي","Preparation & Recovery","Preparación y recuperación","Préparation et récupération","准备与恢复","準備とリカバリー"),
+ "القوة الخاصة بكرة القدم" to listOf("القوة الخاصة بكرة القدم","Football-Specific Strength","Fuerza específica para fútbol","Force spécifique au football","足球专项力量","サッカー特有の筋力"),
+ "التحكم بالكرة واللمسة الأولى" to listOf("التحكم بالكرة واللمسة الأولى","Ball Control & First Touch","Control del balón y primer toque","Contrôle du ballon et première touche","控球与第一脚触球","ボールコントロールとファーストタッチ"),
+ "المراوغة والخداع" to listOf("المراوغة والخداع","Dribbling & Feints","Regate y fintas","Dribbles et feintes","盘带与假动作","ドリブルとフェイント"),
+ "التمرير والرؤية" to listOf("التمرير والرؤية","Passing & Vision","Pase y visión","Passe et vision","传球与视野","パスと視野"),
+ "العرضيات واللعب الطرفي" to listOf("العرضيات واللعب الطرفي","Crossing & Wide Play","Centros y juego por bandas","Centres et jeu sur les côtés","传中与边路进攻","クロスとサイドプレー"),
+ "التسديد والإنهاء" to listOf("التسديد والإنهاء","Shooting & Finishing","Tiro y definición","Tir et finition","射门与终结","シュートとフィニッシュ"),
+ "الدفاع والتمركز" to listOf("الدفاع والتمركز","Defending & Positioning","Defensa y posicionamiento","Défense et placement","防守与站位","守備とポジショニング"),
+ "مهارات المراكز" to listOf("مهارات المراكز","Position-Specific Skills","Habilidades por posición","Compétences par poste","各位置专项技能","ポジション別スキル"),
+ "اللعب الهوائي" to listOf("اللعب الهوائي","Aerial Play","Juego aéreo","Jeu aérien","空中球处理","空中戦"),
+ "اللعب الجماعي والانتقالات" to listOf("اللعب الجماعي والانتقالات","Team Play & Transitions","Juego colectivo y transiciones","Jeu collectif et transitions","团队配合与攻防转换","チームプレーとトランジション")
+ )
+ return words[value]?.get(index) ?: value
+}
+
 private val Gold=Color(0xFFD6AE52); private val Deep=Color(0xFF041711); private val Green=Color(0xFF103B2D); private val Cream=Color(0xFFF2E8D0)
 class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{App()}}}
 data class Lesson(val name:String,val detail:String,val key:String)
@@ -73,31 +124,31 @@ private val skills=listOf(
  Scaffold(containerColor=bg,topBar={if(screen!="home") Row(Modifier.fillMaxWidth().background(Deep).padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text("‹",color=Gold,fontSize=30.sp,modifier=Modifier.clickable{playClick();when(screen){"detail"->screen="lessons";"lessons"->{screen="categories";category=null};else->screen="home"}});Spacer(Modifier.width(16.dp));Text(when(screen){"profile"->"ملف اللاعب";"settings"->"الإعدادات";"detail"->lesson?.name?:"التفاصيل";else->if(tab=="physical")"التمارين البدنية" else "المهارات الكروية"},color=fg,fontWeight=FontWeight.Bold,fontSize=20.sp)} }){
  when(screen){
  "home"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
- Text("ELITE PATH",color=Gold,fontSize=32.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp);Text("FOOTBALL PERFORMANCE ACADEMY",color=fg.copy(alpha=.7f),fontSize=10.sp,letterSpacing=2.sp);Spacer(Modifier.height(12.dp));Text("طوّر أداءك. اصنع مستواك.",color=fg,fontSize=23.sp,fontWeight=FontWeight.Bold)
+ Text("ELITE PATH",color=Gold,fontSize=32.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp);Text("FOOTBALL PERFORMANCE ACADEMY",color=fg.copy(alpha=.7f),fontSize=10.sp,letterSpacing=2.sp);Spacer(Modifier.height(12.dp));Text(tr("طوّر أداءك. اصنع مستواك.",language),color=fg,fontSize=23.sp,fontWeight=FontWeight.Bold)
  Tile("01","التمارين البدنية","سرعة • قوة وظيفية • تحمل • رشاقة",card,fg){playClick();tab="physical";screen="categories"}
  Tile("02","المهارات الكروية","تحكم • مراوغة • تمرير • دفاع • إنهاء",card,fg){playClick();tab="skills";screen="categories"}
  Tile("03","الإعدادات","اللغة • المظهر • ملف اللاعب",card,fg){playClick();screen="settings"}
 
  }
- "categories"->{val data=if(tab=="physical")physical else skills; LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){items(data){c->Card(onClick={playClick();category=c;screen="lessons"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically){Text(c.name,color=fg,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f));Icon(Icons.Filled.ChevronRight,null,tint=Gold)}}}}}
- "lessons"->{val c=category; if(c!=null)LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){item{Text(c.name,color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)};items(c.lessons){l->Card(onClick={playClick();lesson=l;screen="detail"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(l.name,color=fg,fontWeight=FontWeight.Bold);Text(l.detail,color=fg.copy(alpha=.65f),fontSize=12.sp)};Icon(Icons.Filled.PlayCircle,null,tint=Gold)}}}}}
- "detail"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text(lesson?.name?:"",color=Gold,fontSize=24.sp,fontWeight=FontWeight.Bold);Text(lesson?.detail?:"",color=fg);Card(colors=CardDefaults.cardColors(containerColor=Green)){Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally){Icon(Icons.Filled.VideoLibrary,null,tint=Gold,modifier=Modifier.size(44.dp));Text("فيديو التدريب المحلي غير مضاف بعد",color=Cream,fontWeight=FontWeight.Bold);Text("سيُعرض الفيديو الحقيقي هنا بعد إضافة ملفه المصرح به داخل التطبيق. لا يوجد رابط خارجي أو رسوم متحركة بديلة.",color=Cream.copy(alpha=.75f))}};Text("إرشاد مختصر",color=Gold,fontWeight=FontWeight.Bold);Text("ابدأ بإحماء مناسب، وتدرّب تدريجياً، وتوقف عند الألم، واهتم بالراحة والتعافي.",color=fg)}
+ "categories"->{val data=if(tab=="physical")physical else skills; LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){items(data){c->Card(onClick={playClick();category=c;screen="lessons"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically){Text(tr(c.name,language),color=fg,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f));Icon(Icons.Filled.ChevronRight,null,tint=Gold)}}}}}
+ "lessons"->{val c=category; if(c!=null)LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){item{Text(tr(c.name,language),color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)};items(c.lessons){l->Card(onClick={playClick();lesson=l;screen="detail"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(l.name,color=fg,fontWeight=FontWeight.Bold);Text(l.detail,color=fg.copy(alpha=.65f),fontSize=12.sp)};Icon(Icons.Filled.PlayCircle,null,tint=Gold)}}}}}
+ "detail"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text(tr(lesson?.name?:"",language),color=Gold,fontSize=24.sp,fontWeight=FontWeight.Bold);Text(tr(lesson?.detail?:"",language),color=fg);Card(colors=CardDefaults.cardColors(containerColor=Green)){Column(Modifier.fillMaxWidth().padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally){Icon(Icons.Filled.VideoLibrary,null,tint=Gold,modifier=Modifier.size(44.dp));Text("فيديو التدريب المحلي غير مضاف بعد",color=Cream,fontWeight=FontWeight.Bold);Text("سيُعرض الفيديو الحقيقي هنا بعد إضافة ملفه المصرح به داخل التطبيق. لا يوجد رابط خارجي أو رسوم متحركة بديلة.",color=Cream.copy(alpha=.75f))}};Text("إرشاد مختصر",color=Gold,fontWeight=FontWeight.Bold);Text(tr("ابدأ بإحماء مناسب، وتدرّب تدريجياً، وتوقف عند الألم، واهتم بالراحة والتعافي.",language),color=fg)}
  "profile"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
- Text("بيانات اللاعب",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold);Field("الاسم",name,{name=it});Field("العمر بالسنوات",age,{age=it},KeyboardType.Number)
- Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.weight(1f)){Field("الطول (سم)",height,{height=it},KeyboardType.Number)};Box(Modifier.weight(1f)){Field("الوزن (كجم)",weight,{weight=it},KeyboardType.Decimal)}}
- Text("المراكز (اختيارات متعددة)",color=fg,fontWeight=FontWeight.Bold);listOf("حارس مرمى","قلب دفاع","ظهير أيمن","ظهير أيسر","ارتكاز #6","وسط #8","صانع لعب #10","جناح أيمن","جناح أيسر","مهاجم").forEach{p->FilterChip(selected=p in positions,onClick={playClick();positions=if(p in positions)positions-p else positions+p},label={Text(p)})}
- Text("القدم المفضلة",color=fg);Row{listOf("اليمنى","اليسرى","كلتاهما").forEach{FilterChip(selected=foot==it,onClick={playClick();foot=it},label={Text(it)})}}
- Text("مدة الخطة",color=fg);listOf("شهران","3 أشهر","5 أشهر","6 أشهر","سنة","سنة ونصف","مدة مخصصة").forEach{FilterChip(selected=duration==it,onClick={playClick();duration=it},label={Text(it)})}
- Card(colors=CardDefaults.cardColors(containerColor=card)){Column(Modifier.padding(14.dp)){Text("تقييم الطول والوزن",color=Gold,fontWeight=FontWeight.Bold);Text("يجب تفسير القياسات حسب العمر ومسار النمو، وليس المركز وحده. لا يحدد التطبيق هدفاً لزيادة أو خفض الوزن أو زيادة الطول. تقييم النمو الدقيق يحتاج مختصاً ومخططات نمو مناسبة.",color=fg,fontSize=12.sp)}}
+ Text(tr("بيانات اللاعب",language),color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold);Field(tr("الاسم",language),name,{name=it});Field(tr("العمر بالسنوات",language),age,{age=it},KeyboardType.Number)
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.weight(1f)){Field(tr("الطول (سم)",language),height,{height=it},KeyboardType.Number)};Box(Modifier.weight(1f)){Field(tr("الوزن (كجم)",language),weight,{weight=it},KeyboardType.Decimal)}}
+ Text(tr("المراكز (اختيارات متعددة)",language),color=fg,fontWeight=FontWeight.Bold);listOf("حارس مرمى","قلب دفاع","ظهير أيمن","ظهير أيسر","ارتكاز #6","وسط #8","صانع لعب #10","جناح أيمن","جناح أيسر","مهاجم").forEach{p->FilterChip(selected=p in positions,onClick={playClick();positions=if(p in positions)positions-p else positions+p},label={Text(p)})}
+ Text(tr("القدم المفضلة",language),color=fg);Row{listOf("اليمنى","اليسرى","كلتاهما").forEach{FilterChip(selected=foot==it,onClick={playClick();foot=it},label={Text(it)})}}
+ Text(tr("مدة الخطة",language),color=fg);listOf("شهران","3 أشهر","5 أشهر","6 أشهر","سنة","سنة ونصف","مدة مخصصة").forEach{FilterChip(selected=duration==it,onClick={playClick();duration=it},label={Text(it)})}
+ Card(colors=CardDefaults.cardColors(containerColor=card)){Column(Modifier.padding(14.dp)){Text(tr("تقييم الطول والوزن",language),color=Gold,fontWeight=FontWeight.Bold);Text("يجب تفسير القياسات حسب العمر ومسار النمو، وليس المركز وحده. لا يحدد التطبيق هدفاً لزيادة أو خفض الوزن أو زيادة الطول. تقييم النمو الدقيق يحتاج مختصاً ومخططات نمو مناسبة.",color=fg,fontSize=12.sp)}}
  Button(onClick={
  playClick()
  prefs.edit().putString("name",name).putString("age",age).putString("height",height).putString("weight",weight).putStringSet("positions",positions).putString("foot",foot).putString("duration",duration).putString("customDuration",customDuration).apply()
  savedMessage=true
-},modifier=Modifier.fillMaxWidth()){Text("حفظ الملف")}
- if(savedMessage) Text("تم حفظ بيانات اللاعب على هذا الجهاز.",color=Gold,fontWeight=FontWeight.Bold)
+},modifier=Modifier.fillMaxWidth()){Text(tr("حفظ الملف",language))}
+ if(savedMessage) Text(tr("تم حفظ بيانات اللاعب على هذا الجهاز.",language),color=Gold,fontWeight=FontWeight.Bold)
  if(duration=="مدة مخصصة") Field("عدد الأشهر",customDuration,{customDuration=it},KeyboardType.Number)
  }
- "settings"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text("المظهر",color=Gold,fontSize=21.sp,fontWeight=FontWeight.Bold);Row(verticalAlignment=Alignment.CenterVertically){Text("الوضع الداكن",color=fg,modifier=Modifier.weight(1f));Switch(dark,{playClick();dark=it;prefs.edit().putBoolean("dark",it).apply()})};Row(verticalAlignment=Alignment.CenterVertically){Text("الأصوات داخل التطبيق",color=fg,modifier=Modifier.weight(1f));Switch(sound,{playClick();sound=it;prefs.edit().putBoolean("sound",it).apply()})};Button(onClick={playClick();screen="profile"},modifier=Modifier.fillMaxWidth()){Text("ملف اللاعب وإعدادات التدريب")};Text("اللغة",color=Gold,fontWeight=FontWeight.Bold);listOf("العربية 🇪🇬","English 🇬🇧","Español 🇪🇸","Français 🇫🇷","中文 🇨🇳","日本語 🇯🇵").forEach{FilterChip(selected=language==it,onClick={playClick();language=it;prefs.edit().putString("language",it).apply()},label={Text(it)})};Text("إصدار التطبيق 1.0.0",color=fg.copy(alpha=.7f));Text("تُحفظ الإعدادات وبيانات اللاعب على هذا الجهاز.",color=fg.copy(alpha=.65f),fontSize=12.sp)}
+ "settings"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text(tr("المظهر",language),color=Gold,fontSize=21.sp,fontWeight=FontWeight.Bold);Row(verticalAlignment=Alignment.CenterVertically){Text(tr("الوضع الداكن",language),color=fg,modifier=Modifier.weight(1f));Switch(dark,{playClick();dark=it;prefs.edit().putBoolean("dark",it).apply()})};Row(verticalAlignment=Alignment.CenterVertically){Text(tr("الأصوات داخل التطبيق",language),color=fg,modifier=Modifier.weight(1f));Switch(sound,{playClick();sound=it;prefs.edit().putBoolean("sound",it).apply()})};Button(onClick={playClick();screen="profile"},modifier=Modifier.fillMaxWidth()){Text(tr("ملف اللاعب وإعدادات التدريب",language))};Text(tr("اللغة",language),color=Gold,fontWeight=FontWeight.Bold);listOf("العربية 🇪🇬","English 🇬🇧","Español 🇪🇸","Français 🇫🇷","中文 🇨🇳","日本語 🇯🇵").forEach{FilterChip(selected=language==it,onClick={playClick();language=it;prefs.edit().putString("language",it).apply()},label={Text(it)})};Text("إصدار التطبيق 1.0.0",color=fg.copy(alpha=.7f));Text("تُحفظ الإعدادات وبيانات اللاعب على هذا الجهاز.",color=fg.copy(alpha=.65f),fontSize=12.sp)}
  }
  }
  }
