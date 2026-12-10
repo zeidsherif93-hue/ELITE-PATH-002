@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Audit offline lesson videos
+        run: python3 tools/verify_video_assets.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
