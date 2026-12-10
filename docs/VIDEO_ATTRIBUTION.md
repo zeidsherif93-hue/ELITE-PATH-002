@@ -294,3 +294,16 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 - Attribution notice: © CRiles23, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
 
+
+## `videos/short_passing.mp4`
+
+- Lesson: Short passing visual demonstration
+- Original title: Pass the Ball.webm
+- Creator: Bess Mendiola
+- Source: https://commons.wikimedia.org/wiki/File:Pass_the_Ball.webm
+- License: Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0).
+- License URL: https://creativecommons.org/licenses/by-sa/2.0/
+- Changes: Transcoded from WebM to H.264 MP4 at 360p with audio removed.
+- Note: This is a stop-motion/clay-animation passing demonstration, not live-action footage.
+- Attribution notice: © Bess Mendiola, CC BY-SA 2.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 2.0.
+
