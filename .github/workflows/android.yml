@@ -18,34 +18,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download and package licensed agility lesson video
+      - name: Download and package licensed football lesson videos
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           mkdir -p app/src/main/assets/videos
-          curl -fL --retry 3 \
-            "https://upload.wikimedia.org/wikipedia/commons/5/52/Young_Footballer_Performs_Illinois_Agility_Test_-_ATK_Grassroots_Development_Programme_-_Kolkata_2016-05-24_2962.ogv" \
-            -o "$RUNNER_TEMP/agility-source.ogv"
-          ffmpeg -y -i "$RUNNER_TEMP/agility-source.ogv" \
-            -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 \
-            -pix_fmt yuv420p -an -movflags +faststart \
-            app/src/main/assets/videos/change_direction.mp4
 
-          curl -fL --retry 3 \
-            "https://upload.wikimedia.org/wikipedia/commons/3/34/Gomba_Lions_goal_keepers_training.webm" \
-            -o "$RUNNER_TEMP/goalkeeper-source.webm"
-          ffmpeg -y -i "$RUNNER_TEMP/goalkeeper-source.webm" \
-            -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 27 \
-            -pix_fmt yuv420p -an -movflags +faststart \
-            app/src/main/assets/videos/goalkeeper.mp4
+          curl -fL --retry 3 "https://upload.wikimedia.org/wikipedia/commons/5/52/Young_Footballer_Performs_Illinois_Agility_Test_-_ATK_Grassroots_Development_Programme_-_Kolkata_2016-05-24_2962.ogv" -o "$RUNNER_TEMP/agility-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/agility-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/change_direction.mp4
 
-          curl -fL --retry 3 \
-            "https://upload.wikimedia.org/wikipedia/commons/7/75/Match_de_football_France-Allemagne_-_16_octobre_2018_-_Entra%C3%AEnement_fran%C3%A7ais_aux_tirs_%281%29.ogv" \
-            -o "$RUNNER_TEMP/shooting-source.ogv"
-          ffmpeg -y -i "$RUNNER_TEMP/shooting-source.ogv" \
-            -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 \
-            -pix_fmt yuv420p -an -movflags +faststart \
-            app/src/main/assets/videos/finishing_accuracy.mp4
+          curl -fL --retry 3 "https://upload.wikimedia.org/wikipedia/commons/3/34/Gomba_Lions_goal_keepers_training.webm" -o "$RUNNER_TEMP/goalkeeper-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/goalkeeper-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/goalkeeper.mp4
+
+          curl -fL --retry 3 "https://upload.wikimedia.org/wikipedia/commons/7/75/Match_de_football_France-Allemagne_-_16_octobre_2018_-_Entra%C3%AEnement_fran%C3%A7ais_aux_tirs_%281%29.ogv" -o "$RUNNER_TEMP/shooting-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/shooting-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/finishing_accuracy.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Train_like_a_Real_Madrid_goalkeeper%21_-_Courtois%2C_Lunin_%26_Altube.webm" -o "$RUNNER_TEMP/goalkeeper-saves-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/goalkeeper-saves-source.webm" -t 35 -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/high_saves.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Girls_football_training.webm" -o "$RUNNER_TEMP/girls-football-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/girls-football-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/team_shape.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Footballers.webm" -o "$RUNNER_TEMP/footballers-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/footballers-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/off_ball_movement.mp4
 
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
