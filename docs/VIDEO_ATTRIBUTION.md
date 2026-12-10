@@ -168,3 +168,13 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 360p with audio removed.
 - Attribution notice: © PSGMAG.NET, CC BY 2.0. Source and license linked above. Changes made: transcoded and resized.
 
+
+## `videos/elastico.mp4`
+
+- Lesson: Elastico dribble demonstration
+- Original title: Elastico soccer.theora.ogv
+- Creator: shiratama008
+- Source: https://commons.wikimedia.org/wiki/File:Elastico_soccer.theora.ogv
+- License: Public domain; the creator explicitly released the work worldwide.
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+
