@@ -144,7 +144,12 @@ def main():
     ASSETS.mkdir(parents=True,exist_ok=True)
     lessons=rows()
     missing=[r for r in lessons if not (ASSETS/(r["key"]+".mp4")).exists()]
-    used=set(p.stem.lower() for p in ASSETS.glob("*.mp4"))
+    used=set()
+    for attribution_file in (ROOT/"docs"/"VIDEO_ATTRIBUTION.md", ATTRIBUTION):
+        if attribution_file.exists():
+            for line in attribution_file.read_text(encoding="utf-8").splitlines():
+                if line.startswith("- Original title:") or line.startswith("- Source file:"):
+                    used.add(line.split(":",1)[1].strip().lower())
     print(f"Searching Commons for {len(missing)} missing lesson videos.")
     def run_one(row):
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
