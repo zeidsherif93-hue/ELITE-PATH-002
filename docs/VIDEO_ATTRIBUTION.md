@@ -114,25 +114,25 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 
 ## `videos/finishing_angles.mp4`
 
-- Lesson: Goal-scoring / finishing example
-- Original title: Samsunspor-Gençlerbirliği maçı (08.10.22) ikinci gol.webm
-- Creator: 𐰇𐱅𐰚𐰤
-- Source: https://commons.wikimedia.org/wiki/File:Samsunspor-Gen%C3%A7lerbirli%C4%9Fi_ma%C3%A7%C4%B1_(08.10.22)_ikinci_gol.webm
+- Lesson: Finishing angles / goal-scoring example
+- Original title: Amateurfußball Torschuss von oben.webm
+- Creator: Maximilian Schönherr
+- Source: https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm
 - License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
 - License URL: https://creativecommons.org/licenses/by-sa/4.0/
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
-- Attribution notice: © 𐰇𐱅𐰚𐰤, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+- Attribution notice: © Maximilian Schönherr, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
 
 ## `videos/build_up.mp4`
 
-- Lesson: Team training / build-up context
-- Original title: Mawogola football team players training.webm
-- Creator: Samson Ssemakadde
-- Source: https://commons.wikimedia.org/wiki/File:Mawogola_football_team_players_training.webm
-- License: CC0 1.0 Universal Public Domain Dedication.
-- License URL: https://creativecommons.org/publicdomain/zero/1.0/
-- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
-- Attribution: Attribution is not legally required under CC0; creator and source are recorded for provenance.
+- Lesson: Team practice / build-up context
+- Original title: Manchester United Practice Session at Red Bull Arena.webm
+- Creator: cbetancourt
+- Source: https://commons.wikimedia.org/wiki/File:Manchester_United_Practice_Session_at_Red_Bull_Arena.webm
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0).
+- License URL: https://creativecommons.org/licenses/by/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © cbetancourt, CC BY 3.0. Source and license linked above. Changes made: transcoded and resized.
 
 
 ## `videos/ball_control.mp4`
@@ -227,9 +227,9 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 ## `videos/warmup.mp4`
 
 - Lesson: Football warm-up example
-- Original title: Buddu players warm up for Buluuli.webm
+- Original title: Buluuli players warm up for Buddu game.webm
 - Creator: Samson Ssemakadde
-- Source: https://commons.wikimedia.org/wiki/File:Buddu_players_warm_up_for_Buluuli.webm
+- Source: https://commons.wikimedia.org/wiki/File:Buluuli_players_warm_up_for_Buddu_game.webm
 - License: CC0 1.0 Universal Public Domain Dedication.
 - License URL: https://creativecommons.org/publicdomain/zero/1.0/
 - Changes: Transcoded to H.264 MP4 at 360p with audio removed.
