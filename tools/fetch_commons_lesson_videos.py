@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html import unescape
 from pathlib import Path
-import json, re, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
+import json, re, subprocess, sys, time, threading, urllib.parse, urllib.request, urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs" / "VIDEO_ASSET_MANIFEST.md"
@@ -13,6 +13,8 @@ API = "https://commons.wikimedia.org/w/api.php"
 UA = "ELITE-PATH-Android-VideoIndexer/1.0"
 MAX_SOURCE_BYTES = 80 * 1024 * 1024
 MAX_DURATION_SECONDS = 180
+SEARCH_LOCK = threading.Lock()
+LAST_SEARCH_AT = 0.0
 
 TERMS = {
  "sprint_speed":"football sprint speed running","acceleration":"football sprint acceleration",
@@ -97,7 +99,12 @@ def search(terms):
     payload = None
     for attempt in range(4):
         try:
-            time.sleep(1.0)
+            global LAST_SEARCH_AT
+            with SEARCH_LOCK:
+                wait = max(0.0, 1.1 - (time.monotonic() - LAST_SEARCH_AT))
+                if wait:
+                    time.sleep(wait)
+                LAST_SEARCH_AT = time.monotonic()
             with urllib.request.urlopen(req, timeout=35) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             break
@@ -166,9 +173,10 @@ def main():
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
         return row,search(terms)
     found={}
-    with ThreadPoolExecutor(max_workers=1) as executor:
+    with ThreadPoolExecutor(max_workers=4) as executor:
         futures=[executor.submit(run_one,row) for row in missing]
-        for future in as_completed(futures):
+        for index, future in enumerate(as_completed(futures), 1):
+            print(f"SEARCHED {index}/{len(futures)} lesson queries", flush=True)
             try:
                 row,candidates=future.result()
                 found[row["key"]]=candidates
