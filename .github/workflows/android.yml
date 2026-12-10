@@ -78,6 +78,15 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Kald%C4%B1r%C4%B1m_scored_the_goal_for_a_3-3_draw_%28Be%C5%9Fikta%C5%9F-Fenerbah%C3%A7e_Derby_-_February_2019%29.webm" -o "$RUNNER_TEMP/kaldirim-goal-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/kaldirim-goal-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/one_touch_shot.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Was_passiert_bei_einem_Sprint.webm" -o "$RUNNER_TEMP/sprint-explainer-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/sprint-explainer-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/sprint_mechanics.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Forward_lunge_training.webm" -o "$RUNNER_TEMP/lunge-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/lunge-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/forward_lunge.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Buddu_players_warm_up_for_Buluuli.webm" -o "$RUNNER_TEMP/warmup-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/warmup-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/warmup.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
