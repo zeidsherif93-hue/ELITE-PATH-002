@@ -235,3 +235,38 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - Changes: Transcoded to H.264 MP4 at 360p with audio removed.
 - Attribution: Attribution is not legally required under CC0; creator and source are recorded for provenance.
 
+
+## `videos/dynamic_balance.mp4`
+
+- Lesson: Static and dynamic balance demonstration
+- Original title: Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s006.ogv
+- Creators: Leonardo Ricotti, Jacopo Rigosa, Alberto Niosi and Arianna Menciassi
+- Source: https://commons.wikimedia.org/wiki/File:Analysis-of-Balance-Rapidity-Force-and-Reaction-Times-of-Soccer-Players-at-Different-Levels-of-pone.0077264.s006.ogv
+- License: Creative Commons Attribution 2.5 Generic (CC BY 2.5).
+- License URL: https://creativecommons.org/licenses/by/2.5/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Attribution notice: © Ricotti, Rigosa, Niosi and Menciassi, CC BY 2.5. Source and license linked above. Changes made: transcoded and resized.
+
+## `videos/hamstring_mobility.mp4`
+
+- Lesson: Hamstring stretch demonstration
+- Original title: VÍDEO PROYECTO BLENDER (video-converter.com).webm
+- Creator: Aliciasesma; derivative work by nixor (2015)
+- Source: https://commons.wikimedia.org/wiki/File:V%C3%8DDEO_PROYECTO_BLENDER_(video-converter.com).webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 360p with audio removed.
+- Note: This is a short 3D movement demonstration, not live-action footage.
+- Attribution notice: © Aliciasesma / nixor, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
+## `videos/graded_aerobic.mp4`
+
+- Lesson: Running / aerobic endurance visual reference
+- Original title: Runners.webm
+- Creator: Evworo
+- Source: https://commons.wikimedia.org/wiki/File:Runners.webm
+- License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+- License URL: https://creativecommons.org/licenses/by-sa/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Evworo, CC BY-SA 3.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 3.0.
+
