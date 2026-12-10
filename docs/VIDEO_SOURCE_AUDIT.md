@@ -39,5 +39,5 @@ These sources have been checked for a redistribution license and mapped to disti
 | `goalkeeper.mp4` | Gomba Lions goal keepers training (8 seconds, 320×240) | Samson Ssemakadde | CC0 1.0 | Download/transcode step added; low native resolution noted. |
 | `finishing_accuracy.mp4` | France–Germany training: shooting practice (21 seconds, 1920×1080) | Like tears in rain | CC BY-SA 4.0 | Download/transcode step added; attribution and share-alike notice documented. |
 
-The current workflow packages these two sources plus the previously selected agility clip. The queued run is #264; its result must be checked before these assets are counted as bundled.
+The current workflow packages these two sources plus the previously selected agility clip. A later successful CI run completed the download/transcode step and verified 3 distinct MP4 files against the 117-key manifest; 114 remain missing. The current branch also includes an automated Commons discovery importer that searches each missing lesson for redistributable footage. Its output will only be counted after the CI audit reports the actual bundled total.
 
