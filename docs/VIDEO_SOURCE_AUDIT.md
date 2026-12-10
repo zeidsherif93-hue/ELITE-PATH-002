@@ -29,3 +29,15 @@ This file records candidate source footage only. A source is not counted as an i
 - Candidate source pages reviewed: 4.
 - MP4 assets currently bundled in the latest successful APK: 0.
 - Lessons with verified offline video playback: 0.
+
+## Added sources queued in the CI packaging pipeline
+
+These sources have been checked for a redistribution license and mapped to distinct lesson keys. They are **not counted as integrated** until the next Android Actions run completes download, transcode, audit, APK build, and offline playback verification.
+
+| Lesson key | Footage | Creator | License | Current pipeline status |
+|---|---|---|---|---|
+| `goalkeeper.mp4` | Gomba Lions goal keepers training (8 seconds, 320×240) | Samson Ssemakadde | CC0 1.0 | Download/transcode step added; low native resolution noted. |
+| `finishing_accuracy.mp4` | France–Germany training: shooting practice (21 seconds, 1920×1080) | Like tears in rain | CC BY-SA 4.0 | Download/transcode step added; attribution and share-alike notice documented. |
+
+The current workflow packages these two sources plus the previously selected agility clip. The queued run is #264; its result must be checked before these assets are counted as bundled.
+
