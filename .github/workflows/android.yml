@@ -23,6 +23,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           mkdir -p app/src/main/assets/videos
+          COMMONS_UA="ELITE-PATH educational Android app (GitHub Actions)"
+          fetch_commons() {
+            url="$1"
+            output="$2"
+            for attempt in 1 2 3 4; do
+              if curl -A "$COMMONS_UA" -fL --connect-timeout 20 --max-time 120 "$url" -o "$output"; then
+                return 0
+              fi
+              rm -f "$output"
+              sleep $((attempt * 5))
+            done
+            echo "::error::Could not download licensed Commons file after four attempts: $url"
+            return 1
+          }
           sleep 3
 
           curl -A "ELITE-PATH educational Android app (GitHub Actions)" -fL --retry 3 --retry-delay 4 --retry-max-time 90 --max-time 120 "https://upload.wikimedia.org/wikipedia/commons/5/52/Young_Footballer_Performs_Illinois_Agility_Test_-_ATK_Grassroots_Development_Programme_-_Kolkata_2016-05-24_2962.ogv" -o "$RUNNER_TEMP/agility-source.ogv"
