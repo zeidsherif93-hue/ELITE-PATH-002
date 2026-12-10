@@ -178,3 +178,26 @@ The Android CI downloads the source from Wikimedia Commons and transcodes it dur
 - License: Public domain; the creator explicitly released the work worldwide.
 - Changes: Transcoded to H.264 MP4 at 480p with audio removed.
 
+
+## `videos/rebound_finish.mp4`
+
+- Lesson: Penalty finishing example
+- Original title: Penalty Max-Alain Gradel (2018-04-21).ogv
+- Creator: Gaillac
+- Source: https://commons.wikimedia.org/wiki/File:Penalty_Max-Alain_Gradel_(2018-04-21).ogv
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © Gaillac, CC BY-SA 4.0. Source and license linked above. Changes made: transcoded and resized. Adapted material is distributed under CC BY-SA 4.0.
+
+## `videos/one_touch_shot.mp4`
+
+- Lesson: Goal-finishing example
+- Original title: Kaldırım scored the goal for a 3-3 draw (Beşiktaş-Fenerbahçe Derby - February 2019).webm
+- Creator: beIN SPORTS Türkiye
+- Source: https://commons.wikimedia.org/wiki/File:Kald%C4%B1r%C4%B1m_scored_the_goal_for_a_3-3_draw_(Be%C5%9Fikta%C5%9F-Fenerbah%C3%A7e_Derby_-_February_2019).webm
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0), as recorded on the Commons file page.
+- License URL: https://creativecommons.org/licenses/by/3.0/
+- Changes: Transcoded to H.264 MP4 at 480p with audio removed.
+- Attribution notice: © beIN SPORTS Türkiye, CC BY 3.0. Source and license linked above. Changes made: transcoded and resized.
+
