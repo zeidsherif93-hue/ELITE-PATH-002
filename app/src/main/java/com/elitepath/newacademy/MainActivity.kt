@@ -1,5 +1,6 @@
 package com.elitepath.newacademy
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
@@ -40,7 +41,20 @@ private val skills=listOf(
 )
 @Composable fun App(){
  var screen by remember{mutableStateOf("home")}; var tab by remember{mutableStateOf("physical")}; var category by remember{mutableStateOf<Category?>(null)}; var lesson by remember{mutableStateOf<Lesson?>(null)}
- var dark by remember{mutableStateOf(true)}; var name by remember{mutableStateOf("")}; var age by remember{mutableStateOf("")}; var height by remember{mutableStateOf("")}; var weight by remember{mutableStateOf("")}; var positions by remember{mutableStateOf(setOf<String>())}; var foot by remember{mutableStateOf("اليمنى")}; var duration by remember{mutableStateOf("5 أشهر")}; var language by remember{mutableStateOf("العربية 🇪🇬")}
+ val context=LocalContext.current
+ val prefs=remember{context.getSharedPreferences("elite_path_settings",android.content.Context.MODE_PRIVATE)}
+ var dark by remember{mutableStateOf(prefs.getBoolean("dark",true))}
+ var sound by remember{mutableStateOf(prefs.getBoolean("sound",true))}
+ var name by remember{mutableStateOf(prefs.getString("name","")?: "")}
+ var age by remember{mutableStateOf(prefs.getString("age","")?: "")}
+ var height by remember{mutableStateOf(prefs.getString("height","")?: "")}
+ var weight by remember{mutableStateOf(prefs.getString("weight","")?: "")}
+ var positions by remember{mutableStateOf(prefs.getStringSet("positions", emptySet())?.toSet()?: emptySet())}
+ var foot by remember{mutableStateOf(prefs.getString("foot","اليمنى")?: "اليمنى")}
+ var duration by remember{mutableStateOf(prefs.getString("duration","5 أشهر")?: "5 أشهر")}
+ var language by remember{mutableStateOf(prefs.getString("language","العربية 🇪🇬")?: "العربية 🇪🇬")}
+ var customDuration by remember{mutableStateOf(prefs.getString("customDuration","")?: "")}
+ var savedMessage by remember{mutableStateOf(false)}
  val bg=if(dark)Deep else Color(0xFFF4F0E6); val fg=if(dark)Cream else Color(0xFF10251C); val card=if(dark)Green else Color.White
  MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Gold,background=bg,surface=card) else lightColorScheme(primary=Green,background=bg,surface=card)){
  Scaffold(containerColor=bg,topBar={if(screen!="home") Row(Modifier.fillMaxWidth().background(Deep).padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text("‹",color=Gold,fontSize=30.sp,modifier=Modifier.clickable{when(screen){"detail"->screen="lessons";"lessons"->{screen="categories";category=null};else->screen="home"}});Spacer(Modifier.width(16.dp));Text(when(screen){"profile"->"ملف اللاعب";"settings"->"الإعدادات";"detail"->lesson?.name?:"التفاصيل";else->if(tab=="physical")"التمارين البدنية" else "المهارات الكروية"},color=fg,fontWeight=FontWeight.Bold,fontSize=20.sp)} }){
@@ -50,7 +64,7 @@ private val skills=listOf(
  Tile("01","التمارين البدنية","سرعة • قوة وظيفية • تحمل • رشاقة",card,fg){tab="physical";screen="categories"}
  Tile("02","المهارات الكروية","تحكم • مراوغة • تمرير • دفاع • إنهاء",card,fg){tab="skills";screen="categories"}
  Tile("03","الإعدادات","اللغة • المظهر • ملف اللاعب",card,fg){screen="settings"}
- OutlinedButton(onClick={screen="profile"},modifier=Modifier.fillMaxWidth()){Text("ملف اللاعب",color=Gold)}
+
  }
  "categories"->{val data=if(tab=="physical")physical else skills; LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){items(data){c->Card(onClick={category=c;screen="lessons"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically){Text(c.name,color=fg,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f));Icon(Icons.Filled.ChevronRight,null,tint=Gold)}}}}}
  "lessons"->{val c=category; if(c!=null)LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){item{Text(c.name,color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold)};items(c.lessons){l->Card(onClick={lesson=l;screen="detail"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(l.name,color=fg,fontWeight=FontWeight.Bold);Text(l.detail,color=fg.copy(alpha=.65f),fontSize=12.sp)};Icon(Icons.Filled.PlayCircle,null,tint=Gold)}}}}}
@@ -62,9 +76,14 @@ private val skills=listOf(
  Text("القدم المفضلة",color=fg);Row{listOf("اليمنى","اليسرى","كلتاهما").forEach{FilterChip(selected=foot==it,onClick={foot=it},label={Text(it)})}}
  Text("مدة الخطة",color=fg);listOf("شهران","3 أشهر","5 أشهر","6 أشهر","سنة","سنة ونصف","مدة مخصصة").forEach{FilterChip(selected=duration==it,onClick={duration=it},label={Text(it)})}
  Card(colors=CardDefaults.cardColors(containerColor=card)){Column(Modifier.padding(14.dp)){Text("تقييم الطول والوزن",color=Gold,fontWeight=FontWeight.Bold);Text("يجب تفسير القياسات حسب العمر ومسار النمو، وليس المركز وحده. لا يحدد التطبيق هدفاً لزيادة أو خفض الوزن أو زيادة الطول. تقييم النمو الدقيق يحتاج مختصاً ومخططات نمو مناسبة.",color=fg,fontSize=12.sp)}}
- Button(onClick={},modifier=Modifier.fillMaxWidth()){Text("حفظ الملف")}
+ Button(onClick={
+ prefs.edit().putString("name",name).putString("age",age).putString("height",height).putString("weight",weight).putStringSet("positions",positions).putString("foot",foot).putString("duration",duration).putString("customDuration",customDuration).apply()
+ savedMessage=true
+},modifier=Modifier.fillMaxWidth()){Text("حفظ الملف")}
+ if(savedMessage) Text("تم حفظ بيانات اللاعب على هذا الجهاز.",color=Gold,fontWeight=FontWeight.Bold)
+ if(duration=="مدة مخصصة") Field("عدد الأشهر",customDuration,{customDuration=it},KeyboardType.Number)
  }
- "settings"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text("المظهر",color=Gold,fontSize=21.sp,fontWeight=FontWeight.Bold);Row(verticalAlignment=Alignment.CenterVertically){Text("الوضع الداكن",color=fg,modifier=Modifier.weight(1f));Switch(dark,{dark=it})};Text("اللغة",color=Gold,fontWeight=FontWeight.Bold);listOf("العربية 🇪🇬","English 🇬🇧","Español 🇪🇸","Français 🇫🇷","中文 🇨🇳","日本語 🇯🇵").forEach{FilterChip(selected=language==it,onClick={language=it},label={Text(it)})};Text("إصدار التطبيق 1.0.0",color=fg.copy(alpha=.7f))}
+ "settings"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text("المظهر",color=Gold,fontSize=21.sp,fontWeight=FontWeight.Bold);Row(verticalAlignment=Alignment.CenterVertically){Text("الوضع الداكن",color=fg,modifier=Modifier.weight(1f));Switch(dark,{dark=it;prefs.edit().putBoolean("dark",it).apply()})};Row(verticalAlignment=Alignment.CenterVertically){Text("الأصوات داخل التطبيق",color=fg,modifier=Modifier.weight(1f));Switch(sound,{sound=it;prefs.edit().putBoolean("sound",it).apply()})};Button(onClick={screen="profile"},modifier=Modifier.fillMaxWidth()){Text("ملف اللاعب وإعدادات التدريب")};Text("اللغة",color=Gold,fontWeight=FontWeight.Bold);listOf("العربية 🇪🇬","English 🇬🇧","Español 🇪🇸","Français 🇫🇷","中文 🇨🇳","日本語 🇯🇵").forEach{FilterChip(selected=language==it,onClick={language=it;prefs.edit().putString("language",it).apply()},label={Text(it)})};Text("إصدار التطبيق 1.0.0",color=fg.copy(alpha=.7f));Text("تُحفظ الإعدادات وبيانات اللاعب على هذا الجهاز.",color=fg.copy(alpha=.65f),fontSize=12.sp)}
  }
  }
  }
