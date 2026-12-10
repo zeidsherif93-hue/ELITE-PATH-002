@@ -75,7 +75,7 @@ jobs:
           sleep 3
 
           fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/FC_Utrecht_takes_a_Corner.ogv" "$RUNNER_TEMP/corner-source.ogv"
-          ffmpeg -y -i "$RUNNER_TEMP/corner-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/set_pieces.mp4
+          ffmpeg -y -i "$RUNNER_TEMP/corner-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/crossing.mp4
           sleep 3
 
           fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/Keller_saves_PK_attempt_by_Henry.ogv" "$RUNNER_TEMP/keeper-save-source.ogv"
@@ -86,8 +86,11 @@ jobs:
           ffmpeg -y -i "$RUNNER_TEMP/kicking-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/shot_power.mp4
           sleep 3
 
-          fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/Amateurfu%C3%9Fball_Torschuss_von_oben.webm" "$RUNNER_TEMP/overhead-shot-source.webm"
-          ffmpeg -y -i "$RUNNER_TEMP/overhead-shot-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/finishing_angles.mp4
+          fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/Samsunspor-Gen%C3%A7lerbirli%C4%9Fi_ma%C3%A7%C4%B1_%2808.10.22%29_ikinci_gol.webm" "$RUNNER_TEMP/finishing-angle-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/finishing-angle-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/finishing_angles.mp4
+
+          fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/Samsunspor-Pendikspor_ma%C3%A7%C4%B1_%281.4.23%29_Zeki_Yavru_frikik_gol%C3%BC.webm" "$RUNNER_TEMP/free-kick-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/free-kick-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/set_pieces.mp4
           sleep 3
 
           fetch_commons "https://commons.wikimedia.org/wiki/Special:FilePath/Mawogola_football_team_players_training.webm" "$RUNNER_TEMP/mawogola-training-source.webm"
