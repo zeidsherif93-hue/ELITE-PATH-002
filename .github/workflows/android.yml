@@ -60,6 +60,15 @@ jobs:
           curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Mawogola_football_team_players_training.webm" -o "$RUNNER_TEMP/mawogola-training-source.webm"
           ffmpeg -y -i "$RUNNER_TEMP/mawogola-training-source.webm" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/build_up.mp4
 
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Child_playing_soccer_alone_at_Vesilahti%2C_Finland.ogv" -o "$RUNNER_TEMP/solo-football-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/solo-football-source.ogv" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/ball_control.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/Offside_Rule_%E2%80%93_explained_in_two_minutes.webm" -o "$RUNNER_TEMP/offside-source.webm"
+          ffmpeg -y -i "$RUNNER_TEMP/offside-source.webm" -vf "scale=-2:480" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/defensive_positioning.mp4
+
+          curl -fL --retry 3 "https://commons.wikimedia.org/wiki/Special:FilePath/But_de_Hoarau_vu_de_Boulogne_%28PSG_1-0_TFC%29.ogv" -o "$RUNNER_TEMP/goal-example-source.ogv"
+          ffmpeg -y -i "$RUNNER_TEMP/goal-example-source.ogv" -vf "scale=-2:360" -c:v libx264 -preset veryfast -crf 28 -pix_fmt yuv420p -an -movflags +faststart app/src/main/assets/videos/striker.mp4
+
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
 
