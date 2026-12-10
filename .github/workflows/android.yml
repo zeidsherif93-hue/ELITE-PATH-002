@@ -18,9 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Download and package distinct licensed football and exercise videos
         run: |
-          command -v ffmpeg >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          python -m pip install --user --upgrade imageio-ffmpeg
+          FFMPEG_BIN="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          sudo ln -sf "$FFMPEG_BIN" /usr/local/bin/ffmpeg
+          ffmpeg -version | head -n 2
           mkdir -p app/src/main/assets/videos
           UA="ELITE-PATH educational Android app (GitHub Actions)"
           fetch_convert() {
