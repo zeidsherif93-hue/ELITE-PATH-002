@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Audit distinct offline MP4 assets against docs/VIDEO_ASSET_MANIFEST.md.
 
-Missing lesson clips are reported but do not fail the Android build. A present
-asset with an invalid MP4 container signature, duplicate key, or malformed
-manifest entry does fail the audit.
+Every lesson must have its own valid local MP4. Missing clips, invalid MP4s,
+duplicate manifest paths, or malformed manifest entries fail the audit so an
+incomplete video library cannot be packaged as a finished APK.
 """
 from pathlib import Path
 import re
@@ -59,4 +59,9 @@ if invalid:
     print("Invalid assets:")
     for key, reason in invalid:
         print(f"  - {key}: {reason}")
+
+if missing or invalid:
+    print("ERROR: video library is incomplete; APK packaging is blocked.", file=sys.stderr)
     sys.exit(1)
+
+print("PASS: every lesson has a distinct, valid local MP4 asset.")
