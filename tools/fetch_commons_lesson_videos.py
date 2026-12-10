@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html import unescape
 from pathlib import Path
-import json, re, subprocess, sys, urllib.parse, urllib.request
+import json, re, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs" / "VIDEO_ASSET_MANIFEST.md"
@@ -94,8 +94,19 @@ def search(terms):
               "gsrnamespace":"6","gsrlimit":"15","prop":"imageinfo",
               "iiprop":"url|size|mime|extmetadata","format":"json","formatversion":"2"}
     req = urllib.request.Request(API+"?"+urllib.parse.urlencode(params), headers={"User-Agent":UA})
-    with urllib.request.urlopen(req, timeout=35) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    payload = None
+    for attempt in range(4):
+        try:
+            time.sleep(1.0)
+            with urllib.request.urlopen(req, timeout=35) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 503) or attempt == 3:
+                raise
+            time.sleep(8 * (attempt + 1))
+    if payload is None:
+        return []
     found=[]
     for page in payload.get("query",{}).get("pages",[]):
         infos=page.get("imageinfo") or []
@@ -155,7 +166,7 @@ def main():
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
         return row,search(terms)
     found={}
-    with ThreadPoolExecutor(max_workers=3) as executor:
+    with ThreadPoolExecutor(max_workers=1) as executor:
         futures=[executor.submit(run_one,row) for row in missing]
         for future in as_completed(futures):
             try:
@@ -171,9 +182,16 @@ def main():
         target=ASSETS/(key+".mp4")
         candidates=found.get(key,[])
         terms=TERMS.get(key,key.replace("_"," ")).lower().split()
-        candidates.sort(key=lambda c: sum(3 for t in terms if t in c["title"].lower())+
-                        sum(1 for t in terms if t in c["description"].lower()),reverse=True)
+        specific_terms=[t for t in terms if t not in {"football","soccer","exercise","training","drill","video"}]
+        def relevance(candidate):
+            title=candidate["title"].lower()
+            description=candidate["description"].lower()
+            return (sum(3 for t in specific_terms if t in title) +
+                    sum(1 for t in specific_terms if t in description))
+        candidates.sort(key=relevance,reverse=True)
         for candidate in candidates:
+            if relevance(candidate) < 2:
+                continue
             if candidate["title"].lower() in used: continue
             try:
                 print("TRY",key,candidate["title"])
