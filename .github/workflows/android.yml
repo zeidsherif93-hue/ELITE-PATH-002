@@ -1,4 +1,5 @@
 name: Android APK
+# Video discovery uses broad Commons and explicitly licensed Internet Archive pools.
 on:
   workflow_dispatch:
   push:
