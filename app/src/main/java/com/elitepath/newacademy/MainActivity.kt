@@ -34,12 +34,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
 
 
 private fun tr(value:String, language:String):String {
  val index=when { language.startsWith("English")->1; language.startsWith("Español")->2; language.startsWith("Français")->3; language.startsWith("中文")->4; language.startsWith("日本語")->5; else->0 }
  val words=mapOf(
  "طوّر أداءك. اصنع مستواك." to listOf("طوّر أداءك. اصنع مستواك.","Develop your game. Build your level.","Mejora tu juego. Construye tu nivel.","Améliore ton jeu. Développe ton niveau.","提升球技，突破自我。","プレーを磨き、自分を高めよう。"),
+ "أهلاً بك في قسم التمارين البدنية. ستجد تدريبات مصنفة، افتح أي تمرين لمشاهدة شرحه المرئي ومقطع التدريب الخاص به." to listOf("أهلاً بك في قسم التمارين البدنية. ستجد تدريبات مصنفة، افتح أي تمرين لمشاهدة شرحه المرئي ومقطع التدريب الخاص به.","Welcome to physical training. Choose a category, then open an exercise to view its visual guide and dedicated training clip.","Bienvenido al entrenamiento físico. Elige una categoría y abre un ejercicio para ver su guía visual y su vídeo.","Bienvenue dans la préparation physique. Choisis une catégorie puis un exercice pour voir son guide visuel et sa vidéo.","欢迎来到体能训练。选择类别并打开训练项目，查看视觉指导和专属训练视频。","フィジカルトレーニングへようこそ。カテゴリーから種目を選ぶと、視覚ガイドと専用動画を確認できます。"),
+ "أهلاً بك في قسم المهارات الكروية. اختر المهارة أو المركز، ثم افتح الدرس لمشاهدة الشرح المرئي والمقطع المرتبط به." to listOf("أهلاً بك في قسم المهارات الكروية. اختر المهارة أو المركز، ثم افتح الدرس لمشاهدة الشرح المرئي والمقطع المرتبط به.","Welcome to football skills. Choose a skill or position, then open a lesson for its visual explanation and related clip.","Bienvenido a las habilidades de fútbol. Elige una habilidad o posición y abre la lección para ver su explicación visual y su vídeo.","Bienvenue dans les compétences football. Choisis une compétence ou un poste, puis ouvre la leçon pour voir son explication visuelle et sa vidéo.","欢迎来到足球技术。选择技术或位置，然后打开课程查看视觉讲解和相关视频。","サッカースキルへようこそ。スキルまたはポジションを選び、レッスンを開いて視覚解説と関連動画を確認できます。"),
+ "أهلاً بك في الإعدادات. من هنا تغيّر اللغة والمظهر والصوت وتصل إلى ملف اللاعب وخطة التدريب." to listOf("أهلاً بك في الإعدادات. من هنا تغيّر اللغة والمظهر والصوت وتصل إلى ملف اللاعب وخطة التدريب.","Welcome to settings. Change language, appearance and sound, or open your player profile and training plan.","Bienvenido a los ajustes. Cambia el idioma, la apariencia y el sonido, o abre tu perfil y plan de entrenamiento.","Bienvenue dans les paramètres. Modifie la langue, l’apparence et le son, ou ouvre ton profil et ton programme.","欢迎来到设置。你可以更改语言、外观和音效，也可以打开球员资料和训练计划。","設定へようこそ。言語、外観、サウンドを変更したり、選手プロフィールやトレーニング計画を開いたりできます。"),
+ "حسنًا" to listOf("حسنًا","Got it","Entendido","Compris","知道了","了解")
+
  "التمارين البدنية" to listOf("التمارين البدنية","Physical Training","Entrenamiento físico","Préparation physique","体能训练","フィジカルトレーニング"),
  "المهارات الكروية" to listOf("المهارات الكروية","Football Skills","Habilidades de fútbol","Gestes techniques","足球技术","サッカースキル"),
  "الإعدادات" to listOf("الإعدادات","Settings","Ajustes","Paramètres","设置","設定"),
@@ -158,15 +164,17 @@ private val skills=listOf(
  var language by remember{mutableStateOf(prefs.getString("language","العربية 🇪🇬")?: "العربية 🇪🇬")}
  var customDuration by remember{mutableStateOf(prefs.getString("customDuration","")?: "")}
  var savedMessage by remember{mutableStateOf(false)}
+ var helperTitle by remember{mutableStateOf("ELITE PATH")}
+ var helperMessage by remember{mutableStateOf<String?>(null)}
  val bg=if(dark)Deep else Color(0xFFF4F0E6); val fg=if(dark)Cream else Color(0xFF10251C); val card=if(dark)Green else Color.White
  MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Gold,background=bg,surface=card) else lightColorScheme(primary=Green,background=bg,surface=card)){
  if(splash){CinematicSplash{ splash=false }} else Scaffold(containerColor=bg,topBar={if(screen!="home") Row(Modifier.fillMaxWidth().background(Deep).padding(14.dp),verticalAlignment=Alignment.CenterVertically){Text("‹",color=Gold,fontSize=30.sp,modifier=Modifier.clickable{playClick();when(screen){"detail"->screen="lessons";"lessons"->{screen="categories";category=null};else->screen="home"}});Spacer(Modifier.width(16.dp));Text(when(screen){"profile"->tr("ملف اللاعب",language);"settings"->tr("الإعدادات",language);"detail"->tr(lesson?.name?:"التفاصيل",language);else->if(tab=="physical")tr("التمارين البدنية",language) else tr("المهارات الكروية",language)},color=fg,fontWeight=FontWeight.Bold,fontSize=20.sp)} }){
  when(screen){
  "home"->Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(if(dark)Color(0xFF03120D) else Color(0xFFF7F0E1),if(dark)Color(0xFF123D2D) else Color(0xFFE8DDC4),bg))).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
  Text("ELITE PATH",color=Gold,fontSize=32.sp,fontWeight=FontWeight.Black,letterSpacing=3.sp);Text("FOOTBALL PERFORMANCE ACADEMY",color=fg.copy(alpha=.7f),fontSize=10.sp,letterSpacing=2.sp);Spacer(Modifier.height(12.dp));Text(tr("طوّر أداءك. اصنع مستواك.",language),color=fg,fontSize=23.sp,fontWeight=FontWeight.Bold)
- Tile("01",tr("التمارين البدنية",language),"سرعة • قوة وظيفية • تحمل • رشاقة",card,fg){playClick();tab="physical";screen="categories"}
- Tile("02",tr("المهارات الكروية",language),"تحكم • مراوغة • تمرير • دفاع • إنهاء",card,fg){playClick();tab="skills";screen="categories"}
- Tile("03",tr("الإعدادات",language),"اللغة • المظهر • ملف اللاعب",card,fg){playClick();screen="settings"}
+ Tile("01",tr("التمارين البدنية",language),"سرعة • قوة وظيفية • تحمل • رشاقة",card,fg){playClick();tab="physical";screen="categories";if(!prefs.getBoolean("seen_physical_helper",false)){helperTitle=tr("التمارين البدنية",language);helperMessage=tr("أهلاً بك في قسم التمارين البدنية. ستجد تدريبات مصنفة، افتح أي تمرين لمشاهدة شرحه المرئي ومقطع التدريب الخاص به.",language);prefs.edit().putBoolean("seen_physical_helper",true).apply()}}
+ Tile("02",tr("المهارات الكروية",language),"تحكم • مراوغة • تمرير • دفاع • إنهاء",card,fg){playClick();tab="skills";screen="categories";if(!prefs.getBoolean("seen_skills_helper",false)){helperTitle=tr("المهارات الكروية",language);helperMessage=tr("أهلاً بك في قسم المهارات الكروية. اختر المهارة أو المركز، ثم افتح الدرس لمشاهدة الشرح المرئي والمقطع المرتبط به.",language);prefs.edit().putBoolean("seen_skills_helper",true).apply()}}
+ Tile("03",tr("الإعدادات",language),"اللغة • المظهر • ملف اللاعب",card,fg){playClick();screen="settings";if(!prefs.getBoolean("seen_settings_helper",false)){helperTitle=tr("الإعدادات",language);helperMessage=tr("أهلاً بك في الإعدادات. من هنا تغيّر اللغة والمظهر والصوت وتصل إلى ملف اللاعب وخطة التدريب.",language);prefs.edit().putBoolean("seen_settings_helper",true).apply()}}
 
  }
  "categories"->{val data=if(tab=="physical")physical else skills; LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){items(data){c->Card(onClick={playClick();category=c;screen="lessons"},colors=CardDefaults.cardColors(containerColor=card)){Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically){Text(tr(c.name,language),color=fg,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f));Icon(Icons.Filled.ChevronRight,null,tint=Gold)}}}}}
@@ -189,10 +197,18 @@ private val skills=listOf(
  }
  "settings"->Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){Text(tr("المظهر",language),color=Gold,fontSize=21.sp,fontWeight=FontWeight.Bold);Row(verticalAlignment=Alignment.CenterVertically){Text(tr("الوضع الداكن",language),color=fg,modifier=Modifier.weight(1f));Switch(dark,{playClick();dark=it;prefs.edit().putBoolean("dark",it).apply()})};Row(verticalAlignment=Alignment.CenterVertically){Text(tr("الأصوات داخل التطبيق",language),color=fg,modifier=Modifier.weight(1f));Switch(sound,{playClick();sound=it;prefs.edit().putBoolean("sound",it).apply()})};Button(onClick={playClick();screen="profile"},modifier=Modifier.fillMaxWidth()){Text(tr("ملف اللاعب وإعدادات التدريب",language))};Text(tr("اللغة",language),color=Gold,fontWeight=FontWeight.Bold);listOf("العربية 🇪🇬","English 🇬🇧","Español 🇪🇸","Français 🇫🇷","中文 🇨🇳","日本語 🇯🇵").forEach{FilterChip(selected=language==it,onClick={playClick();language=it;prefs.edit().putString("language",it).apply()},label={Text(it)})};Text(tr("إصدار التطبيق 1.0.0",language),color=fg.copy(alpha=.7f));Text(tr("تُحفظ الإعدادات وبيانات اللاعب على هذا الجهاز.",language),color=fg.copy(alpha=.65f),fontSize=12.sp)}
  }
+ if(helperMessage!=null) AlertDialog(
+  onDismissRequest={helperMessage=null},
+  icon={Icon(Icons.Filled.SportsSoccer,null,tint=Gold,modifier=Modifier.size(30.dp))},
+  title={Text(helperTitle,color=Gold,fontWeight=FontWeight.Bold)},
+  text={Text(helperMessage ?: "",color=fg)},
+  confirmButton={TextButton(onClick={helperMessage=null}){Text(tr("حسنًا",language),color=Gold)}},
+  containerColor=card
+ )
  }
  }
 }
-
+ 
 @Composable fun CinematicSplash(onFinished:()->Unit){
  var visible by remember{mutableStateOf(false)}
  LaunchedEffect(Unit){visible=true;delay(2400);onFinished()}
@@ -205,7 +221,7 @@ private val skills=listOf(
    Text("FOOTBALL PERFORMANCE ACADEMY",color=Cream.copy(alpha=.78f),fontSize=10.sp,letterSpacing=2.sp)
    Spacer(Modifier.height(34.dp))
    Box(Modifier.fillMaxWidth(.78f).height(180.dp).border(1.dp,Gold.copy(alpha=.55f),RoundedCornerShape(topStart=90.dp,topEnd=90.dp)).background(Brush.verticalGradient(listOf(Color(0xFF174C38),Color(0xFF071A13))),RoundedCornerShape(topStart=90.dp,topEnd=90.dp)),contentAlignment=Alignment.Center){
-    Icon(Icons.Filled.SportsSoccer,null,tint=Gold,modifier=Modifier.size(74.dp))
+    Image(painter=painterResource(id=R.drawable.ic_elite_logo),contentDescription="ELITE PATH",modifier=Modifier.size(112.dp))
    }
    Spacer(Modifier.height(28.dp))
    Text("YOUR GAME. YOUR JOURNEY.",color=Cream,fontSize=14.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
