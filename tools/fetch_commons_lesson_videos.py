@@ -149,7 +149,7 @@ def archive_allowed(url):
 def archive_search(terms):
     """Fallback discovery from Internet Archive's public catalog, retaining only reusable licenses."""
     params = {
-        "q": "mediatype:movies AND (" + terms.replace('"', "") + ")",
+        "q": "mediatype:movies AND (" + " OR ".join(urllib.parse.quote(t) if False else t for t in terms.replace('"', "").split()) + ")",
         "fl[]": ["identifier", "title", "description", "licenseurl", "subject"],
         "rows": "12",
         "output": "json",
