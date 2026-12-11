@@ -147,17 +147,19 @@ def archive_allowed(url):
     )
 
 def archive_search(terms):
-    """Fallback discovery from Internet Archive's public catalog, retaining only reusable licenses."""
+    """Search Internet Archive once per broad subject and inspect actual item licenses."""
     params = {
-        "q": "mediatype:movies AND (" + " OR ".join(urllib.parse.quote(t) if False else t for t in terms.replace('"', "").split()) + ")",
+        "q": "mediatype:movies AND (" + terms + ") AND "
+             "(licenseurl:http*by* OR licenseurl:http*zero* OR licenseurl:http*publicdomain*)",
         "fl[]": ["identifier", "title", "description", "licenseurl", "subject"],
-        "rows": "12",
+        "rows": "30",
         "output": "json",
         "page": "1",
     }
-    query = urllib.parse.urlencode(params, doseq=True)
-    req = urllib.request.Request("https://archive.org/advancedsearch.php?" + query,
-                                 headers={"User-Agent": UA})
+    req = urllib.request.Request(
+        "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(params, doseq=True),
+        headers={"User-Agent": UA},
+    )
     try:
         with urllib.request.urlopen(req, timeout=40) as response:
             docs = json.loads(response.read().decode("utf-8")).get("response", {}).get("docs", [])
@@ -167,16 +169,18 @@ def archive_search(terms):
     results = []
     for doc in docs:
         identifier = doc.get("identifier", "")
-        lic = doc.get("licenseurl", "")
-        if not identifier or not archive_allowed(lic):
+        indexed_license = doc.get("licenseurl", "")
+        if not identifier or not archive_allowed(indexed_license):
             continue
         try:
-            req = urllib.request.Request("https://archive.org/metadata/" + urllib.parse.quote(identifier),
-                                         headers={"User-Agent": UA})
+            req = urllib.request.Request(
+                "https://archive.org/metadata/" + urllib.parse.quote(identifier),
+                headers={"User-Agent": UA},
+            )
             with urllib.request.urlopen(req, timeout=35) as response:
                 meta = json.loads(response.read().decode("utf-8"))
             md = meta.get("metadata", {})
-            actual_license = md.get("licenseurl") or lic
+            actual_license = md.get("licenseurl") or indexed_license
             if not archive_allowed(actual_license):
                 continue
             files = md.get("files") or meta.get("files") or []
@@ -190,7 +194,6 @@ def archive_search(terms):
                         video_files.append(item)
             if not video_files:
                 continue
-            # Prefer a reasonably sized MP4 derivative over a huge archival master.
             video_files.sort(key=lambda x: (int(x.get("size") or 0) > 45*1024*1024,
                                              int(x.get("size") or 0)))
             chosen = video_files[0]
@@ -214,6 +217,7 @@ def archive_search(terms):
             })
         except Exception as exc:
             print("ARCHIVE ITEM SKIP:", identifier, exc, flush=True)
+    print(f"ARCHIVE {terms}: {len(results)} redistributable MP4 candidates", flush=True)
     return results
 
 def download(url,path):
@@ -252,9 +256,25 @@ def main():
                 if line.startswith("- Original title:") or line.startswith("- Source file:"):
                     used.add(line.split(":",1)[1].strip().lower())
     print(f"Searching Commons for {len(missing)} missing lesson videos.")
+    # Build reusable discovery pools once instead of querying the archive 97 times.
+    # Commons search remains lesson-specific; the shared pools widen recall without
+    # relaxing the per-lesson relevance checks or reusing a source file.
+    broad_commons = []
+    for broad_query in ("football training", "soccer skills", "football match", "exercise demonstration"):
+        try:
+            broad_commons.extend(search(broad_query))
+        except Exception as exc:
+            print("BROAD COMMONS SEARCH WARNING:", broad_query, exc, flush=True)
+    broad_archive = []
+    for broad_query in ("football OR soccer OR sports", "exercise OR fitness OR running"):
+        broad_archive.extend(archive_search(broad_query))
+    archive_seen = set()
+    broad_archive = [x for x in broad_archive if not (x["title"].lower() in archive_seen or archive_seen.add(x["title"].lower()))]
+    broad_pool = broad_commons + broad_archive
+
     def run_one(row):
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
-        return row,search(terms) + archive_search(terms)
+        return row,search(terms) + broad_pool
     found={}
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures=[executor.submit(run_one,row) for row in missing]
