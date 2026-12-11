@@ -89,11 +89,11 @@ jobs:
       - name: Add verified CC0 bodyweight and mobility demonstrations
         run: python3 tools/fetch_cc0_movement_videos.py
 
-      - name: Generate original lesson-specific animations for any remaining lessons
-        run: python3 tools/generate_lesson_animations.py
-
-      - name: Discover and bundle additional licensed lesson videos
+      - name: Discover and bundle additional licensed lesson videos before visual fallbacks
         run: python3 tools/fetch_commons_lesson_videos.py
+
+      - name: Generate original lesson-specific animations only for lessons without suitable footage
+        run: python3 tools/generate_lesson_animations.py
 
       - name: Audit offline lesson videos
         run: python3 tools/verify_video_assets.py
