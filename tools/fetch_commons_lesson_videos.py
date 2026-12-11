@@ -220,16 +220,49 @@ def archive_search(terms):
     print(f"ARCHIVE {terms}: {len(results)} redistributable MP4 candidates", flush=True)
     return results
 
+DOWNLOAD_LOCK = threading.Lock()
+LAST_DOWNLOAD_AT = 0.0
+
 def download(url,path):
-    req=urllib.request.Request(url,headers={"User-Agent":UA})
-    total=0
-    with urllib.request.urlopen(req,timeout=90) as response, open(path,"wb") as out:
-        while True:
-            block=response.read(1024*1024)
-            if not block: break
-            total+=len(block)
-            if total>MAX_SOURCE_BYTES: raise ValueError("source too large")
-            out.write(block)
+    """Fetch one licensed source politely, retrying transient Wikimedia throttling."""
+    global LAST_DOWNLOAD_AT
+    last_error = None
+    for attempt in range(4):
+        try:
+            with DOWNLOAD_LOCK:
+                wait = max(0.0, 12.0 - (time.monotonic() - LAST_DOWNLOAD_AT))
+                if wait:
+                    time.sleep(wait)
+                LAST_DOWNLOAD_AT = time.monotonic()
+            req=urllib.request.Request(url,headers={"User-Agent":UA})
+            total=0
+            with urllib.request.urlopen(req,timeout=90) as response, open(path,"wb") as out:
+                while True:
+                    block=response.read(1024*1024)
+                    if not block: break
+                    total+=len(block)
+                    if total>MAX_SOURCE_BYTES: raise ValueError("source too large")
+                    out.write(block)
+            return
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            path.unlink(missing_ok=True)
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(90, max(20, int(retry_after))) if retry_after else (20, 40, 70)[attempt]
+            except ValueError:
+                delay = (20, 40, 70)[attempt]
+            print(f"DOWNLOAD THROTTLED ({exc.code}); retrying in {delay}s", flush=True)
+            time.sleep(delay)
+        except Exception as exc:
+            last_error = exc
+            path.unlink(missing_ok=True)
+            if attempt == 3:
+                raise
+            time.sleep((8, 16, 24)[attempt])
+    raise last_error
 
 def duration(path):
     r=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
