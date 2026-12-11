@@ -1,5 +1,6 @@
 name: Android APK
 # Video discovery uses broad Commons and explicitly licensed Internet Archive pools.
+# Download retry/backoff now handles temporary Wikimedia throttling.
 on:
   workflow_dispatch:
   push:
