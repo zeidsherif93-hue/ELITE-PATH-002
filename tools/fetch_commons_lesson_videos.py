@@ -93,7 +93,7 @@ def allowed(license_name):
 
 def search(terms):
     params = {"action":"query","generator":"search","gsrsearch":"filetype:video "+terms,
-              "gsrnamespace":"6","gsrlimit":"15","prop":"imageinfo",
+              "gsrnamespace":"6","gsrlimit":"30","prop":"imageinfo",
               "iiprop":"url|size|mime|extmetadata","format":"json","formatversion":"2"}
     req = urllib.request.Request(API+"?"+urllib.parse.urlencode(params), headers={"User-Agent":UA})
     payload = None
@@ -215,8 +215,9 @@ def main():
                     return 0
             return hits
         candidates.sort(key=relevance,reverse=True)
+        print(f"CANDIDATES {key}: {sum(1 for item in candidates if relevance(item) >= 1)} relevant metadata matches", flush=True)
         for candidate in candidates:
-            if relevance(candidate) < 3:
+            if relevance(candidate) < 1:
                 continue
             if candidate["title"].lower() in used: continue
             try:
