@@ -24,10 +24,10 @@ jobs:
 
       - name: Download and package distinct licensed football and exercise videos
         run: |
-          python -m pip install --user --upgrade imageio-ffmpeg
-          FFMPEG_BIN="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
-          sudo ln -sf "$FFMPEG_BIN" /usr/local/bin/ffmpeg
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           ffmpeg -version | head -n 2
+          ffprobe -version | head -n 2
           mkdir -p app/src/main/assets/videos
           UA="ELITE-PATH educational Android app (GitHub Actions)"
           fetch_convert() {
