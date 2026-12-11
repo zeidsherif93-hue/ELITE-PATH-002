@@ -133,6 +133,89 @@ def search(terms):
                       "license":lic,"license_url":metadata(info,"LicenseUrl") or page_url})
     return found
 
+
+def archive_allowed(url):
+    value = (url or "").lower()
+    if any(x in value for x in ("by-nc", "by-nd", "noncommercial", "no-derivatives")):
+        return False
+    return (
+        "creativecommons.org/licenses/by/" in value
+        or "creativecommons.org/licenses/by-sa/" in value
+        or "creativecommons.org/publicdomain/zero/" in value
+        or "creativecommons.org/publicdomain/mark/" in value
+        or "creativecommons.org/licenses/publicdomain/" in value
+    )
+
+def archive_search(terms):
+    """Fallback discovery from Internet Archive's public catalog, retaining only reusable licenses."""
+    params = {
+        "q": "mediatype:movies AND (" + terms.replace('"', "") + ")",
+        "fl[]": ["identifier", "title", "description", "licenseurl", "subject"],
+        "rows": "12",
+        "output": "json",
+        "page": "1",
+    }
+    query = urllib.parse.urlencode(params, doseq=True)
+    req = urllib.request.Request("https://archive.org/advancedsearch.php?" + query,
+                                 headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as response:
+            docs = json.loads(response.read().decode("utf-8")).get("response", {}).get("docs", [])
+    except Exception as exc:
+        print("ARCHIVE SEARCH WARNING:", exc, flush=True)
+        return []
+    results = []
+    for doc in docs:
+        identifier = doc.get("identifier", "")
+        lic = doc.get("licenseurl", "")
+        if not identifier or not archive_allowed(lic):
+            continue
+        try:
+            req = urllib.request.Request("https://archive.org/metadata/" + urllib.parse.quote(identifier),
+                                         headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=35) as response:
+                meta = json.loads(response.read().decode("utf-8"))
+            md = meta.get("metadata", {})
+            actual_license = md.get("licenseurl") or lic
+            if not archive_allowed(actual_license):
+                continue
+            files = md.get("files") or meta.get("files") or []
+            video_files = []
+            for item in files:
+                name = item.get("name", "")
+                fmt = (item.get("format") or "").lower()
+                size = int(item.get("size") or 0)
+                if (name.lower().endswith(".mp4") or "mpeg4" in fmt) and 1024 < size <= MAX_SOURCE_BYTES:
+                    if not name.startswith(("_", "__")) and "thumb" not in name.lower():
+                        video_files.append(item)
+            if not video_files:
+                continue
+            # Prefer a reasonably sized MP4 derivative over a huge archival master.
+            video_files.sort(key=lambda x: (int(x.get("size") or 0) > 45*1024*1024,
+                                             int(x.get("size") or 0)))
+            chosen = video_files[0]
+            filename = chosen["name"]
+            url = "https://archive.org/download/" + urllib.parse.quote(identifier, safe="") + "/" + urllib.parse.quote(filename, safe="")
+            title = clean(md.get("title") or doc.get("title") or identifier)
+            description = clean(md.get("description") or doc.get("description") or "")
+            subjects = doc.get("subject") or md.get("subject") or []
+            if isinstance(subjects, str):
+                subjects = [subjects]
+            description += " " + clean(" ".join(str(x) for x in subjects))
+            results.append({
+                "title": title + " [" + identifier + "]",
+                "url": url,
+                "page": "https://archive.org/details/" + identifier,
+                "size": int(chosen.get("size") or 0),
+                "description": description,
+                "artist": clean(md.get("creator") or "Creator not listed"),
+                "license": actual_license,
+                "license_url": actual_license,
+            })
+        except Exception as exc:
+            print("ARCHIVE ITEM SKIP:", identifier, exc, flush=True)
+    return results
+
 def download(url,path):
     req=urllib.request.Request(url,headers={"User-Agent":UA})
     total=0
@@ -171,7 +254,7 @@ def main():
     print(f"Searching Commons for {len(missing)} missing lesson videos.")
     def run_one(row):
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
-        return row,search(terms)
+        return row,search(terms) + archive_search(terms)
     found={}
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures=[executor.submit(run_one,row) for row in missing]
