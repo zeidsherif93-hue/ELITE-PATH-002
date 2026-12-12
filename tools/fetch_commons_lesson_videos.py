@@ -105,7 +105,7 @@ def search(terms):
                 if wait:
                     time.sleep(wait)
                 LAST_SEARCH_AT = time.monotonic()
-            with urllib.request.urlopen(req, timeout=35) as response:
+            with urllib.request.urlopen(req, timeout=15) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             break
         except urllib.error.HTTPError as exc:
@@ -152,7 +152,7 @@ def archive_search(terms):
         "q": "mediatype:movies AND (" + terms + ") AND "
              "(licenseurl:http*by* OR licenseurl:http*zero* OR licenseurl:http*publicdomain*)",
         "fl[]": ["identifier", "title", "description", "licenseurl", "subject"],
-        "rows": "30",
+        "rows": "8",
         "output": "json",
         "page": "1",
     }
@@ -230,7 +230,7 @@ def download(url,path):
     for attempt in range(4):
         try:
             with DOWNLOAD_LOCK:
-                wait = max(0.0, 12.0 - (time.monotonic() - LAST_DOWNLOAD_AT))
+                wait = max(0.0, 5.0 - (time.monotonic() - LAST_DOWNLOAD_AT))
                 if wait:
                     time.sleep(wait)
                 LAST_DOWNLOAD_AT = time.monotonic()
