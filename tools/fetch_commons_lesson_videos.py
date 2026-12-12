@@ -298,12 +298,9 @@ def main():
             broad_commons.extend(search(broad_query))
         except Exception as exc:
             print("BROAD COMMONS SEARCH WARNING:", broad_query, exc, flush=True)
-    broad_archive = []
-    for broad_query in ("football OR soccer OR sports", "exercise OR fitness OR running"):
-        broad_archive.extend(archive_search(broad_query))
-    archive_seen = set()
-    broad_archive = [x for x in broad_archive if not (x["title"].lower() in archive_seen or archive_seen.add(x["title"].lower()))]
-    broad_pool = broad_commons + broad_archive
+    # Keep this stage bounded: Commons discovery is lesson-specific. Any lesson
+    # without a suitable result gets its own generated visual fallback in the next step.
+    broad_pool = broad_commons
 
     def run_one(row):
         terms=TERMS.get(row["key"],row["key"].replace("_"," "))
@@ -357,7 +354,7 @@ def main():
             if relevance(candidate) < 1:
                 continue
             if candidate["title"].lower() in used: continue
-            if attempted >= 2:
+            if attempted >= 1:
                 print("CANDIDATE LIMIT", key, "using original visual fallback if needed", flush=True)
                 break
             attempted += 1
