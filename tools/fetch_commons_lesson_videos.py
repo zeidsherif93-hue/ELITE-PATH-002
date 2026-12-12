@@ -352,10 +352,15 @@ def main():
             return hits
         candidates.sort(key=relevance,reverse=True)
         print(f"CANDIDATES {key}: {sum(1 for item in candidates if relevance(item) >= 1)} relevant metadata matches", flush=True)
+        attempted = 0
         for candidate in candidates:
             if relevance(candidate) < 1:
                 continue
             if candidate["title"].lower() in used: continue
+            if attempted >= 2:
+                print("CANDIDATE LIMIT", key, "using original visual fallback if needed", flush=True)
+                break
+            attempted += 1
             try:
                 print("TRY",key,candidate["title"])
                 download(candidate["url"],source_temp)
